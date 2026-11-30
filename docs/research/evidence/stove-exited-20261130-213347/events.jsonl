@@ -1,0 +1,8 @@
+{"sdk_logs":4,"event":"baseline_empty","time":"2026-11-30T21:33:47.2303920+08:00"}
+{"event":"launch","observer_pid":20260,"pid":17688,"time":"2026-11-30T21:33:47.2740900+08:00"}
+{"name":"ucldr_Epic7_GL_loader_x64.exe","event":"observed","time":"2026-11-30T21:33:47.3172255+08:00","pid":17688,"created":"2026-11-30T21:33:47.2712940+08:00","parent":20260}
+{"name":"EpicSeven.exe","event":"observed","time":"2026-11-30T21:33:50.6091340+08:00","pid":7088,"created":"2026-11-30T21:33:50.3165150+08:00","parent":17688}
+{"time":"2026-11-30T21:34:00.4405268+08:00","event":"gone","pid":"7088","name":"EpicSeven.exe"}
+{"time":"2026-11-30T21:34:01.1782858+08:00","event":"gone","pid":"17688","name":"ucldr_Epic7_GL_loader_x64.exe"}
+{"loader_exited":true,"sdk_logs":5,"event":"end","time":"2026-11-30T21:35:02.4413913+08:00"}
+{"code":0,"event":"loader_exit_code","time":"2026-11-30T21:35:02.4430587+08:00"}

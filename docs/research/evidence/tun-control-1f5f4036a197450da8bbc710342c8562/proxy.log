@@ -1,0 +1,8 @@
+time="2026-11-30T23:25:23.444986100+08:00" level=info msg="Start initial configuration in progress"
+time="2026-11-30T23:25:23.446003900+08:00" level=info msg="Geodata Loader mode: memconservative"
+time="2026-11-30T23:25:23.447022100+08:00" level=info msg="Geosite Matcher implementation: succinct"
+time="2026-11-30T23:25:23.448041000+08:00" level=info msg="Initial configuration complete, total time: 2ms"
+time="2026-11-30T23:25:23.448548600+08:00" level=info msg="Sniffer is closed"
+time="2026-11-30T23:25:23.593535100+08:00" level=info msg="[TUN] Tun adapter listening at: E7RouteTest([192.0.2.1/30],[]), mtu: 9000, auto route: false, auto redir: false, ip stack: gVisor, dns mode: disabled"
+time="2026-11-30T23:25:23.594559600+08:00" level=info msg="Start initial compatible provider default"
+time="2026-11-30T23:25:23.780815900+08:00" level=info msg="[TCP] 192.0.2.1:64050(powershell.exe) --> 192.0.2.2:8765 match AND(((ProcessName,powershell.exe) && (IPCIDR,192.0.2.2/32))) using E7-CONTROL"
