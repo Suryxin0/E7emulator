@@ -8,6 +8,14 @@
 
 为了接入本地服务端，可以给原游戏客户端打补丁，调整启动流程或连接方式。验收以游戏内容和操作体验为准，沿用原有角色、资源、界面、动画和玩法。第一次联调的目标是让客户端发起一项业务请求，并在原有界面显示本地服务端返回的数据。
 
+## 首版单人本地服务端技术栈
+
+首版采用 **Python 3.14** 实现账号与玩法逻辑，采用 **SQLite** 保存玩家进度。Python 标准库已能解压并读取两版构建 23 中的英雄和经验表。SQLite 无需单独启动数据库服务，现有英雄存档已支持事务迁移、同名英雄分别持有和独立改级。用两份安装资源分别复测时，原存档重启和从备份副本启动都能读回三名测试英雄各自的实例编号、经验和等级。[服务实现](tools/serve_local_heroes.py) · [存档验证](tools/check_local_unit_instances.py)
+
+本机 HTTP/JSON 接口用于管理和测试存档。原版客户端如何接收账号数据、使用什么消息格式，仍待构建 23 实机确认。接入时复用同一套账号读写逻辑。2023 年的英雄构造和装备页 Lua 函数已在独立测试中从本地经验算出预期等级，下一步在当前 STOVE 大号的原版详情页逐次核对维德瑞的 59/60、58/60 和洁若米亚的 60/60。整套离线发行物还须在无旧登录会话的新环境中验收。[历史函数实测](docs/research/evidence/20261206-stove-main-hero-load/historical-unit-creation.json) · [离线验收条件](docs/项目需求基线.md#两个验收点)
+
+## 项目资料
+
 - [需求理解、技术判断和下一步](docs/项目启动报告.md)
 - [STOVE 客户端文件清单 · 1.0.1031.0](docs/research/STOVE-PC-1.0.1031.0.json)
 - [STOVE 启动与接入可行性 · 版本副本及平台依赖](docs/research/STOVE-PC-启动与接入可行性.md)
@@ -75,7 +83,7 @@ Invoke-RestMethod -Method Put -Uri "$units/$instance/level" -ContentType 'applic
 
 首次用新服务打开旧版 SQLite 时，服务在一个事务中迁移持有表，沿用原行号作为实例编号，并复制原有的等级、上限及技能强化。STOVE、Steam 两份构建 23 资源分别通过了临时存档中的同名英雄改级和重启复核。[逐次读数](docs/research/evidence/20261206-stove-main-hero-load/local-unit-instances.json)
 
-以下命令使用临时存档，通过 HTTP 复核旧档迁移、两份同名英雄的独立改级、洁若米亚对照和进程重启后的读数。
+以下命令使用临时存档，通过 HTTP 复核旧档迁移、两份同名英雄的独立改级和洁若米亚对照。脚本在停服后用 SQLite 备份接口复制存档，分别从原档和副本启动服务，再按原编号核对三名英雄。
 
 ```powershell
 python -B -X utf8 tools/check_local_unit_instances.py F:/Software/STOVE/Games/EpicSeven/gameres

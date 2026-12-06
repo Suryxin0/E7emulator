@@ -1,4 +1,4 @@
-"""Exercise migration, duplicate hero selection and restart through the loopback HTTP API."""
+"""Check migration, per-instance levels, restart and backup recovery through the loopback API."""
 
 import argparse
 import json
@@ -73,8 +73,12 @@ def check(gameres, temp):
             assert updated == {**initial["c2007"], "level": level, "exp": exp}
             expected = {selected: updated, copy_id: copy, cermia["id"]: cermia}
             assert {row["id"]: row for row in request(port, "/account/units")["units"]} == expected
-    with serve(gameres, save, "main") as port:
-        assert {row["id"]: row for row in request(port, "/account/units")["units"]} == expected
+    backup = temp / "backup.sqlite"
+    with closing(sqlite3.connect(save)) as source, closing(sqlite3.connect(backup)) as destination:
+        source.backup(destination)
+    for database in (save, backup):
+        with serve(gameres, database, "main") as port:
+            assert {row["id"]: row for row in request(port, "/account/units")["units"]} == expected, database
 
 
 if __name__ == "__main__":
@@ -83,4 +87,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         check(args.gameres, Path(directory))
-    print("Passed: legacy migration, per-instance levels, independent controls and process restart.")
+    print("Passed: legacy migration, per-instance levels, independent controls, restart and backup recovery.")
