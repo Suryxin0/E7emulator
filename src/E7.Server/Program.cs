@@ -21,6 +21,7 @@ var samples = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "samples
 if (samples.Length == 0 || samples.Any(s => !catalog.Heroes.ContainsKey(s.HeroId)))
     throw new InvalidDataException($"Missing hero samples or definitions for {profile}.");
 var save = new HeroSave(savePath, profile, samples);
+var traceRoster = config.GetValue("trace-roster", false);
 
 builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, config.GetValue("port", 8765)));
 builder.Logging.ClearProviders();
@@ -49,7 +50,21 @@ app.Use(async (context, next) =>
         await context.Response.WriteAsJsonAsync(new { error });
     }
 });
-app.MapGet("/account/units", () => new { catalog.ResourceBuild, units = save.Roster().Select(catalog.Unit).ToArray() });
+app.MapGet("/account/units", async (HttpContext context) =>
+{
+    var receivedAt = DateTimeOffset.UtcNow;
+    var roster = new { catalog.ResourceBuild, units = save.Roster().Select(catalog.Unit).ToArray() };
+    if (traceRoster)
+        context.Response.Headers["X-Request-Id"] = context.TraceIdentifier;
+    await context.Response.WriteAsJsonAsync(roster, context.RequestAborted);
+    if (traceRoster)
+        Console.Error.WriteLine(JsonSerializer.Serialize(new
+        {
+            Event = "roster_response", RequestId = context.TraceIdentifier, ReceivedAt = receivedAt,
+            WrittenAt = DateTimeOffset.UtcNow, context.Request.Method, Path = context.Request.Path.Value,
+            PeerPort = context.Connection.RemotePort, Status = context.Response.StatusCode, Response = roster
+        }, HeroCatalog.Json));
+});
 app.MapGet("/heroes", () => new { catalog.ResourceBuild, heroes = save.Roster().Select(catalog.Detail).ToArray() });
 app.MapGet("/account/units/{id:long}", (long id) => save.GetOrSetLevel(id, null, null, catalog.Unit));
 app.MapGet("/heroes/{code}", (string code) => save.GetOrSetLevel(null, code, null, catalog.Detail));

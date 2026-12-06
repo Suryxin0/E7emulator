@@ -18,11 +18,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @contextmanager
-def serve(gameres, save, profile, *, server=None, catalog=None):
+def serve(gameres, save, profile, *, server=None, catalog=None, trace_path=None):
     command = ([str(server), "--catalog", str(catalog)] if server else
                [sys.executable, "-B", str(ROOT / "tools/serve_local_heroes.py"), str(gameres)])
     command += ["--profile", profile, "--save", str(save), "--port", "0"]
-    with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as log:
+    if trace_path:
+        command += ["--trace-roster", "true"]
+    with (trace_path.open("w+", encoding="utf-8") if trace_path else
+          tempfile.TemporaryFile(mode="w+t", encoding="utf-8")) as log:
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=log, text=True)
         try:
             address = process.stdout.readline().strip()
@@ -35,15 +38,45 @@ def serve(gameres, save, profile, *, server=None, catalog=None):
             process.communicate(timeout=10)
 
 
+def exchange(http, path, level=None, status=200):
+    body = None if level is None else json.dumps({"level": level})
+    http.request("GET" if body is None else "PUT", path, body, {"Content-Type": "application/json"})
+    response = http.getresponse()
+    payload = json.loads(response.read())
+    if response.status != status:
+        raise AssertionError(f"{path}: expected {status}, got {response.status}: {payload}")
+    return payload, response.getheader("X-Request-Id")
+
+
 def request(port, path, level=None, status=200):
     with closing(HTTPConnection("127.0.0.1", port, timeout=10)) as http:
-        body = None if level is None else json.dumps({"level": level})
-        http.request("GET" if body is None else "PUT", path, body, {"Content-Type": "application/json"})
-        response = http.getresponse()
-        payload = json.loads(response.read())
-        if response.status != status:
-            raise AssertionError(f"{path}: expected {status}, got {response.status}: {payload}")
+        payload, _ = exchange(http, path, level, status)
         return payload
+
+
+def check_trace(gameres, server, catalog, save, selected, cermia_id, directory):
+    path = directory / "roster-trace.log"
+    expected = {}
+    with serve(gameres, save, "main", server=server, catalog=catalog, trace_path=path) as port, \
+            closing(HTTPConnection("127.0.0.1", port, timeout=10)) as http:
+        for level in (59, 58):
+            exchange(http, f"/account/units/{selected}/level", level)
+            roster, identifier = exchange(http, "/account/units")
+            assert identifier and identifier not in expected
+            levels = {unit["id"]: unit["level"] for unit in roster["units"]}
+            assert levels[selected] == level and levels[cermia_id] == 60
+            expected[identifier] = (roster, http.sock.getsockname()[1])
+        # Finish the last traced handler before stopping the test server.
+        _, identifier = exchange(http, f"/account/units/{selected}")
+        assert identifier is None
+
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("{")]
+    assert len(events) == len(expected)
+    for event in events:
+        roster, peer_port = expected.pop(event["request_id"])
+        assert (event["event"], event["method"], event["path"], event["status"]) == (
+            "roster_response", "GET", "/account/units", 200)
+        assert event["response"] == roster and event["peer_port"] == peer_port
 
 
 def check(gameres, temp, server=None):
@@ -69,7 +102,10 @@ def check(gameres, temp, server=None):
 
     save = temp / "main.sqlite"
     with start(save, "main") as port:
-        initial = {row["code"]: row for row in request(port, "/account/units")["units"]}
+        with closing(HTTPConnection("127.0.0.1", port, timeout=10)) as http:
+            roster, identifier = exchange(http, "/account/units")
+            assert identifier is None
+        initial = {row["code"]: row for row in roster["units"]}
         selected = initial["c2007"]["id"]
         cermia = initial["c1079"]
         with closing(sqlite3.connect(save)) as db, db:
@@ -91,6 +127,7 @@ def check(gameres, temp, server=None):
             assert {row["id"]: row for row in request(port, "/account/units")["units"]} == expected, database
 
     if server:
+        check_trace(gameres, server, catalog, backup, selected, cermia["id"], temp)
         # Compare the full detail payloads, including unobserved caps and skill enhancements.
         for profile in ("legacy", "main"):
             with serve(gameres, temp / f"reference-{profile}.sqlite", profile) as reference, \
@@ -112,3 +149,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         check(args.gameres, Path(directory), args.server.resolve() if args.server else None)
     print("Passed: legacy migration, per-instance levels, independent controls, restart and backup recovery.")
+    if args.server:
+        print("Matched both roster response IDs, source ports and complete payloads with the C# trace.")

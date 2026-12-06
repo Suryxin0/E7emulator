@@ -102,6 +102,14 @@ python -B -X utf8 tools/check_local_unit_instances.py F:/Software/STOVE/Games/Ep
 
 ### 怎样验证游戏已经接入
 
+正式 C# 服务支持为每次成功写出的英雄名单记录请求编号。在发布目录执行下列命令后，`GET /account/units` 的响应头 `X-Request-Id` 与标准错误中 `roster_response` 事件的 `request_id` 相同。每条记录包含处理请求和写出响应的时间（UTC）、对端端口、状态码以及这次实际返回的名单。默认关闭。进程仍需从连接记录核对，原版是否采用了名单则以详情页读数验收。
+
+```powershell
+.\E7.Server.exe --profile main --trace-roster true 2> roster-trace.log
+```
+
+上述实例回归脚本已用 STOVE、Steam 两份构建 23 资源分别核验。测试客户端通过同一连接先后读取 59 级和 58 级执行官维德瑞，两次逐项比较收到的名单、请求编号、来源端口与服务端记录，洁若米亚均为 60 级。
+
 以下历史观测使用 [Python 研究原型](tools/serve_local_heroes.py) 的 `--trace-peer`。它在 Windows 环回连接建立时输出 `tcp_accept`、对端端口与 PID。在写出测试接口响应后输出 `http_response`、状态码、英雄 ID 和等级。短连接或套接字查询失败时 PID 可能为 `null`。响应日志只能证明服务端写出了数据。
 
 本机隔离实验使用单独的 Mihomo 实例、显式 HTTP 代理和测试域名 `e7-route.test`，保持目的端口 8765。测试客户端通过代理取得苍穹伊莉娜芙的 49 级详情，另一未匹配的测试域名得到 502。服务端看到的 PID 与该代理进程一致。该实验没有启用 TUN、启动游戏或修改当前 VPN 配置。
