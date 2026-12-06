@@ -93,3 +93,24 @@ python -B -X utf8 tools/observe_hero_startup.py local/hero-startup-run01.jsonl
 17:36:52.190 采样结束。上表的两段时间差是按钮事件到诊断文件读数之差，不能用于推算请求耗时或等级首次绘制时间。稍后读取的 `config.db` 在文件系统中的修改时间为 17:36:03.588；其中仍有 374 个实例等级键。洁若米亚和执行官维德瑞各对应一条 60 级摘要，两者在本次启动前的已归档样本中也是 60 级。仅凭两个相同等级无法判定界面是否使用了磁盘摘要。[本轮文件读数](evidence/20261206-stove-main-hero-load/startup-and-first-selection.json) · [较早的等级摘要](evidence/20261206-stove-main-hero-load/instance-levels.json)
 
 在 2023 年脚本中，创建英雄详情时会逐一初始化装备、成长、资料和故事页签。故事页签创建时检查支线进度，缺少进度时才发出 `get_contents_data`；历史响应处理函数更新支线进度和开放日程。这提供了一个即使没有主动点故事页也会出现该命令的解释。构建 23 的快照仅记录最近命令名称，不能把这两条命令指认为持有名单来源。后续优先验证进入大厅前账号资料中的持有实例如何供列表使用。[详情初始化](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/345.lua#L617-L631) · [故事页签初始化](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/805.lua#L3-L23) · [历史内容查询](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/46.lua#L446-L470)
+
+### 19:07 直接比较进大厅前后的英雄等级缓存
+
+用户用 STOVE 大号正常启动并确认已到大厅。启动前，采样器从 `config.db` 的有效索引取得 374 个英雄实例的等级。用原有战斗片段中的实例编号找到执行官维德瑞和洁若米亚，两者均为 60 级。采样器逐次比较文件字节，每次观察到内容变化时，重新按完整实例编号比较所有索引等级。工具只读游戏文件。[采样器](../../tools/observe_hero_startup.py) · [本轮时间和逐项比较结果](evidence/20261206-stove-main-hero-load/startup-level-cache.json)
+
+| 北京时间 | 实测 |
+|---|---|
+| 19:07:14.912 | 游戏进程启动。 |
+| 19:07:18.530 | 平台 SDK 开始提交本次区服资料，调用内记录 `world_eu`。 |
+| 19:07:20 | 构建 23 资源检查完成，本次下载 0 个文件。 |
+| 19:07:24.626 | 采到 `config.db` 的文件指纹变化。与启动前相比，等级记录新增 0、删除 0、改级 0。 |
+| 19:07:25.030 | 首次采到大厅场景和 `lobby_update`。随后依次采到 `save_config_datas` 与 `update_account_growth_index_score`。 |
+| 19:07:35.099 | 采样正常结束。大厅标记后约 10 秒内未采到新的文件内容变化，两类读取错误均为 0。 |
+
+文件内容变化和首次读到大厅标记相隔 0.403 秒，两者都是采样器的读取时刻。两份文件里的全部实例编号和对应等级逐条相同。客户端是否读回既有等级、写回相同值，以及内存中何时取得名单，仍需独立验证。复核时在临时副本上将维德瑞的索引等级从 60 改为 59，采样器报告恰好一个实例改级，洁若米亚仍为 60。
+
+需要重做这一对照时，可在启动 STOVE 游戏前执行以下命令，进大厅后停留约 15 秒。输出路径须为新的 JSONL 文件。
+
+```powershell
+python -B -X utf8 tools/observe_hero_startup.py local/startup-levels-repeat.jsonl --config-db F:/Software/STOVE/Games/EpicSeven/config.db --stop-scene lobby
+```

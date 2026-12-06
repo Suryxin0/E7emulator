@@ -1,0 +1,86 @@
+{
+  "client": "STOVE PC",
+  "account_profile": "main",
+  "resource_build": 23,
+  "user_observation": "Reached lobby",
+  "process_start_utc": "2026-12-06T11:07:14.9122408Z",
+  "sdk_profile": [
+    {
+      "start": "2026-12-06T19:07:18.530+08:00",
+      "world_ids": [
+        "world_eu"
+      ]
+    }
+  ],
+  "patch": {
+    "completed_at_local": "2026-12-06T19:07:20",
+    "utc_offset": "+08:00",
+    "downloaded": {
+      "files": 0,
+      "bytes": 0
+    }
+  },
+  "sampler_log_sha256": "d68b23aa02397b0681b9af891b3e7fbf33b7b620dddde600f186efb4b1e7dccb",
+  "samples": [
+    {
+      "observed_utc": "2026-12-06T11:04:53.353867+00:00",
+      "event": "level_cache",
+      "baseline": true,
+      "sha256": "6027edd4a2298e6122525ff5bed40cb4da3438ce01eef52e9fcf3a233df6db52",
+      "level_keys": 374,
+      "changes": null,
+      "target_levels": {
+        "c1079": 60,
+        "c2007": 60
+      }
+    },
+    {
+      "observed_utc": "2026-12-06T11:07:15.064736+00:00",
+      "event": "scope",
+      "scene.current": null,
+      "net.last_query_cmd": null
+    },
+    {
+      "observed_utc": "2026-12-06T11:07:24.626445+00:00",
+      "event": "level_cache",
+      "baseline": false,
+      "sha256": "26907ecbbbb3481003050718b902b0d019c543405e3b26f9addeaddc64282b41",
+      "level_keys": 374,
+      "changes": {
+        "added": 0,
+        "removed": 0,
+        "level_changed": 0
+      },
+      "target_levels": {
+        "c1079": 60,
+        "c2007": 60
+      }
+    },
+    {
+      "observed_utc": "2026-12-06T11:07:25.029761+00:00",
+      "event": "scope",
+      "scene.current": "lobby",
+      "net.last_query_cmd": "lobby_update"
+    },
+    {
+      "observed_utc": "2026-12-06T11:07:26.440260+00:00",
+      "event": "scope",
+      "scene.current": "lobby",
+      "net.last_query_cmd": "save_config_datas"
+    },
+    {
+      "observed_utc": "2026-12-06T11:07:26.943278+00:00",
+      "event": "scope",
+      "scene.current": "lobby",
+      "net.last_query_cmd": "update_account_growth_index_score"
+    },
+    {
+      "observed_utc": "2026-12-06T11:07:35.098602+00:00",
+      "event": "end",
+      "reason": "lobby_observed",
+      "incomplete_reads": 0,
+      "config_read_errors": 0
+    }
+  ],
+  "seconds_between_observing_config_change_and_first_lobby_label": 0.403316
+}

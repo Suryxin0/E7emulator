@@ -123,9 +123,7 @@ def inspect(path, hero_ids):
     } for unit, peer, team in paired_team_units(path.read_bytes(), hero_ids)]
 
 
-def inspect_level_summaries(path, hero_ids):
-    data = path.read_bytes()
-    _, _, records = indexed_config_records(data)
+def indexed_levels(data, records):
     levels = {}
     for start, end, key in records.values():
         match = re.fullmatch(rb"game\.unit\.([0-9]+)\.lv\0", key)
@@ -137,6 +135,13 @@ def inspect_level_summaries(path, hero_ids):
         if not level.is_integer() or level < 1:
             raise ValueError("Expected a positive integer in an indexed unit level")
         levels[match[1].decode("ascii")] = int(level)
+    return levels
+
+
+def inspect_level_summaries(path, hero_ids):
+    data = path.read_bytes()
+    _, _, records = indexed_config_records(data)
+    levels = indexed_levels(data, records)
 
     samples = Counter()
     for unit, peer, _ in paired_team_units(data, hero_ids):
