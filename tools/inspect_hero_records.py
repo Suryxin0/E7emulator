@@ -14,6 +14,11 @@ HEADER_SIZE = 38
 ENTRY = struct.Struct("<IBBIBI")
 
 
+def character_table_pattern(raw):
+    # Zero-filled parts of the character table dominate each of the 256 positions in build 23.
+    return bytes(Counter(raw[i::256]).most_common(1)[0][0] for i in range(256))
+
+
 def decode_table(raw, pattern):
     phases = [i for i in range(256) if bytes(raw[j] ^ pattern[(i + j) % 256]
                                               for j in range(len(SIGNATURE))) == SIGNATURE]
@@ -26,7 +31,8 @@ def decode_table(raw, pattern):
     return decoded
 
 
-def select_rows(table, wanted):
+def select_rows(table, wanted, *, primary_key="id"):
+    """Read requested rows, or all rows when wanted is None, validating the indexed key."""
     end = len(table) - HEADER_SIZE
     if table[end:end + len(SIGNATURE)] != SIGNATURE or table[HEADER_SIZE + 4] != 1:
         raise ValueError("Unexpected table footer or index")
@@ -48,7 +54,7 @@ def select_rows(table, wanted):
     num_cols, = struct.unpack("<I", entries[b"\tcols"])
     num_rows, = struct.unpack("<I", entries[b"\trows"])
     columns = [entries[f"\t{i}".encode()].decode() for i in range(num_cols)]
-    if columns[0] != "id" or len(set(columns)) != num_cols:
+    if columns[0] != primary_key or len(set(columns)) != num_cols:
         raise ValueError("Invalid column schema")
     if len(entries) != 2 + num_cols + 2 * num_rows:
         raise ValueError("Entry count does not agree with table dimensions")
@@ -62,11 +68,12 @@ def select_rows(table, wanted):
         if not value.endswith(b"\0") or value.count(b"\0") != num_cols:
             raise ValueError(f"Unexpected field count at index {i}")
         seen.add(key)
-        if key in wanted:
+        if wanted is None or key in wanted:
             selected[key] = dict(zip(columns, value[:-1].decode().split("\0"), strict=True))
-    missing = wanted.difference(selected)
-    if missing:
-        raise ValueError("Missing row IDs: " + ", ".join(key.decode() for key in sorted(missing)))
+    if wanted is not None:
+        missing = wanted.difference(selected)
+        if missing:
+            raise ValueError("Missing row IDs: " + ", ".join(key.decode() for key in sorted(missing)))
     return selected, {"rows": num_rows, "columns": num_cols}
 
 
@@ -83,9 +90,7 @@ def inspect(directory, hero_ids, *, include_detail_labels=False):
     texts = b"text/zhs/text.db"
     archive, files = read_resources(directory, {characters, texts})
     raw = files[characters]
-    # Zero-filled parts of this build's character table dominate each of the 256 positions.
-    # Check the resulting candidate against the header, footer, schema and every indexed row.
-    pattern = bytes(Counter(raw[i::256]).most_common(1)[0][0] for i in range(256))
+    pattern = character_table_pattern(raw)
     rows, character_counts = select_rows(decode_table(raw, pattern), {k.encode() for k in hero_ids})
     name_keys = {row["name"].encode() for row in rows.values()}
     if include_detail_labels:
