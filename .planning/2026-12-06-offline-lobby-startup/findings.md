@@ -32,6 +32,9 @@
 | `.planning/.active_plan` 指向已完成的旧研究计划，且解析器未设 `PLAN_ID` 时因多份命名计划拒绝选择 | 按用户纠正新建并 pin 当前任务计划。 |
 
 ## Resources
+- 本仓库现有 `Test-TunControl.ps1 -GameProbe` 固定匹配 STOVE 版 `EpicSeven.exe` 和另一业务主机，不能用它现有的命中日志证明 Steam 访问版本主机被阻断。下一轮需把命中证据对应到实际 Steam 游戏进程和本轮解析的版本主机。
+- 复核外部审查。Steam 离线且 TUN 开启时，原版已经与版本主机交换 TLS 数据。离线是否发起过特定配置请求、收到什么版本结果，现有元数据均不能证明。两轮实机均沿用原有网络，本地配置服务的 949 字节响应由独立 HTTP 客户端验证。STOVE 另有退出启动器后 SDK 明报启动器 IPC 连接失败的记录。[版本主机对照](../../docs/research/evidence/20261206-steam-startup/version-host-and-platform.json) · [STOVE 启动器实验](../../docs/research/STOVE-PC-平台依赖与区服交接.md)
+- Valve 文档将票据完成事件的 `m_eResult` 定义为操作结果。控制台 `log_callbacks` 的公开说明仅列出按 ID 范围记录事件，未说明是否输出该字段或进程。只有回调事件时仍须分清事件被记录、原版收到通知及原版如何处理三个环节。[控制台诊断](https://partner.steamgames.com/doc/sdk/api/debugging?l=english) · [票据回调](https://partner.steamgames.com/doc/api/ISteamUser#GetTicketForWebApiResponse_t)
 - 21:31 离线、21:33 在线的游戏进程均向 Steam 请求一次 Web API 身份票据，均调用一次取消。在线轮成功初始化 PC 模块、BaseSDK 并到达大厅；离线轮没有相应初始化日志。两份汇总缺少异步结果码，无法归因。Valve 文档确认操作结果另由回调报告。[本轮证据](../../docs/research/evidence/20261206-steam-startup/steam-ipc-comparison.json) · [Steamworks 结果回调](https://partner.steamgames.com/doc/api/ISteamUser#GetTicketForWebApiResponse_t)
 - 21:13 离线进程保留的 Sentry 最终快照在 extra 中只有界面返回栈，四条详细事件均发生在退出窗口。两版现有安装的两份设置库按有效索引检查，相关键名只见 `patch.pk.version`，没有版本请求的状态或错误字段。这些文件无法补出版本请求的明文。此次采样本身也没有保存 TLS 应用正文。
 - Valve 的 `log_ipc` 可以按进程生成调用计数，停止统计后可查看汇总。统计可补充游戏是否调用 Steam、调用种类与次数的证据，无法据此判定每次调用的返回值、回调送达或标题等待的根因。此次实验开始前，本机 Steam logs 目录未见既有 `ipc_*` 文件。[Steamworks 官方诊断说明](https://partner.steamgames.com/doc/sdk/api/debugging?l=english)
