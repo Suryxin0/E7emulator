@@ -1,0 +1,88 @@
+{
+  "sources": {
+    "__sentry-breadcrumb1": {
+      "sha256": "a8b0a1e1576acb00466d30c56cbb22d9e9e88b685b93763cc8565a3670f5e9ac",
+      "records": 20
+    },
+    "__sentry-breadcrumb2": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    }
+  },
+  "events": [
+    {
+      "time": "2026-12-06T07:33:47.603966+00:00",
+      "category": "ui.click",
+      "scene": "lobby",
+      "ui": "quick_menu_renew",
+      "button": "btn_unit_detail"
+    },
+    {
+      "time": "2026-12-06T07:34:24.394173+00:00",
+      "category": "ui.click",
+      "scene": "unit_ui",
+      "ui": "msgbox",
+      "button": "btn_default"
+    },
+    {
+      "time": "2026-12-06T07:34:48.896414+00:00",
+      "category": "ui.click",
+      "scene": "unit_ui",
+      "ui": "msgbox",
+      "button": "btn_default"
+    },
+    {
+      "time": "2026-12-06T07:43:18.871916+00:00",
+      "category": "ui.click",
+      "scene": "unit_ui",
+      "ui": "msgbox",
+      "button": "btn_default"
+    },
+    {
+      "time": "2026-12-06T07:43:25.136605+00:00",
+      "category": "ui.click",
+      "scene": "unit_ui",
+      "ui": "quick_menu_renew",
+      "button": "btn_scene_lobby"
+    },
+    {
+      "time": "2026-12-06T07:46:55.356287+00:00",
+      "category": "ui.click",
+      "scene": "lobby",
+      "ui": "quick_menu_renew",
+      "button": "btn_unit_detail"
+    },
+    {
+      "time": "2026-12-06T07:49:57.942340+00:00",
+      "category": "ui.click",
+      "scene": "unit_ui",
+      "ui": "unit_list",
+      "button": "btn_empty"
+    },
+    {
+      "time": "2026-12-06T07:49:58.024686+00:00",
+      "category": "ui.click",
+      "scene": "unit_ui",
+      "ui": "unit_list",
+      "button": "btn_empty"
+    },
+    {
+      "time": "2026-12-06T07:52:24.081567+00:00",
+      "category": "ui.click",
+      "scene": "unit_ui",
+      "ui": "inventory_equip_popup",
+      "button": "btn_close"
+    },
+    {
+      "time": "2026-12-06T08:06:08.292024+00:00",
+      "category": "ui.click",
+      "scene": "lobby",
+      "ui": "msgbox",
+      "button": "btn_default"
+    },
+    {
+      "time": "2026-12-06T08:06:13.592662+00:00",
+      "category": "app.exit"
+    }
+  ]
+}

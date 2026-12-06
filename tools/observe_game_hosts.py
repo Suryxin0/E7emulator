@@ -1,4 +1,4 @@
-"""Match EpicSeven.exe's established TUN sockets to publisher names in the local Mihomo cache."""
+"""Match the selected Epic Seven client's established TUN sockets to publisher names."""
 
 import argparse
 import csv
@@ -12,6 +12,9 @@ from collections import Counter
 from pathlib import Path
 
 from observe_hero_traffic import now, sockets
+
+
+CLIENT_IMAGES = {"stove": "EpicSeven.exe", "steam": "EpicSeven_Steam.exe"}
 
 
 def publisher_hosts(cache):
@@ -68,10 +71,11 @@ def publisher_hosts(cache):
     }
 
 
-def game_pids():
-    out = subprocess.check_output(["tasklist.exe", "/fi", "IMAGENAME eq EpicSeven.exe", "/fo", "csv", "/nh"])
+def game_pids(client="stove"):
+    image = CLIENT_IMAGES[client]
+    out = subprocess.check_output(["tasklist.exe", "/fi", f"IMAGENAME eq {image}", "/fo", "csv", "/nh"])
     return [int(row[1]) for row in csv.reader(out.decode("mbcs", errors="replace").splitlines())
-            if len(row) >= 2 and row[0].lower() == "epicseven.exe"]
+            if len(row) >= 2 and row[0].casefold() == image.casefold()]
 
 
 def observe(args):
@@ -81,7 +85,7 @@ def observe(args):
     started = False
     with args.output.open("x", encoding="utf-8") as out:
         while time.monotonic() < deadline:
-            pids = game_pids()
+            pids = game_pids(args.client)
             if pids and not started:
                 started = True
                 deadline = time.monotonic() + args.seconds
@@ -111,6 +115,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("local_ip")
+    parser.add_argument("--client", choices=CLIENT_IMAGES, default="stove", help="Game distribution (default: stove)")
     parser.add_argument("--cache", type=Path, default=Path(os.environ["APPDATA"])/"maoxiong-vpn/mihomo/cache.db")
     parser.add_argument("--wait-seconds", type=int, default=300)
     parser.add_argument("--seconds", type=int, default=90)

@@ -1,0 +1,125 @@
+{
+  "historical_commit": "d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6",
+  "resource_build": 23,
+  "executed_methods": {
+    "4": [
+      "table.merge"
+    ],
+    "17": [
+      "Login.getAccountData"
+    ],
+    "46": [
+      "Account.getUnit"
+    ],
+    "158": [
+      "var_0_6",
+      "var_0_0.create",
+      "var_0_0.makeInstData",
+      "var_0_0.getGrade",
+      "var_0_0.getBaseGrade",
+      "var_0_0.getMaxLevel",
+      "var_0_0.getNextExp",
+      "var_0_0.updateLevel",
+      "var_0_0.getLv"
+    ],
+    "345": [
+      "UnitDetail.updateUnitInfo"
+    ],
+    "803": [
+      "UnitDetailEquip.updateUnitInfo"
+    ]
+  },
+  "scope": "Historical UNIT.create, its input normalization and makeInstData construct the instance and derive its level. Game database binding, battle systems and UI nodes are test doubles. The sample uses unboosted heroes and does not run the build 23 client.",
+  "rounds": [
+    {
+      "local_unit_inputs": [
+        {
+          "id": 1,
+          "code": "c1079",
+          "g": 6,
+          "exp": 1384450
+        },
+        {
+          "id": 2,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1384450
+        }
+      ],
+      "setLevelDetail_calls": [
+        {
+          "id": 1,
+          "code": "c1079",
+          "level": 60,
+          "cap": 60
+        },
+        {
+          "id": 2,
+          "code": "c2007",
+          "level": 60,
+          "cap": 60
+        }
+      ]
+    },
+    {
+      "local_unit_inputs": [
+        {
+          "id": 1,
+          "code": "c1079",
+          "g": 6,
+          "exp": 1384450
+        },
+        {
+          "id": 2,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1275050
+        }
+      ],
+      "setLevelDetail_calls": [
+        {
+          "id": 1,
+          "code": "c1079",
+          "level": 60,
+          "cap": 60
+        },
+        {
+          "id": 2,
+          "code": "c2007",
+          "level": 59,
+          "cap": 60
+        }
+      ]
+    },
+    {
+      "local_unit_inputs": [
+        {
+          "id": 1,
+          "code": "c1079",
+          "g": 6,
+          "exp": 1384450
+        },
+        {
+          "id": 2,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1180650
+        }
+      ],
+      "setLevelDetail_calls": [
+        {
+          "id": 1,
+          "code": "c1079",
+          "level": 60,
+          "cap": 60
+        },
+        {
+          "id": 2,
+          "code": "c2007",
+          "level": 58,
+          "cap": 60
+        }
+      ]
+    }
+  ]
+}

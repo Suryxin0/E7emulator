@@ -1,0 +1,145 @@
+{
+  "STOVE": {
+    "resource_build": 23,
+    "indexed_summaries": {
+      "file": "config.db",
+      "sha256": "6eced393c5544e913b071b6b983cfb746335fa95ea19212b18bf62abc6717571",
+      "indexed_records": 413,
+      "indexed_level_keys": 374,
+      "samples": [
+        {
+          "hero_code": "c1079",
+          "current_grade": 6,
+          "unit_exp": 1384450,
+          "matching_fragments": 2,
+          "indexed_level": 60
+        },
+        {
+          "hero_code": "c2007",
+          "current_grade": 6,
+          "unit_exp": 1384450,
+          "matching_fragments": 2,
+          "indexed_level": 60
+        }
+      ]
+    },
+    "main_local_http_checks": [
+      {
+        "vildred_saved_level": 60,
+        "vildred_sample_exp": 1384450,
+        "vildred_boundary": [
+          {
+            "exp": 1384449,
+            "level": 59
+          },
+          {
+            "exp": 1384450,
+            "level": 60
+          }
+        ],
+        "cermia_saved_level": 60,
+        "cermia_sample_exp": 1384450
+      },
+      {
+        "vildred_saved_level": 59,
+        "vildred_sample_exp": 1275050,
+        "vildred_boundary": [
+          {
+            "exp": 1275049,
+            "level": 58
+          },
+          {
+            "exp": 1275050,
+            "level": 59
+          }
+        ],
+        "cermia_saved_level": 60,
+        "cermia_sample_exp": 1384450
+      },
+      {
+        "vildred_saved_level": 58,
+        "vildred_sample_exp": 1180650,
+        "vildred_boundary": [
+          {
+            "exp": 1180649,
+            "level": 57
+          },
+          {
+            "exp": 1180650,
+            "level": 58
+          }
+        ],
+        "cermia_saved_level": 60,
+        "cermia_sample_exp": 1384450
+      }
+    ],
+    "after_service_restart": {
+      "c1079": 60,
+      "c2007": 58
+    }
+  },
+  "Steam": {
+    "resource_build": 23,
+    "indexed_summaries": {
+      "file": "config.db",
+      "sha256": "1dc46b9ce01541257a512d29193b53aaf30169154f61219059b2fbd66904b1bb",
+      "indexed_records": 30,
+      "indexed_level_keys": 1,
+      "samples": []
+    },
+    "main_local_http_checks": [
+      {
+        "vildred_saved_level": 60,
+        "vildred_sample_exp": 1384450,
+        "vildred_boundary": [
+          {
+            "exp": 1384449,
+            "level": 59
+          },
+          {
+            "exp": 1384450,
+            "level": 60
+          }
+        ],
+        "cermia_saved_level": 60,
+        "cermia_sample_exp": 1384450
+      },
+      {
+        "vildred_saved_level": 59,
+        "vildred_sample_exp": 1275050,
+        "vildred_boundary": [
+          {
+            "exp": 1275049,
+            "level": 58
+          },
+          {
+            "exp": 1275050,
+            "level": 59
+          }
+        ],
+        "cermia_saved_level": 60,
+        "cermia_sample_exp": 1384450
+      },
+      {
+        "vildred_saved_level": 58,
+        "vildred_sample_exp": 1180650,
+        "vildred_boundary": [
+          {
+            "exp": 1180649,
+            "level": 57
+          },
+          {
+            "exp": 1180650,
+            "level": 58
+          }
+        ],
+        "cermia_saved_level": 60,
+        "cermia_sample_exp": 1384450
+      }
+    ],
+    "after_service_restart": {
+      "c1079": 60,
+      "c2007": 58
+    }
+  }
+}

@@ -41,3 +41,27 @@ python -I -B tools/summarize_tcp_openings.py --tshark F:/Software/Wireshark/tsha
 旧 Steam 原包中有三条 373 字节出、662 字节入的完整 TCP 3333 交互，分别为 11150321 的流 122、11150331 的流 51 和 11150339 的流 61。每次之前还有另一条返回 85 字节的流；前一响应至下一请求约隔 92、34、35 毫秒。第三份样本中两者都落在用户标记的英雄界面窗口。现有 STOVE 记录中的 374/662 因两帧仅有单侧进程归属，且未保存 TCP 流号，只列为候选。两项交互的字段与用途均未知。
 
 12 月 1 日零点，用户已完成重试并回到英雄页，随后返回大厅、停约 5 秒、再次打开列表。原网络路径保持可用。在 Meta 网卡上限时 150 秒观察当时映射到 live-a-star 的 198.18.0.76:3333，未保存应用正文。46 个包同属一条 TCP 连接，有 SYN 与 SYN/ACK。00:00:44.220 客户端首先发送 4,266 字节，服务端自 00:00:45.884 起返回共 163,494 字节。首个数据段的前缀在双方都未匹配所检查的 HTTP 或 TLS Hello 格式。该长度接近既有两次 STOVE 返回大厅的结果。本轮无第二条到该地址端口的连接，没有 374/662 的小交换。用户报告操作顺序，未记录单独点击时间。本轮按目标地址与端口采样，未逐包关联进程。恢复时的重试请求在采样开始前，不能用这条大响应给先前弹窗定因。帧元数据位于 `local/stove-opening-20261130-235931/frames.tsv`。
+
+## 2026 年 12 月 6 日 Steam 在线与离线启动对照
+
+当前 Steam 客户端主程序为 1.0.1033.0，资源构建为 23。Steam 安装中 109 个 SSRC 分块的 SHA-256 均匹配历史 STOVE 基线，两个当前安装的资源清单哈希相同。使用现有角色读取器从两边读取 c2113、c2007、c2109，角色、简中标签、技能键和表结构统计输出一致。
+
+| 条件 | 界面结果 | 北京时间与本机记录 |
+|---|---|---|
+| Steam 在线 | 用户确认正常进入游戏大厅，随后退出 | 13:02:58 Steam 跟踪到游戏主程序。SDK 日志头的 GameExe 为 EpicSeven_Steam，初始化参数 platform_name 为 Steam。13:03:04.515 进入 Base_InitializeEx，13:03:05.515 进入 Base_GetUser，13:03:11.715 进入 Base_SetGameProfile 并记录 world_jpn。13:05:46 Steam 结束进程跟踪。 |
+| Steam 离线模式 | 用户报告持续停在标题画面。截图可见游戏标题和背景，无可见错误码或登录按钮 | 13:10:51 Steam 连接日志记为 Logged Off、Disconnected。游戏主程序的跟踪时间为 13:10:58 至 13:19:47。13:11:58 截图，13:13 观察时进程仍响应，资源补丁完成时间仍为上一轮的 13:04:34。13:19:42 退出前，临时 SDK 日志以 GameExe = EpicSeven_Steam 标出游戏，记录 Base_GetGds、Base_UnInitialize 和“BaseSDK is not initialized”。本轮找到的日志中没有 Base_InitializeEx、Base_GetUser 或区服资料提交记录。 |
+| 恢复 Steam 在线模式 | 用户确认重启后正常进入大厅 | 13:19:58 Steam 恢复在线。13:20:24 跟踪到游戏主程序。SDK 再次记录 GameExe = EpicSeven_Steam、platform_name = Steam，13:20:29.118 进入 Base_InitializeEx，13:20:29.635 进入 Base_GetUser，13:20:29.985 进入 Base_SetGameProfile 并记录 world_jpn。13:20:31 游戏补丁诊断记为 complete，计划和实际下载均为 0 文件、0 字节。 |
+
+两个在线样本在初始化前也短暂报告过同样的“未初始化”提示，约半秒后均记录 Base_InitializeEx，并继续读取用户、提交区服资料。离线样本退出前仍报告未初始化。三轮对照将调查范围缩小到标题画面至平台初始化之间，具体等待的操作仍未知。离线模式下曾有 5 条非环回的已建立 TCP 连接，仅凭数量无法确定目的和业务结果。[三轮 SDK 摘要](evidence/20261206-steam-startup/startup-sdk.json) · [离线标题画面截图](evidence/screenshots/steam-offline-title-20261206.png)
+
+在线诊断从本机 STOVEPCSDK3/logs/STOVE_EPIC7 读取，离线退出诊断从 STOVEPCSDK3TEMP/logs/EpicSeven_Steam 读取。游戏名在日志中省略 .exe 后缀。按三个日志文件依次运行摘要工具即可复核调用时刻、区服和已知提示，输出时间为北京时间。[日志摘要工具](../../tools/inspect_stove_profile.py)
+
+恢复在线后的大厅观测取得 25 次有效快照。13:27:48 至 13:28:06，游戏进程在 Meta 网卡上的已建立 IPv4 TCP 连接均可归属到 epic7-sc、epic7-qa-sc、live-j-gate-epic 三个主机。该采样始于进大厅后，无法回推首次加载数据的来源。Steam 样本提交的 world_jpn 与此前 STOVE 样本的 world_asia 不同，两个区服的具体目标主机应分别取证。主机采样工具新增 `--client steam` 选择项，原有 STOVE 调用方式保持可用。[大厅进程快照](evidence/20261206-steam-startup/lobby-hosts.jsonl) · [观测工具](../../tools/observe_game_hosts.py)
+
+从本机 Steam 的 appinfo.vdf 核对了产品 5019180 的名称和 config/launch。该记录只有一个 Windows x64 启动项，执行发行加载器，参数仅为 EpicSeven_Steam.exe。Steam 的实际进程跟踪与此一致。该发行配置没有列出可供玩家选择的离线或本地服务启动项，其覆盖范围仅限这份配置。[发行启动配置摘录](evidence/20261206-steam-startup/steam-launch.json)
+
+另用 Steam 的 gameres 启动项目现有英雄服务，传入全新的临时 SQLite。实测从 50 级开始，两次 HTTP 写入再读取分别得到 49、48；重启后 HTTP 和 SQLite 均读到 48，另两名英雄仍为 41、39。此次操作仅作用于项目测试接口，原版客户端显示双值仍待验证。[服务程序](../../tools/serve_local_heroes.py)
+
+### 本轮技术决策
+
+继续用 STOVE 的实机样本研究大厅加载到英雄详情显示之间的数据来源。该样本已有目标英雄的原版截图和连接时序，适合推进 49 → 48 的界面验收。保留 Steam 作为启动独立性的对照。要改变主线的有力证据，是某一版本出现可复现的独立启动路径，或能让原版界面消费第一项本地业务数据。研究工具与当前英雄服务继续使用 Python 3.14 和 SQLite；正式服务端选型待第一条原版业务交互足以比较版本适配和状态事务的实际成本时决定。

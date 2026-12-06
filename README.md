@@ -1,8 +1,10 @@
 # E7Emulator
 
-为《第七史诗》原版 Windows 客户端独立实现服务端。当前研究对象是 STOVE 版，初期目标是本地正常游玩，长期目标是尽可能覆盖原有玩法。已将原版客户端的一条启动连接送达本地 TCP 监听器。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
+为《第七史诗》原版 Windows 客户端独立实现服务端，使玩家在官服、平台登录和资源下载全部停止后，仍能从保存的文件断网启动、游玩和恢复存档。长期尽可能覆盖原有玩法并跟进新内容。STOVE 和 Steam 均为候选，优先采用更容易可靠实现本地游玩的版本。项目目标、离线与多人玩法范围、存档要求及验收条件见[项目需求基线](docs/项目需求基线.md)。
 
-截至 2026-12-01，原版客户端还不能依靠本地服务进入大厅。本地 SQLite 中苍穹伊莉娜芙为 49 级，原版界面实测为 50 级。下次从大厅加载时持有英雄数据的来源和请求响应关系继续，验收目标为同一原版详情页依次显示本地的 49 和 48 级。当前项目的实测元数据、截图和测试存档已归档。[实测资料](docs/research/evidence) · [测试存档](examples/hero-account.sqlite)
+现有实机研究以 STOVE 版为主，已将原版客户端的一条启动连接送达本地 TCP 监听器。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
+
+截至 2026-12-06，两版的构建 23 资源均可驱动本地英雄服务。后续实机测试使用 STOVE 大号。执行官维德瑞（`c2007`）在该账号原版详情页显示 `Lv. Max/60`，当前目标是让同一页依次显示本地存档中的 59/60 和 58/60。小号的苍穹伊莉娜芙保留作历史对照。Steam 的两次在线启动均进入大厅，中间一次离线启动停在标题画面。[大号原版详情](docs/research/evidence/20261206-stove-c2007-detail/artifact.png) · [Steam 三轮实测](docs/research/Steam旧备份与STOVE连接对照.md)
 
 为了接入本地服务端，可以给原游戏客户端打补丁，调整启动流程或连接方式。验收以游戏内容和操作体验为准，沿用原有角色、资源、界面、动画和玩法。第一次联调的目标是让客户端发起一项业务请求，并在原有界面显示本地服务端返回的数据。
 
@@ -21,27 +23,62 @@
 - [英雄切换对照 · 再次进入列表与返回大厅](docs/research/STOVE-PC-英雄切换对照.md)
 - [苍穹伊莉娜芙 · 三个技能图标与本地资源的对应关系](docs/research/STOVE-PC-苍穹伊莉娜芙技能图标核验.md)
 - [英雄静态记录 · 三名英雄的表键、中文名、属性、职业和星座](docs/research/STOVE-PC-英雄静态记录.md)
+- [大号关闭 TUN 后首次查看、再次查看英雄及打开秘密商店的对照](docs/research/STOVE-PC-大厅关闭TUN后查看英雄.md)
 - [历史对话转录 · 124 页](docs/research/E7Emulator_对话资料包/第七史诗_完整对话记录.md)
 
-实机联调以 STOVE 正常更新后的当前安装为目标。已有的主程序 `1.0.1031.0`、STOVE 安装版本 `54`、资源构建 `23` 副本用于复现历史观察。更新后分别记录这三个版本，按变更重测受影响的资源读取、启动流程或业务交互。原版客户端与独立服务端的业务交互仍待验证。
+STOVE 当前核验的主程序为 `1.0.1031.0`、安装版本为 `54`、资源构建为 `23`。Steam 的主程序为 `1.0.1033.0`，109 个已安装资源分块的哈希均匹配 STOVE 基线。更新后分别记录程序、平台发行版本和资源构建，按变更重测受影响的资源读取、启动流程或业务交互。
 
-下方示例的资源目录可以使用当前安装的 `F:/Software/Games/EpicSeven/gameres` 或留存副本。读取器支持按 SSRA v4 布局解析清单，输出实际资源构建号，并检查索引与分块边界。目前用真实客户端资源验证过的构建号为 23。
+下方示例可使用当前 STOVE 安装的 `F:/Software/STOVE/Games/EpicSeven/gameres`、Steam 安装的 `F:/SteamLibrary/steamapps/common/Epic Seven/gameres` 或留存副本。读取器支持按 SSRA v4 布局解析清单，输出实际资源构建号，并检查索引与分块边界。目前用真实客户端资源验证过的构建号为 23。
 
 ## 本地测试账号的英雄等级
 
-从项目根目录启动服务。首次启动时，服务用已有的三名英雄样本初始化 SQLite 存档 `local/hero-account.sqlite`。英雄姓名、职业和技能定义来自指定的客户端资源目录。HTTP 路径和 JSON 字段属于项目的测试接口，正式游戏客户端的协议仍待验证。[服务程序](tools/serve_local_heroes.py)
+从项目根目录启动服务。`--profile main` 在 `local/main-account.sqlite` 中补入大号已核实的执行官维德瑞和洁若米亚，两人的初始读数均为 `Lv. Max/60`。已有英雄保留存档等级。维德瑞用于测试等级切换，洁若米亚用于核对同一存档中的另一名英雄。英雄姓名、职业和技能定义来自指定的客户端资源目录，未观测到的技能强化值返回 `null`。HTTP 路径和 JSON 字段属于项目的测试接口。[维德瑞样本](examples/main_account/c2007.json) · [洁若米亚样本](examples/main_account/c1079.json) · [服务程序](tools/serve_local_heroes.py)
 
 ```powershell
-python -B -X utf8 tools/serve_local_heroes.py F:/Software/Games/EpicSeven/gameres
+python -B -X utf8 tools/serve_local_heroes.py F:/Software/STOVE/Games/EpicSeven/gameres --profile main
 ```
 
-在另一个 PowerShell 窗口中读取苍穹伊莉娜芙的详情，把测试账号中的等级设为 49，再读一次。写入接口用于编辑测试数据。停止服务后用同一条启动命令重开，再执行最后一行，应显示 49 级。需要独立存档时，启动命令可传 `--save` 指定文件。
+`GET /heroes` 一次返回当前测试账号的英雄详情，按角色编号排序。大号样本只有两名英雄。以下示例在另一个 PowerShell 窗口取一次名单，再从返回值中选出维德瑞。持有数、排序与原版账号的完整名单仍待联调。
 
 ```powershell
-$heroUrl = 'http://127.0.0.1:8765/heroes/c2113'
+$roster = Invoke-RestMethod 'http://127.0.0.1:8765/heroes'
+$roster.heroes | Where-Object hero_id -eq 'c2007' | Select-Object name, level_display
+```
+
+在另一个 PowerShell 窗口中读取详情。新建存档的初始值为 `Lv. Max/60`。以下操作只写入项目的本地 SQLite，依次读回 `Lv. 59/60` 和 `Lv. 58/60`。停止服务后用同一条启动命令重开，运行最后一行，应读回 `Lv. 58/60`。
+
+```powershell
+$heroUrl = 'http://127.0.0.1:8765/heroes/c2007'
 Invoke-RestMethod $heroUrl | Select-Object name, level, level_display
-Invoke-RestMethod -Method Put -Uri "$heroUrl/level" -ContentType 'application/json' -Body '{"level":49}' | Select-Object name, level
+foreach ($level in 59, 58) {
+    Invoke-RestMethod -Method Put -Uri "$heroUrl/level" -ContentType 'application/json' -Body (@{level=$level} | ConvertTo-Json) | Out-Null
+    Invoke-RestMethod $heroUrl | Select-Object name, level, level_display
+}
 Invoke-RestMethod $heroUrl | Select-Object name, level, level_display
+```
+
+省略 `--profile` 会继续使用原有三名英雄的样本和 `local/hero-account.sqlite`。其中维德瑞的历史读数为 41 级，小号苍穹伊莉娜芙在截图中为 50/50，[历史 SQLite 示例](examples/hero-account.sqlite)中为 49/50。两个模式均可用 `--save` 指定各自的存档路径。
+
+### 按持有实例读取和改级
+
+`GET /account/units` 返回本地账号中每一名持有英雄的 `id`、角色代码 `code`、当前星级 `g`、累计经验 `exp`、存档等级 `level` 和上限 `level_cap`。对于已知上限的普通英雄，测试服务从上限推算当前星级，用指定安装的经验表计算刚好达到该级的经验。旧样本上限未知时，`g` 和 `exp` 返回 `null`。这些字段用于本地兼容性实验。
+
+以下命令先列出实例，再按你选择的编号读取详情并调整本地存档。每个存档独立分配编号，重启后保留。若同一角色代码有多份，旧的按代码读写接口返回 HTTP 409，调用方可从名单中选定具体实例。
+
+```powershell
+$units = 'http://127.0.0.1:8765/account/units'
+(Invoke-RestMethod $units).units | Format-Table id, code, level, level_cap, g, exp
+$instance = Read-Host '输入上表中要测试的维德瑞实例编号'
+Invoke-RestMethod "$units/$instance"
+Invoke-RestMethod -Method Put -Uri "$units/$instance/level" -ContentType 'application/json' -Body '{"level":59}'
+```
+
+首次用新服务打开旧版 SQLite 时，服务在一个事务中迁移持有表，沿用原行号作为实例编号，并复制原有的等级、上限及技能强化。STOVE、Steam 两份构建 23 资源分别通过了临时存档中的同名英雄改级和重启复核。[逐次读数](docs/research/evidence/20261206-stove-main-hero-load/local-unit-instances.json)
+
+以下命令使用临时存档，通过 HTTP 复核旧档迁移、两份同名英雄的独立改级、洁若米亚对照和进程重启后的读数。
+
+```powershell
+python -B -X utf8 tools/check_local_unit_instances.py F:/Software/STOVE/Games/EpicSeven/gameres
 ```
 
 ### 怎样验证游戏已经接入
@@ -58,7 +95,7 @@ Invoke-RestMethod $heroUrl | Select-Object name, level, level_display
 
 使用 `--control` 可单独复核探测监听器。进行正常启动对照时，先从托盘退出 STOVE，再运行 `python -B -X utf8 tools/test_stove_proxy_route.py --via-stove`。从新开的 STOVE 点击开始游戏。工具最多等待启动五分钟，看到游戏后观测 55 秒。目标规则命中且监听器接到连接后即结束，监听器不读取游戏数据。临时代理随测试结束关闭；退出这次启动的 STOVE 后从原快捷方式打开，即恢复日常启动环境。
 
-实机验收有两步。先把游戏进程发起的一条连接与本地监听记录对应起来。若经代理转发，还要核对代理入口的游戏进程、原目标与该次转发记录。再把本地测试账号的英雄设为 49 和 48 两个不同等级，分别刷新原有英雄详情页，同时核对请求、响应和显示值。客户端使用的端口、传输方式与消息格式仍需匹配，单独改变域名解析不会把游戏流量转换为本项目的 HTTP/JSON 接口。
+实机验收有两步。先把游戏进程发起的一条连接与本地监听记录对应起来。若经代理转发，还要核对代理入口的游戏进程、原目标与该次转发记录。再把本地样本中的维德瑞分别设为 59 和 58 级，两次刷新同一原版英雄详情页，逐次核对请求、响应和显示值。客户端使用的端口、传输方式与消息格式仍需匹配，单独改变域名解析不会把游戏流量转换为本项目的 HTTP/JSON 接口。
 
 23:25 独立测试网卡 `E7RouteTest` 收到 PowerShell 发向文档测试地址的连接，Mihomo 记录匹配的进程和目的地址，本地监听器接受连接。退出后测试网段路由已清理。实机模式 `tools/Test-TunControl.ps1 -GameProbe` 在管理员 PowerShell 中运行，先对照当前 DNS 与猫熊缓存，再给该虚拟 IP 添加一条临时系统主机路由。临时网卡仅将匹配游戏进程和目标地址的 TCP 连接送到探测监听器，同地址的其余流量配置为转交现用 VPN。探测器不读取应用数据，最多等待 120 秒，最后清理临时路由并核对原选路。
 

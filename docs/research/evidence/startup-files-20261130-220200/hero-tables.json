@@ -1,0 +1,59 @@
+{
+  "resource_build": 23,
+  "trace_has_offset_column": false,
+  "tables": {
+    "db/exp.db": {
+      "chunk": "cat_db_b00_0.ssrc",
+      "start": 4611136,
+      "packed_bytes": 18086,
+      "matches": {
+        "same_size_without_offset": {
+          "count": 1,
+          "first_trace_time": "2026-11-30T14:02:25.1823413Z"
+        }
+      },
+      "resources_with_same_packed_size_in_chunk": 1
+    },
+    "db/account_growth_index.db": {
+      "chunk": "cat_db_b00_0.ssrc",
+      "start": 5728,
+      "packed_bytes": 10075,
+      "matches": {
+        "same_size_without_offset": {
+          "count": 1,
+          "first_trace_time": "2026-11-30T14:02:25.4152788Z"
+        }
+      },
+      "resources_with_same_packed_size_in_chunk": 1
+    },
+    "db/account_growth_index_reward.db": {
+      "chunk": "cat_db_b01_0.ssrc",
+      "start": 0,
+      "packed_bytes": 4847,
+      "matches": {
+        "same_size_without_offset": {
+          "count": 1,
+          "first_trace_time": "2026-11-30T14:02:25.4153190Z"
+        }
+      },
+      "resources_with_same_packed_size_in_chunk": 1
+    },
+    "db/character_player.db": {
+      "chunk": "cat_db_b01_0.ssrc",
+      "start": 1370400,
+      "packed_bytes": 229178,
+      "matches": {
+        "same_size_without_offset": {
+          "count": 1,
+          "first_trace_time": "2026-11-30T14:02:25.1765788Z"
+        }
+      },
+      "resources_with_same_packed_size_in_chunk": 1
+    }
+  },
+  "unique_size_db_candidates_in_target_chunks": {
+    "from": "2026-11-30T14:02:25.1765788Z",
+    "through": "2026-11-30T14:02:25.4153190Z",
+    "distinct_tables": 262
+  }
+}

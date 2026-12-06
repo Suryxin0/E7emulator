@@ -1,0 +1,150 @@
+{
+  "client": "STOVE PC",
+  "stage": "after game exit",
+  "indexed_config_files": {
+    "STOVE": [
+      {
+        "file": "config.db",
+        "sha256": "6eced393c5544e913b071b6b983cfb746335fa95ea19212b18bf62abc6717571",
+        "bytes": 123609,
+        "hash_buckets": 2048,
+        "indexed_records": 413,
+        "bytes_outside_index_and_records": 91787,
+        "indexed_known_unit_detail_modes": [],
+        "heroes": {
+          "c1079": {
+            "quoted_id_offsets": [
+              58804,
+              86226
+            ],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [
+              58804,
+              86226
+            ],
+            "id_substring_count_in_indexed_values": 0
+          },
+          "c2007": {
+            "quoted_id_offsets": [
+              56780,
+              84185,
+              96995
+            ],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [
+              56780,
+              84185,
+              96995
+            ],
+            "id_substring_count_in_indexed_values": 0
+          }
+        }
+      },
+      {
+        "file": "keep_config.db",
+        "sha256": "b082559f3051b6d2c09cc0c225d673c982b32c5ff9a739eb4d486a16ad7a61a1",
+        "bytes": 14217,
+        "hash_buckets": 2048,
+        "indexed_records": 55,
+        "bytes_outside_index_and_records": 129,
+        "indexed_known_unit_detail_modes": [
+          "Equip"
+        ],
+        "heroes": {
+          "c1079": {
+            "quoted_id_offsets": [],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [],
+            "id_substring_count_in_indexed_values": 0
+          },
+          "c2007": {
+            "quoted_id_offsets": [],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [],
+            "id_substring_count_in_indexed_values": 0
+          }
+        }
+      }
+    ],
+    "Steam": [
+      {
+        "file": "config.db",
+        "sha256": "1dc46b9ce01541257a512d29193b53aaf30169154f61219059b2fbd66904b1bb",
+        "bytes": 11897,
+        "hash_buckets": 2048,
+        "indexed_records": 30,
+        "bytes_outside_index_and_records": 0,
+        "indexed_known_unit_detail_modes": [],
+        "heroes": {
+          "c1079": {
+            "quoted_id_offsets": [],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [],
+            "id_substring_count_in_indexed_values": 0
+          },
+          "c2007": {
+            "quoted_id_offsets": [],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [],
+            "id_substring_count_in_indexed_values": 0
+          }
+        }
+      },
+      {
+        "file": "keep_config.db",
+        "sha256": "ca7468bdeb16ec234e7400385a158b71b8f547ffb2156ee25a0270b18befb355",
+        "bytes": 10958,
+        "hash_buckets": 2048,
+        "indexed_records": 6,
+        "bytes_outside_index_and_records": 0,
+        "indexed_known_unit_detail_modes": [
+          "Growth"
+        ],
+        "heroes": {
+          "c1079": {
+            "quoted_id_offsets": [],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [],
+            "id_substring_count_in_indexed_values": 0
+          },
+          "c2007": {
+            "quoted_id_offsets": [],
+            "indexed_value_offsets": [],
+            "outside_index_and_records_offsets": [],
+            "id_substring_count_in_indexed_values": 0
+          }
+        }
+      }
+    ]
+  },
+  "stove_temp_inet_new_or_updated_in_session": [
+    {
+      "file_bytes": 324790,
+      "header_offset": 198,
+      "payload_signature": "WebP",
+      "file_mtime": "2026-12-06T15:33:17+08:00"
+    },
+    {
+      "file_bytes": 46523,
+      "header_offset": 207,
+      "payload_signature": "PNG",
+      "file_mtime": "2026-12-06T15:33:19+08:00"
+    },
+    {
+      "file_bytes": 7511378,
+      "header_offset": 207,
+      "payload_signature": "ID3-tagged media",
+      "file_mtime": "2026-12-06T15:33:19+08:00"
+    },
+    {
+      "file_bytes": 18497,
+      "header_offset": 186,
+      "payload_signature": "JPEG (JFIF)",
+      "file_mtime": "2026-12-06T15:33:32+08:00"
+    }
+  ],
+  "media_cache_mtime_window": {
+    "start": "2026-12-06T15:33:17+08:00",
+    "end": "2026-12-06T08:06:13.592662+00:00"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "online": {
+    "game_executable": "EpicSeven_Steam",
+    "init_platform": "Steam",
+    "first_logged_calls": {
+      "Base_GetGds": "2026-12-06T13:03:04.003+08:00",
+      "Base_InitializeEx": "2026-12-06T13:03:04.515+08:00",
+      "Base_GetUser": "2026-12-06T13:03:05.515+08:00",
+      "Base_SetGameProfile": "2026-12-06T13:03:11.715+08:00",
+      "Base_UnInitialize": "2026-12-06T13:05:40.265+08:00"
+    },
+    "completed_profile_calls": [
+      {
+        "start": "2026-12-06T13:03:11.715+08:00",
+        "world_ids": [
+          "world_jpn"
+        ]
+      }
+    ],
+    "launch_diagnostics": [
+      {
+        "time": "2026-12-06T13:03:04.003+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T13:03:04.004+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      }
+    ]
+  },
+  "offline": {
+    "game_executable": "EpicSeven_Steam",
+    "first_logged_calls": {
+      "Base_GetGds": "2026-12-06T13:19:42.406+08:00",
+      "Base_UnInitialize": "2026-12-06T13:19:42.406+08:00"
+    },
+    "completed_profile_calls": [],
+    "launch_diagnostics": [
+      {
+        "time": "2026-12-06T13:19:42.406+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T13:19:42.406+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T13:19:42.406+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T13:19:42.406+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T13:19:42.514+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      }
+    ]
+  },
+  "back_online": {
+    "game_executable": "EpicSeven_Steam",
+    "init_platform": "Steam",
+    "first_logged_calls": {
+      "Base_GetGds": "2026-12-06T13:20:28.614+08:00",
+      "Base_InitializeEx": "2026-12-06T13:20:29.118+08:00",
+      "Base_GetUser": "2026-12-06T13:20:29.635+08:00",
+      "Base_SetGameProfile": "2026-12-06T13:20:29.985+08:00"
+    },
+    "completed_profile_calls": [
+      {
+        "start": "2026-12-06T13:20:29.985+08:00",
+        "world_ids": [
+          "world_jpn"
+        ]
+      }
+    ],
+    "launch_diagnostics": [
+      {
+        "time": "2026-12-06T13:20:28.614+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T13:20:28.614+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T13:20:28.614+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      }
+    ]
+  }
+}

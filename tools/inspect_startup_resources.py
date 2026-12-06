@@ -10,8 +10,8 @@ from compression import zstd
 from pathlib import Path
 
 
-def visit_resources(directory, selected, visit, *, pattern=None, skip_missing=False):
-    """Visit one decoded resource at a time and validate its index and length."""
+def visit_resource_ranges(directory, selected, visit, *, pattern=None):
+    """Visit selected index entries with their physical bounds inside individual chunk files."""
     manifest = (directory / "manifest.ssra").read_bytes()
     magic, version, build, num_chunks, num_files, _, names_at, names_size, chunks_at, files_at, _ = (
         struct.unpack_from("<4s5I5Q", manifest)
@@ -64,19 +64,7 @@ def visit_resources(directory, selected, visit, *, pattern=None, skip_missing=Fa
             local_files += int(present)
             if name in selected:
                 resolved.add(name)
-                if not present and skip_missing:
-                    visit(name, None)
-                    break
-                with path.open("rb") as handle:
-                    handle.seek(position)
-                    data = handle.read(packed)
-                if method == 1:
-                    data = zstd.decompress(data)
-                elif method != 0:
-                    raise ValueError(f"Unknown storage method: {method}")
-                if len(data) != unpacked:
-                    raise ValueError(f"Invalid decoded size: {name!r}")
-                visit(name, data)
+                visit(name, path, position, packed, unpacked, method, present)
             break
         else:
             raise ValueError("Resource offset falls outside its group")
@@ -88,6 +76,26 @@ def visit_resources(directory, selected, visit, *, pattern=None, skip_missing=Fa
         "indexed_paths": num_files, "paths_in_installed_chunks": local_files,
     }
     return summary
+
+
+def visit_resources(directory, selected, visit, *, pattern=None, skip_missing=False):
+    """Visit one decoded resource at a time and validate its index and length."""
+    def read(name, path, position, packed, unpacked, method, present):
+        if not present and skip_missing:
+            visit(name, None)
+            return
+        with path.open("rb") as handle:
+            handle.seek(position)
+            data = handle.read(packed)
+        if method == 1:
+            data = zstd.decompress(data)
+        elif method != 0:
+            raise ValueError(f"Unknown storage method: {method}")
+        if len(data) != unpacked:
+            raise ValueError(f"Invalid decoded size: {name!r}")
+        visit(name, data)
+
+    return visit_resource_ranges(directory, selected, read, pattern=pattern)
 
 
 def read_resources(directory, selected, *, pattern=None):

@@ -1,0 +1,219 @@
+{
+  "account": "main",
+  "client": "STOVE PC",
+  "resource_build": 23,
+  "file_sample_times_are_utc": true,
+  "stages": [
+    {
+      "stage": "before_launch",
+      "utc": "2026-12-06T06:28:02.489556+00:00",
+      "files": {
+        "config.db": {
+          "bytes": 123609,
+          "sha256": "3288781939c7b07ff0090ea87e46d27b64d7b7d082d6f7505d366db5cc9cbbf5",
+          "c2007_team_matches": [
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            },
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            }
+          ]
+        },
+        "keep_config.db": {
+          "bytes": 14217,
+          "sha256": "7efbb188838b9d472bc82d3d7692d6bfddaa364f616cda8bc7edfe3d101daa75",
+          "c2007_team_matches": []
+        }
+      }
+    },
+    {
+      "stage": "after_lobby_and_secret_shop_bookmark_purchase",
+      "utc": "2026-12-06T06:30:32.742224+00:00",
+      "stage_source": "user reported lobby reached and bookmarks purchased in Secret Shop",
+      "files": {
+        "config.db": {
+          "bytes": 123609,
+          "sha256": "a20f877a8f8b6f6877941f8fdeeaf2677c84e59ff4efd2c5c4819344efd987e5",
+          "c2007_team_matches": [
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            },
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            }
+          ]
+        },
+        "keep_config.db": {
+          "bytes": 14217,
+          "sha256": "b4b606946ef4d4b76566a9d75ab92aac362201a65b6c06ed96fd78fac24060b2",
+          "c2007_team_matches": []
+        }
+      }
+    },
+    {
+      "stage": "first_hero_list",
+      "utc": "2026-12-06T06:32:17.124750+00:00",
+      "stage_source": "user reported first hero list open and provided 2.PNG",
+      "files": {
+        "config.db": {
+          "bytes": 123609,
+          "sha256": "a20f877a8f8b6f6877941f8fdeeaf2677c84e59ff4efd2c5c4819344efd987e5",
+          "c2007_team_matches": [
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            },
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            }
+          ]
+        },
+        "keep_config.db": {
+          "bytes": 14217,
+          "sha256": "b4b606946ef4d4b76566a9d75ab92aac362201a65b6c06ed96fd78fac24060b2",
+          "c2007_team_matches": []
+        }
+      }
+    },
+    {
+      "stage": "first_vildred_selection",
+      "utc": "2026-12-06T06:34:19.735369+00:00",
+      "stage_source": "user reported selecting Arbiter Vildred and reading Max/60",
+      "files": {
+        "config.db": {
+          "bytes": 123609,
+          "sha256": "a20f877a8f8b6f6877941f8fdeeaf2677c84e59ff4efd2c5c4819344efd987e5",
+          "c2007_team_matches": [
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            },
+            {
+              "hero_code": "c2007",
+              "unit_exp": 1384450,
+              "team_info_exp_matches": true,
+              "unit_has_level_field": false,
+              "team_has_level_field": true
+            }
+          ]
+        },
+        "keep_config.db": {
+          "bytes": 14217,
+          "sha256": "b4b606946ef4d4b76566a9d75ab92aac362201a65b6c06ed96fd78fac24060b2",
+          "c2007_team_matches": []
+        }
+      }
+    }
+  ],
+  "first_list_screen": {
+    "source": "first-hero-list.png",
+    "sha256": "36730fe65bbe5d5a941ac75c660bdc822b949354cb3a4e3b195709da4f26d1f6",
+    "default_hero": "洁若米亚",
+    "level_display": "Lv. Max/60",
+    "power": 144059,
+    "displayed_capacity": "370/400",
+    "vildred_visible_position": 4,
+    "vildred_power": 135695
+  },
+  "first_vildred_selection": {
+    "source": "user report",
+    "name": "执行官维德瑞",
+    "level_display": "Max/60"
+  },
+  "character_keys_after_selection": {
+    "resource_build": 23,
+    "character_rows_by_display_name": {
+      "洁若米亚": [
+        "c1079",
+        "c1079_s01"
+      ],
+      "执行官维德瑞": [
+        "c2007",
+        "c2007_s01",
+        "c0007"
+      ],
+      "海边的维尔萝娜": [
+        "c5071",
+        "c5071_lm"
+      ],
+      "迪埃妮": [
+        "c1076",
+        "c1076_s01",
+        "c1076_lm"
+      ]
+    },
+    "files": {
+      "config.db": {
+        "sha256": "a20f877a8f8b6f6877941f8fdeeaf2677c84e59ff4efd2c5c4819344efd987e5",
+        "quoted_id_counts": {
+          "c1079": 2,
+          "c1079_s01": 0,
+          "c2007": 3,
+          "c2007_s01": 0,
+          "c0007": 0,
+          "c5071": 1,
+          "c5071_lm": 0,
+          "c1076": 3,
+          "c1076_s01": 0,
+          "c1076_lm": 0
+        }
+      },
+      "keep_config.db": {
+        "sha256": "b4b606946ef4d4b76566a9d75ab92aac362201a65b6c06ed96fd78fac24060b2",
+        "quoted_id_counts": {
+          "c1079": 0,
+          "c1079_s01": 0,
+          "c2007": 0,
+          "c2007_s01": 0,
+          "c0007": 0,
+          "c5071": 0,
+          "c5071_lm": 0,
+          "c1076": 0,
+          "c1076_s01": 0,
+          "c1076_lm": 0
+        }
+      }
+    }
+  },
+  "plain_json_unit_counts_after_selection": {
+    "config.db": {
+      "sha256": "a20f877a8f8b6f6877941f8fdeeaf2677c84e59ff4efd2c5c4819344efd987e5",
+      "decoded_objects_with_known_character_code_instance_id_integer_exp": 14,
+      "distinct_code_id_pairs": 7,
+      "distinct_character_codes": 7
+    },
+    "keep_config.db": {
+      "sha256": "b4b606946ef4d4b76566a9d75ab92aac362201a65b6c06ed96fd78fac24060b2",
+      "decoded_objects_with_known_character_code_instance_id_integer_exp": 0,
+      "distinct_code_id_pairs": 0,
+      "distinct_character_codes": 0
+    }
+  }
+}

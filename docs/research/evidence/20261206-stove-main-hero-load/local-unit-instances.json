@@ -1,0 +1,122 @@
+{
+  "STOVE": {
+    "resource_build": 23,
+    "rounds": [
+      {
+        "selected": {
+          "id": 2,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1275050,
+          "level": 59,
+          "level_cap": 60
+        },
+        "same_code_control": {
+          "id": 3,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        },
+        "cermia_control": {
+          "id": 1,
+          "code": "c1079",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        }
+      },
+      {
+        "selected": {
+          "id": 2,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1180650,
+          "level": 58,
+          "level_cap": 60
+        },
+        "same_code_control": {
+          "id": 3,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        },
+        "cermia_control": {
+          "id": 1,
+          "code": "c1079",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        }
+      }
+    ],
+    "three_units_matched_after_restart": true,
+    "pre_profile_migrated_rows": 3,
+    "ambiguous_code_read_write_status": 409
+  },
+  "Steam": {
+    "resource_build": 23,
+    "rounds": [
+      {
+        "selected": {
+          "id": 2,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1275050,
+          "level": 59,
+          "level_cap": 60
+        },
+        "same_code_control": {
+          "id": 3,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        },
+        "cermia_control": {
+          "id": 1,
+          "code": "c1079",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        }
+      },
+      {
+        "selected": {
+          "id": 2,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1180650,
+          "level": 58,
+          "level_cap": 60
+        },
+        "same_code_control": {
+          "id": 3,
+          "code": "c2007",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        },
+        "cermia_control": {
+          "id": 1,
+          "code": "c1079",
+          "g": 6,
+          "exp": 1384450,
+          "level": 60,
+          "level_cap": 60
+        }
+      }
+    ],
+    "three_units_matched_after_restart": true,
+    "pre_profile_migrated_rows": 3,
+    "ambiguous_code_read_write_status": 409
+  }
+}

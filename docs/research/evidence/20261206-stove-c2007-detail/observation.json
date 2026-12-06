@@ -1,0 +1,77 @@
+{
+  "client": "STOVE PC",
+  "account": "main",
+  "resource_build": 23,
+  "hero_code": "c2007",
+  "screen": {
+    "hero_name": "执行官维德瑞",
+    "level_label": "Lv. Max/60",
+    "power": 135695,
+    "equipment": {
+      "artifact": {
+        "code_from_cache": "efa07",
+        "screen_name": "雅莉莎的提篮",
+        "enhancement": 15
+      },
+      "weapon": {
+        "code_from_cache": "ecd6w",
+        "screen_name": "被诅咒的恶魔之双刃剑",
+        "enhancement": 15,
+        "item_level": 85,
+        "screen_substats": {
+          "cri_pct": 13,
+          "cri_dmg_pct": 8,
+          "acc_pct": 5,
+          "att_rate_pct": 10
+        }
+      },
+      "ring": {
+        "code_from_cache": "ecw6r",
+        "screen_name": "智龙红玉",
+        "enhancement": 15,
+        "item_level": 85,
+        "screen_substats": {
+          "max_hp_rate_pct": 10,
+          "speed": 13,
+          "cri_pct": 4,
+          "cri_dmg_pct": 10
+        }
+      }
+    }
+  },
+  "battle_cache": {
+    "unit_exp": 1384450,
+    "team_info_exp": 1384450,
+    "paired_fragments": 2,
+    "distinct_matching_local_instances": 1,
+    "quoted_c2007_occurrences_in_config": 3,
+    "decodable_unit_and_equips_objects_with_c2007": 3,
+    "distinct_unit_ids_in_these_objects": 1,
+    "distinct_unit_exp_in_these_objects": [1384450],
+    "experience_table": {
+      "column": "tier5",
+      "row_lv": 59
+    },
+    "config_sha256": "3288781939c7b07ff0090ea87e46d27b64d7b7d082d6f7505d366db5cc9cbbf5"
+  },
+  "screenshots": {
+    "artifact": {
+      "file": "artifact.png",
+      "sha256": "5f7bc608ea2c18339a51e3a2bae81d25b4d431b276dca7b53d39dac643f1a05b",
+      "width": 2560,
+      "height": 1400
+    },
+    "weapon": {
+      "file": "weapon.png",
+      "sha256": "1b89a75bf044c02c2b81ec64a049b2bf8f0f181ebd8f1c40ba686ca50b34835c",
+      "width": 2560,
+      "height": 1400
+    },
+    "ring": {
+      "file": "ring.png",
+      "sha256": "a630722a3bb1f96c6027269116e2613b61d022a0656e03da9bb304503115af34",
+      "width": 2560,
+      "height": 1400
+    }
+  }
+}

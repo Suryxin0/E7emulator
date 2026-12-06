@@ -1,0 +1,104 @@
+{
+  "window_start_inclusive": "2026-12-06T15:33:17+08:00",
+  "window_end_exclusive": "2026-12-06T15:33:47.603966+08:00",
+  "specific_markers": [
+    "c2007",
+    "c1079",
+    "team_info",
+    "owned_heroes",
+    "hero_list",
+    "unit_list",
+    "135695",
+    "1384450"
+  ],
+  "generic_markers": [
+    "roster",
+    "heroes",
+    "inventory",
+    "units"
+  ],
+  "logs": {
+    "GameInstanceManager.log": {
+      "timestamped_records": 3,
+      "continuation_lines": 0,
+      "first": "2026-12-06T15:33:24.917000+08:00",
+      "last": "2026-12-06T15:33:25.932000+08:00",
+      "literal_matches_in_records": {},
+      "control_matches_in_records": {
+        "EpicSeven.exe": 1
+      }
+    },
+    "StoveLauncher.log": {
+      "timestamped_records": 38,
+      "continuation_lines": 8,
+      "first": "2026-12-06T15:33:17.714000+08:00",
+      "last": "2026-12-06T15:33:46.490000+08:00",
+      "literal_matches_in_records": {},
+      "control_matches_in_records": {
+        "STOVE_EPIC7": 8
+      }
+    },
+    "Api.log": {
+      "timestamped_records": 1,
+      "continuation_lines": 0,
+      "first": "2026-12-06T15:33:19.594000+08:00",
+      "last": "2026-12-06T15:33:19.594000+08:00",
+      "literal_matches_in_records": {},
+      "control_matches_in_records": {}
+    },
+    "Shared.log": {
+      "timestamped_records": 11,
+      "continuation_lines": 0,
+      "first": "2026-12-06T15:33:19.289000+08:00",
+      "last": "2026-12-06T15:33:19.317000+08:00",
+      "literal_matches_in_records": {},
+      "control_matches_in_records": {}
+    },
+    "BaseSDK": {
+      "timestamped_records": 171,
+      "continuation_lines": 1,
+      "first": "2026-12-06T15:33:17.713000+08:00",
+      "last": "2026-12-06T15:33:40.319000+08:00",
+      "literal_matches_in_records": {},
+      "control_matches_in_records": {
+        "STOVE_EPIC7": 6,
+        "Base_GetUser": 2,
+        "Base_SetGameProfile": 2,
+        "world_eu": 3
+      }
+    }
+  },
+  "sdk_calls": {
+    "Base_Initialize": "2026-12-06T15:33:19.331+08:00",
+    "Base_GetUser": "2026-12-06T15:33:19.652+08:00",
+    "Base_SetGameProfile": "2026-12-06T15:33:21.152+08:00"
+  },
+  "sdk_profile_calls_in_window": [
+    {
+      "start": "2026-12-06T15:33:21.152+08:00",
+      "world_ids": [
+        "world_eu"
+      ]
+    }
+  ],
+  "ui_markers_through_first_entry": [
+    {
+      "time": "2026-12-06T15:33:45.299551+08:00",
+      "scene": "lobby",
+      "ui": "top_bar",
+      "button": "btn_top_quickmenu"
+    },
+    {
+      "time": "2026-12-06T15:33:45.382518+08:00",
+      "scene": "lobby",
+      "ui": "top_bar",
+      "button": "btn_top_quickmenu"
+    },
+    {
+      "time": "2026-12-06T15:33:47.603966+08:00",
+      "scene": "lobby",
+      "ui": "quick_menu_renew",
+      "button": "btn_unit_detail"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "client": "STOVE PC",
+  "resource_build": 23,
+  "account_profile": "main",
+  "samples_utc": [
+    {
+      "observed_utc": "2026-12-06T09:35:51.706702+00:00",
+      "event": "scope",
+      "scene.current": null,
+      "net.last_query_cmd": null
+    },
+    {
+      "observed_utc": "2026-12-06T09:36:02.258115+00:00",
+      "event": "scope",
+      "scene.current": "lobby",
+      "net.last_query_cmd": "lobby_update"
+    },
+    {
+      "observed_utc": "2026-12-06T09:36:03.664762+00:00",
+      "event": "scope",
+      "scene.current": "lobby",
+      "net.last_query_cmd": "save_config_datas"
+    },
+    {
+      "observed_utc": "2026-12-06T09:36:04.068148+00:00",
+      "event": "scope",
+      "scene.current": "lobby",
+      "net.last_query_cmd": "update_account_growth_index_score"
+    },
+    {
+      "observed_utc": "2026-12-06T09:36:42.144320+00:00",
+      "event": "scope",
+      "scene.current": "unit_ui",
+      "net.last_query_cmd": "get_contents_data"
+    },
+    {
+      "observed_utc": "2026-12-06T09:36:42.648046+00:00",
+      "event": "scope",
+      "scene.current": "unit_ui",
+      "net.last_query_cmd": "market_episode_integrated"
+    }
+  ],
+  "poller_log_sha256": "33bbfeeb0a393deb8b6bb1de564e4befcae7be680bcc9e7ae35ac88daaa82a63",
+  "capture_end": {
+    "observed_utc": "2026-12-06T09:36:52.189699+00:00",
+    "event": "end",
+    "reason": "hero_scene_observed",
+    "incomplete_reads": 0
+  },
+  "click_file_sha256_at_read": {
+    "__sentry-breadcrumb1": "d989f808e78f1dfa1fd5caa3747b367a76a712fd148db12e4b03d31810a32c17",
+    "__sentry-breadcrumb2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "breadcrumb_categories_in_window": {
+    "ui.click": 4
+  },
+  "clicks_in_window": [
+    {
+      "utc": "2026-12-06T09:36:08.818243+00:00",
+      "scene": "lobby",
+      "ui": "friend_calculate",
+      "button": "btn_ok"
+    },
+    {
+      "utc": "2026-12-06T09:36:40.989626+00:00",
+      "scene": "lobby",
+      "ui": "top_bar",
+      "button": "btn_top_quickmenu"
+    },
+    {
+      "utc": "2026-12-06T09:36:41.039266+00:00",
+      "scene": "lobby",
+      "ui": "top_bar",
+      "button": "btn_top_quickmenu"
+    },
+    {
+      "utc": "2026-12-06T09:36:41.477305+00:00",
+      "scene": "lobby",
+      "ui": "quick_menu_renew",
+      "button": "btn_unit_detail"
+    }
+  ],
+  "first_unit_ui_seconds_after_hero_entry_click": 0.667015,
+  "next_sample_seconds_after_hero_entry_click": 1.170741,
+  "user_observation": {
+    "lobby": "tavern",
+    "tapping_seated_hero": "no visible response",
+    "first_hero": "c1079",
+    "level_display": "Lv.Max/60"
+  },
+  "config_observed_utc": "2026-12-06T09:39:45.544077+00:00",
+  "config_mtime_utc": "2026-12-06T09:36:03.588183+00:00",
+  "indexed_summaries": {
+    "file": "config.db",
+    "sha256": "6027edd4a2298e6122525ff5bed40cb4da3438ce01eef52e9fcf3a233df6db52",
+    "indexed_records": 413,
+    "indexed_level_keys": 374,
+    "samples": [
+      {
+        "hero_code": "c1079",
+        "current_grade": 6,
+        "unit_exp": 1384450,
+        "matching_fragments": 2,
+        "indexed_level": 60
+      },
+      {
+        "hero_code": "c2007",
+        "current_grade": 6,
+        "unit_exp": 1384450,
+        "matching_fragments": 2,
+        "indexed_level": 60
+      }
+    ]
+  }
+}

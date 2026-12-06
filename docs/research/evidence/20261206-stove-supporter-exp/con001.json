@@ -1,0 +1,33 @@
+{
+  "resource_build": 23,
+  "stage": "con001",
+  "configured_supporters": [
+    {
+      "slot": 1,
+      "code": "c1091_lm",
+      "grade": 5,
+      "level": 58
+    }
+  ],
+  "experience_table": {
+    "rows": 200,
+    "columns": 7
+  },
+  "observations": [
+    {
+      "code": "c1091_lm",
+      "cache_g": 5,
+      "exp": 1180650,
+      "fragments": 1,
+      "configured_slots": [
+        1
+      ],
+      "exact_table_matches": [
+        {
+          "row_lv": 57,
+          "column": "tier5"
+        }
+      ]
+    }
+  ]
+}

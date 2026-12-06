@@ -1,0 +1,17 @@
+{
+  "observed_on": "2026-12-06",
+  "source": "Steam appcache/appinfo.vdf",
+  "app_id": 5019180,
+  "app_name": "Epic Seven",
+  "install_dir": "Epic Seven",
+  "config_launch": {
+    "0": {
+      "executable": "ucldr_Epic7_SM_loader_x64.exe",
+      "arguments": "EpicSeven_Steam.exe",
+      "config": {
+        "oslist": "windows",
+        "osarch": "64"
+      }
+    }
+  }
+}

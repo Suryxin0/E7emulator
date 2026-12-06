@@ -1,0 +1,107 @@
+{
+  "resource_build": 23,
+  "sha256": {
+    "bin64/game64_bin.txt": "6ffce478f9048d4344359fed6b59d858c2339fa233cf391099f88560fc2403e4",
+    "wnd/unit_detail.csb": "d254e31e4311087178040347d7ace1aed95dc606eed05c33b260f5f39954b336"
+  },
+  "unit_index_entries": {
+    "bindFunctions": "77d9e6be",
+    "bindGameDB": "ccd9154e",
+    "clearTurnVars": "9d997b0a",
+    "create": "e0d01a66",
+    "getEXP": "4fcf5698",
+    "getGrade": "cbedf78c",
+    "getGrowthBoostLvAndMaxLv": "e11bf0a1",
+    "getLv": "7d63d2fe",
+    "getMaxLevel": "d0c6caef",
+    "getUID": "c08f9d81",
+    "isMaxLevel": "82c1d8ab",
+    "makeInstData": "6d10c763",
+    "setExp": "f2f33ab1",
+    "updateLevel": "75f54ac1"
+  },
+  "equipment_level_nodes": [
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv",
+      "type": "SingleNode",
+      "image": null,
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/tag_lv",
+      "type": "Sprite",
+      "image": "img/hero_lv.png",
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/max",
+      "type": "Sprite",
+      "image": "img/hero_lv_max.png",
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/n_lv_num",
+      "type": "SingleNode",
+      "image": null,
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/n_lv_num/l1",
+      "type": "Sprite",
+      "image": "img/hero_lv_9.png",
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/n_lv_num/l1/l2",
+      "type": "Sprite",
+      "image": "img/hero_lv_9.png",
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/n_lv_num/lv_slash",
+      "type": "Sprite",
+      "image": "img/hero_lv_s.png",
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/n_lv_num/lv_slash/ml1",
+      "type": "Sprite",
+      "image": "img/hero_lv_9.png",
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    },
+    {
+      "path": "Layer/n_menu_equipment/left_equipment/name/n_lv/n_lv_num/lv_slash/ml1/ml2",
+      "type": "Sprite",
+      "image": "img/hero_lv_9.png",
+      "frame_event": "",
+      "custom_property": "",
+      "callback_type": null,
+      "callback_name": null
+    }
+  ],
+  "layout_timeline_count": 0
+}
