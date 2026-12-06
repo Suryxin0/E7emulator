@@ -35,3 +35,9 @@
 - 从 `%LOCALAPPDATA%/STOVEPCCLIENTMODULE/logs/EpicSeven_Steam/` 核对三份成功启动的 APIModule 日志。扩展现有 SDK 日志摘要器以读取两项 PC 模块调用。以 Steam 游戏进程时间界定离线启动窗口，避免把同日另一轮在线日志归入离线样本。
 - 从三份模块日志共同记录的 URL 保存公开配置到 `local/server-content/ServerDefaultConfig_0.0.0.json`。C# 发布成功。另起两个临时 SQLite 验证开启配置时同路径 HTTP 200 且 SHA-256 与公开文件一致，未传配置时同路径 404。两次原有账号名单接口都返回 200。原版两轮实机均使用原有网络路径。这项服务侧测试在原版退出后独立进行。
 - 交接恢复时读取本目录的 task_plan.md、findings.md、progress.md。继续第 2 阶段，原版游戏接收本地账号响应和无旧会话首次断网进大厅两项仍待验收。
+
+### 标题阶段的补充诊断
+
+- 对照 OpenMFF 的历史协议记录和 E7 的原始帧字段。当前 E7 抓取仅保留时间、长度、握手和 HTTP 元数据，无法从归档恢复版本服务的响应正文。业务 TCP 3333 的首段特征不足以判定 AES。
+- 复查 21:13 离线运行自己的 Sentry 快照、两版设置库索引和两轮启动窗口的 Steam 客户端常规日志。现有材料没有给出版本响应结果。官方 `log_ipc` 提供按游戏进程汇总接口调用的新观测项，已请用户做离线短测。
+- 用户完成离线和在线对照。归档前逐行比对了两个 Steam 汇总与控制台中各自时刻的副本。离线汇总 12 行，在线汇总 13 行，两轮均已停止统计。用 Steam 的进程跟踪、游戏 SDK 日志和在线轮大厅点击核实各自的运行窗口。单次调用的异步完成情况仍未知。[对照结果](../../docs/research/evidence/20261206-steam-startup/steam-ipc-comparison.json)

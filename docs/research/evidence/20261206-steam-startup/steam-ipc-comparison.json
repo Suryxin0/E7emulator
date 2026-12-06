@@ -1,0 +1,65 @@
+{
+  "steam_app_id": 5019180,
+  "build": 23,
+  "client": "EpicSeven_Steam.exe 1.0.1033.0",
+  "date": "2026-12-06",
+  "zone": "Asia/Shanghai",
+  "evidence_kind": "per-process Steam IPC rollups, Steam process tracking, SDK logs and local game scene",
+  "runs": {
+    "offline": {
+      "game_process_tracked": "2026-12-06 21:31:04",
+      "game_process_exited": "2026-12-06 21:31:53",
+      "ipc_report_ended": "21:31:57",
+      "ipc_report_elapsed_ms": 72067,
+      "ipc_summary_rows": 12,
+      "counts": {
+        "IClientUser::GetAuthTicketForWebApi": 1,
+        "IClientUser::CancelAuthTicket": 1
+      },
+      "named_ticket_result_callback_observed": false,
+      "ipc_file_sha256": "4db80a5776d1da0cc3924fe1206697b8040d2d79e82fe056b31f56bb58e5266d",
+      "module_logs_in_window": [],
+      "base_sdk_first_logged_calls": {
+        "Base_GetGds": "2026-12-06T21:31:48.226+08:00",
+        "Base_UnInitialize": "2026-12-06T21:31:48.226+08:00"
+      },
+      "base_log_sha256": "043668fd0520d54b78a81e3961d2dd50e6ee208aa275ddf467a7ac72ac862f84"
+    },
+    "online": {
+      "game_process_tracked": "2026-12-06 21:33:10",
+      "game_process_exited": "2026-12-06 21:33:38",
+      "ipc_report_ended": "21:33:42",
+      "ipc_report_elapsed_ms": 37491,
+      "ipc_summary_rows": 13,
+      "counts": {
+        "IClientUser::GetAuthTicketForWebApi": 1,
+        "IClientUser::CancelAuthTicket": 1
+      },
+      "named_ticket_result_callback_observed": false,
+      "ipc_file_sha256": "822ae942fc9a1f0d0050576ed4f285e0e4340ce76b871a5bf5d758223e335ff3",
+      "module_logs_in_window": [
+        {
+          "first_logged_init": "2026-12-06T21:33:10.887+08:00",
+          "source_sha256": "1d456864f29707dcda9239db0e6aec2aa420a0a38b0e61bd9d2f4365800dd6e4"
+        }
+      ],
+      "base_sdk_first_logged_calls": {
+        "Base_GetGds": "2026-12-06T21:33:14.790+08:00",
+        "Base_GetVersion": "2026-12-06T21:33:14.790+08:00",
+        "Base_RestartAppIfNecessaryAsyncEx2": "2026-12-06T21:33:14.790+08:00",
+        "Base_RunCallback": "2026-12-06T21:33:15.303+08:00",
+        "Base_InitializeEx": "2026-12-06T21:33:15.303+08:00",
+        "Base_GetUser": "2026-12-06T21:33:15.820+08:00",
+        "Base_SetGameProfile": "2026-12-06T21:33:16.170+08:00",
+        "Base_UnInitialize": "2026-12-06T21:33:33.328+08:00"
+      },
+      "base_log_sha256": "8ee06d600476c4d96c28ad650af03289a8fc5f084b7f8b098bf70cc596b48409",
+      "first_retained_lobby_interaction": "2026-12-06T21:33:26.731+08:00"
+    }
+  },
+  "definitions": {
+    "counts": "method calls per game process. They do not measure whether the game received the asynchronous result.",
+    "module_logs_in_window": "distinct game-specific PC module logs with a recorded initialization during the Steam-tracked lifetime",
+    "named_ticket_result_callback_observed": "whether the callback is identified in the retained summary or checked SDK diagnostics; its delivery and result are unknown"
+  }
+}

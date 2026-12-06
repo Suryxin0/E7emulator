@@ -32,6 +32,9 @@
 | `.planning/.active_plan` 指向已完成的旧研究计划，且解析器未设 `PLAN_ID` 时因多份命名计划拒绝选择 | 按用户纠正新建并 pin 当前任务计划。 |
 
 ## Resources
+- 21:31 离线、21:33 在线的游戏进程均向 Steam 请求一次 Web API 身份票据，均调用一次取消。在线轮成功初始化 PC 模块、BaseSDK 并到达大厅；离线轮没有相应初始化日志。两份汇总缺少异步结果码，无法归因。Valve 文档确认操作结果另由回调报告。[本轮证据](../../docs/research/evidence/20261206-steam-startup/steam-ipc-comparison.json) · [Steamworks 结果回调](https://partner.steamgames.com/doc/api/ISteamUser#GetTicketForWebApiResponse_t)
+- 21:13 离线进程保留的 Sentry 最终快照在 extra 中只有界面返回栈，四条详细事件均发生在退出窗口。两版现有安装的两份设置库按有效索引检查，相关键名只见 `patch.pk.version`，没有版本请求的状态或错误字段。这些文件无法补出版本请求的明文。此次采样本身也没有保存 TLS 应用正文。
+- Valve 的 `log_ipc` 可以按进程生成调用计数，停止统计后可查看汇总。统计可补充游戏是否调用 Steam、调用种类与次数的证据，无法据此判定每次调用的返回值、回调送达或标题等待的根因。此次实验开始前，本机 Steam logs 目录未见既有 `ipc_*` 文件。[Steamworks 官方诊断说明](https://partner.steamgames.com/doc/sdk/api/debugging?l=english)
 - [12 月 6 日晚间双轮、三份 PC 模块日志及本地配置响应](../../docs/research/evidence/20261206-steam-startup/version-host-and-platform.json)。在线和离线均观察到版本主机的 TLS ClientHello、ServerHello 和后续双向数据。每轮有 12 个非空 TCP 数据段。除服务端握手所在段相差 2 字节外，长度和方向逐项吻合。加密内容、HTTP 状态和版本检查业务结果未知。
 - 三次在线进大厅均有游戏专属的 `APIModule_GetVersionCpp` 和 `APIModule_InitializeCpp` 日志，三次离线标题样本均未在同目录找到对应运行日志。21:09 在线的初始化进入时刻为 21:09:52.710，此前版本主机最后一段 TCP 正文在 21:09:52.640，稍后 21:09:55.524 才进入 BaseSDK 初始化。时间顺序不能单独证明前置条件。
 - 独立访问旧包中的 `epic7-sc` 清单 URL，公开 JSON 与 Steam 两份 TFLite 清单逐字节相同，按清单核对六项已安装选禁和战斗模型文件均通过。本轮在线首次记录大厅后才收到该主机 JSON 200，本轮 URI 的路径字段为空。该请求降低优先级。

@@ -131,3 +131,11 @@ python -I -B tools/summarize_tcp_openings.py --tshark F:/Software/Wireshark/tsha
 ```powershell
 .\local\server-win-x64\E7.Server.exe --profile main --pc-module-config .\local\server-content\ServerDefaultConfig_0.0.0.json
 ```
+
+### 两轮启动都向 Steam 请求了一次身份票据
+
+12 月 6 日在同一 Steam 安装上保持 TUN 开启，用 Steam 官方按进程的 IPC 调用统计观察两轮原版启动。21:31 离线轮与 21:33 在线轮的游戏进程各调用一次 `GetAuthTicketForWebApi`，并各调用一次 `CancelAuthTicket`。两份统计均与 Steam 控制台退出统计时记录的汇总逐行核对。取消票据也出现在成功启动中，单凭它无法判断离线轮失败。官方接口通过稍后送达的回调报告结果，本轮汇总没有记录该回调是否送达或结果码。[本轮统计](evidence/20261206-steam-startup/steam-ipc-comparison.json) · [Steamworks 接口说明](https://partner.steamgames.com/doc/api/ISteamUser#GetAuthTicketForWebApi)
+
+离线游戏进程从 21:31:04 到 21:31:53 被跟踪，该运行窗口无对应 PC 模块初始化日志。在线进程从 21:33:10 到 21:33:38 被跟踪，21:33:10.887 记录 PC 模块初始化，21:33:15.303 记录 BaseSDK 初始化，21:33:26.731 已有大厅点击。进程汇总按整轮计数。当前可以确认离线模式下游戏确实调用了 Steam 票据接口，尚不能证明标题画面等待此回调。
+
+OpenMFF 的 AES 对应其应用层业务协议。当前 E7 版本主机的两轮归档仅保留 TLS 帧字段，TCP 3333 的业务编码仍未知。取得版本请求的业务结果可以判定版本检查是否返回错误；调查 Steam 票据请求的异步结果还需独立的客户端诊断。[前一轮版本主机实测](evidence/20261206-steam-startup/version-host-and-platform.json)
