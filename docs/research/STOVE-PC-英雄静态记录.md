@@ -196,3 +196,17 @@ $roster | python -B -X utf8 tools/inspect_roster_experience.py F:/Software/STOVE
 ```powershell
 python -B -X utf8 tools/check_historical_hero_list.py local/server-win-x64/E7.Server.exe F:/Software/STOVE/Games/EpicSeven/gameres $luaSnapshotDir
 ```
+
+### 构建 23 的账号名单入口调查
+
+2026-12-06。现阶段优先核对原版在进入大厅前如何装入英雄名单。上次 STOVE 正常启动，首次采到大厅时最近命令已是 `lobby_update`，启动前后两份样本中的 374 个实例编号及等级完全相同。重复打开详情页能观察到已有角色，无法据此判定新名单从哪里进入。[本机启动采样](evidence/20261206-stove-main-hero-load/startup-level-cache.json)
+
+| 候选路线 | 本轮核对结果 |
+|---|---|
+| Steam 的其他启动方式 | 只读解析本机 Steam `appcache/appinfo.vdf` 的 App 5019180 条目。`config.launch` 只有一个 Windows x64 项，由 `ucldr_Epic7_SM_loader_x64.exe` 启动 `EpicSeven_Steam.exe`。本机应用元数据只列出 `public` 分支，其 Build ID 26453836 与安装清单一致。公开元数据可交叉核对启动项。这些记录仅覆盖 Steam 登记的选项。[应用元数据](https://api.steamcmd.net/v1/info/5019180) |
+| 两版随包的接口或符号 | 两份 SSRA 清单的 SHA-256 均为 `38c210d7abe903db101caf1e297775c9b09b43abde805ab05ca00f72bbaa550d`，各含 100,363 条路径。按扩展名检索未见单列的 Lua 源码、PDB、Proto、FBS 或 IDL。唯一的 INI 仅含 `rescdn` 和 `global`。两个主程序均有 CodeView 记录，分别指定 `EpicSeven.pdb` 和 `EpicSeven_Steam.pdb`，安装内未找到这两份文件。两程序的具名 PE 导出数及 COFF 符号数均为零。此项检索只核对文件名、清单及 PE 元数据。[SSRA 读取器](../../tools/inspect_startup_resources.py) |
+| E7 Forge 与 Fribbels | E7 Forge 的说明将完整名单的采集时机放在载入大厅期间。实时同步依赖外部解码服务，结果进入优化器。直接读取其随附导出样例，共含 10 名英雄、772 件装备。10 个英雄对象都有 `id`、`name`，均缺少 `code`、`g`、`exp`、`level` 和 `lv`。字段统计只针对这个样例。Fribbels 的导入说明同样以导出并合并到优化器存档为终点。两者公开的这条流程均未提供让原版读取本地名单的操作。[E7 Forge 同步说明](https://github.com/Mystic7AuDJa/e7-forge/blob/60d895eef9b8f4b97fbf6a7d71c4d5d7f2716a56/README.txt#L17-L32) · [同步数据方向](https://github.com/Mystic7AuDJa/e7-forge/blob/60d895eef9b8f4b97fbf6a7d71c4d5d7f2716a56/README.txt#L102-L113) · [样例](https://github.com/Mystic7AuDJa/e7-forge/blob/60d895eef9b8f4b97fbf6a7d71c4d5d7f2716a56/data/sample-fribbels-export.json) · [Fribbels 导入说明](https://github.com/fribbels/Fribbels-Epic-7-Optimizer/blob/02762bea478a10203764b364bf86a47b769b602f/README.md#L309-L323) |
+
+2023 年公开脚本给出了两个具体调用点。登录完成时，`Login:getAccountData()` 的返回值传给 `Account:setAccountInfo`，后者写入 `AccountData`。随后 `startGame()` 在普通账号分支调用 `Account:procAccountInfo()`，读取 `AccountData.units` 并将其交给 `addUnitsByUnitInfos`。另一个出现在当前构建方法清单中的 `UNIT.restorePureData`，其历史实现向既有角色恢复生命、行动资源、死亡状态和经过时间，未读取英雄名单或经验。现有依据只够把它归为历史战斗状态恢复线索。[账号交接](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/17.lua#L958-L966) · [接收对象](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/46.lua#L6656-L6662) · [启动调用](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/295.lua#L61-L67) · [读取名单](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/46.lua#L6723-L6735) · [构造实例](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/46.lua#L6789) · [战斗状态字段](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/158.lua#L538-L555)
+
+在两个当前主程序及各自外层解包的 `bin64/game.bin` 中，以区分大小写的 ASCII 和 UTF-16LE 查上述 `startGame`、`getAccountData`、`setAccountInfo`、`procAccountInfo`、`AccountData.units`、`addUnitsByUnitInfos` 和 `restorePureData`，均未命中字面量。运行包内部仍未解析。当前缺少构建 23 中实际接收账号名单的代码、接口说明或可重放输入。获得其中之一后，先在独立本地存档上验证该入口能取到一次 C# 响应，再请玩家在原版确认执行官维德瑞先后显示 59/60 和 58/60，每轮记录请求、响应与画面，洁若米亚作 60/60 对照。仅有方法名或缓存变化时，暂停重复大厅操作。
