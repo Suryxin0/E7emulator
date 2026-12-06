@@ -29,8 +29,8 @@ SOURCES = {
 }
 
 
-def load_functions(runtime, directory):
-    for number, (digest, methods) in SOURCES.items():
+def load_functions(runtime, directory, sources=SOURCES):
+    for number, (digest, methods) in sources.items():
         raw = (directory / f"{number}.lua").read_bytes()
         if hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() != digest:
             raise ValueError(f"Unexpected public snapshot file: {number}.lua")

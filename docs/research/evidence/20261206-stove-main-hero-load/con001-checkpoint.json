@@ -1,0 +1,148 @@
+{
+  "source_client": "STOVE",
+  "checked_resources": {
+    "STOVE": {
+      "manifest_sha256": "38c210d7abe903db101caf1e297775c9b09b43abde805ab05ca00f72bbaa550d"
+    },
+    "Steam": {
+      "manifest_sha256": "38c210d7abe903db101caf1e297775c9b09b43abde805ab05ca00f72bbaa550d"
+    }
+  },
+  "common_result": {
+    "source_sha256": "26907ecbbbb3481003050718b902b0d019c543405e3b26f9addeaddc64282b41",
+    "source": "unindexed_tail",
+    "inferred_prefix": "{\"t",
+    "tail_offset": 35199,
+    "tail_bytes": 33028,
+    "resource_build": 23,
+    "format": "1.1",
+    "stage": "con001",
+    "road": "con00100",
+    "players": [
+      {
+        "slot": 1,
+        "code": "c1145",
+        "grade": 6,
+        "exp": 1384450
+      },
+      {
+        "slot": 2,
+        "code": "c2007",
+        "grade": 6,
+        "exp": 1384450
+      },
+      {
+        "slot": 3,
+        "code": "c1079",
+        "grade": 6,
+        "exp": 1384450
+      },
+      {
+        "slot": 4,
+        "code": "c1076",
+        "grade": 6,
+        "exp": 1384450
+      }
+    ],
+    "other_team_codes": [
+      "s0002"
+    ],
+    "route": [
+      {
+        "id": "con00100_1",
+        "type": "empty",
+        "enemies": 0,
+        "experience": 0
+      },
+      {
+        "id": "con00100_2",
+        "type": "battle",
+        "enemies": 3,
+        "experience": 2820
+      },
+      {
+        "id": "con00100_10",
+        "type": "battle",
+        "enemies": 4,
+        "experience": 2820
+      },
+      {
+        "id": "con00100_15",
+        "type": "box_normal",
+        "enemies": 0,
+        "experience": 0
+      },
+      {
+        "id": "con00100_16",
+        "type": "battle",
+        "enemies": 4,
+        "experience": 2820
+      }
+    ],
+    "matched_monsters": [
+      {
+        "code": "cometmel_w_n",
+        "level": 58,
+        "grade": 1,
+        "power": 1,
+        "count": 1
+      },
+      {
+        "code": "cometmel_w_s",
+        "level": 58,
+        "grade": 1,
+        "power": 1,
+        "count": 1
+      },
+      {
+        "code": "dreamcros_w_n",
+        "level": 58,
+        "grade": 1,
+        "power": 1,
+        "count": 2
+      },
+      {
+        "code": "dreamteth_i_n",
+        "level": 58,
+        "grade": 1,
+        "power": 1,
+        "count": 7
+      }
+    ],
+    "matched_wave_count": 3,
+    "matched_total_experience": 8460,
+    "indexed_battle_methods": {
+      "exportPureLogicData": "15011b50",
+      "loadRestoreData": "624ac68a",
+      "makeLogic": "e168102e"
+    },
+    "historical_restore": {
+      "snapshot": "d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6",
+      "format": "1.1",
+      "members_restored": 4,
+      "local_roster_rounds": [
+        {
+          "local_level": 59,
+          "team_exp": 1275050,
+          "resume_exp": 1384450,
+          "restored_exp": 1384450,
+          "control_restored_exp": 1384450
+        },
+        {
+          "local_level": 59,
+          "team_exp": 1275050,
+          "resume_exp": 1275050,
+          "restored_exp": 1275050,
+          "control_restored_exp": 1384450
+        },
+        {
+          "local_level": 58,
+          "team_exp": 1180650,
+          "resume_exp": 1180650,
+          "restored_exp": 1180650,
+          "control_restored_exp": 1384450
+        }
+      ]
+    }
+  }
+}
