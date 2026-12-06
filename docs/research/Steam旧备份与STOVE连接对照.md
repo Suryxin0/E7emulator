@@ -106,3 +106,28 @@ python -I -B tools/summarize_tcp_openings.py --tshark F:/Software/Wireshark/tsha
 此前摘要的调用名筛选漏掉了 Steam 使用的异步启动检查。重新核对五份原始 SDK 日志，正常进大厅的两轮均出现 `Base_GetVersion`（平台 SDK 版本查询）和 `Base_RestartAppIfNecessaryAsyncEx2`（平台启动检查）。从启动检查的进入标记至 `Base_InitializeEx` 分别为 511 和 504 毫秒，同一窗口还有 SDK 配置服务的成功记录。13:10、20:40 两轮离线日志均无上述版本查询或启动检查的记录，20:39 提前退出的在线轮也没有。在线提前退出的样本说明，仅凭调用缺失无法将原因唯一归为 Steam 离线。此处的 SDK 版本查询与游戏向 `ak-live-version` 建立网络连接是两个观测项。
 
 这将调查位置缩小到标题启动后、正常启动首次记录平台版本查询和启动检查之前。具体是哪项前置操作未完成，仍需要游戏侧返回结果。摘要器已补收三个调用名，并用原有三轮 Steam 样本及当天六份 STOVE 启动日志复核。[五轮对照](evidence/20261206-steam-startup/title-rerun.json) · [SDK 日志摘要器](../../tools/inspect_stove_profile.py)
+
+### 版本主机和平台配置的实测对照
+
+2026 年 12 月 6 日，玩家保持同一 VPN TUN，从 Steam 库分别在线和离线启动。21:09 一轮正常进大厅，21:13 一轮停在标题。Meta 网卡只采两个指定主机的帧字段，另按游戏进程采样已建立连接。版本主机 `ak-live-version` 两轮均有 TLS ClientHello、ServerHello 和后续双向数据，12 个非空 TCP 数据段的方向逐项相同，仅服务端握手所在段相差 2 字节。计数基于观测到的段。TLS 加密之内的请求、响应及业务状态未知。[两轮数据与来源指纹](evidence/20261206-steam-startup/version-host-and-platform.json)
+
+| 在线轮北京时间 | 观测 |
+|---|---|
+| 21:09:52.640 | 版本主机连接的最后一个带数据的 TCP 段 |
+| 21:09:52.710 | Smilegate PC 模块记录 `APIModule_GetVersionCpp` 和 `APIModule_InitializeCpp` |
+| 21:09:52.735 至 21:09:53.052 | PC 模块日志记录公开默认配置 URL，随后 `ServerConfigService` 记录成功 |
+| 21:09:55.524 | BaseSDK 进入初始化 |
+| 21:10:02.413 | 游戏首次记录场景 `lobby` 和命令 `lobby_update` |
+| 21:10:03.441 至 21:10:03.634 | 向 `epic7-sc` 发 GET，同一流收到 HTTP 200、application/json。该轮抓取的 URI 路径字段为空 |
+
+13:03、13:20、21:09 三次进入大厅的原版都在 `%LOCALAPPDATA%/STOVEPCCLIENTMODULE/logs/EpicSeven_Steam/` 留下独立的 PC 模块日志，包括上述版本查询、初始化和默认配置 URL。当天三次离线标题轮在该目录均无对应运行日志。21:13 离线轮的游戏专属临时 BaseSDK 日志只记录了 `Base_GetGds` 和退出清理。由此可以确定正常启动在 BaseSDK 之前已有另一层可观测的初始化步骤。仍缺少离线时这一阶段的游戏侧返回结果。
+
+另从历史记录指明的 `epic7-sc` 公开清单路径获取 JSON，与当前 Steam 安装中 `tflite/banpick/manifest.json`、`tflite/battle/manifest.json` 逐字节一致。六项模型文件均匹配各自的清单大小和哈希前缀。当前这一路径应归为选禁和战斗模型资源。以上判断基于公开 URL 与安装文件的独立比对，本轮大厅后的 GET 仅确认到主机级。[清单指纹](evidence/20261206-steam-startup/version-host-and-platform.json)
+
+**本地响应复核。** 三份成功日志共同记录的配置为 `static-resource.onstove.com` 上的 `ServerDefaultConfig_0.0.0.json`。公开响应共 949 字节，包含平台 URL、日志配置和 HTTP 客户端参数。本机已保留原始文件 `local/server-content/ServerDefaultConfig_0.0.0.json`。在准备好的 Windows x64 服务端上启用该文件即可按原 URL 的路径提供内容。复测时另起临时 SQLite，使用环回 HTTP GET 得到 200，响应 SHA-256 为 `90b3ef74adde2e59d3e2971a60194a7e7aacf7f8703499f252209b1a04b8b524`。未启用该文件时同路径返回 404，两组账号名单读取均成功。原版使用 HTTPS，本次两轮实机仍走原有网络，平台配置最终由原版从本机读取的验收待做。[本地服务代码](../../src/E7.Server/Program.cs) · [复测数据及公开文件来源](evidence/20261206-steam-startup/version-host-and-platform.json)
+
+按项目 README 发布程序和样本后，可在项目根目录载入本机保存的配置。
+
+```powershell
+.\local\server-win-x64\E7.Server.exe --profile main --pc-module-config .\local\server-content\ServerDefaultConfig_0.0.0.json
+```

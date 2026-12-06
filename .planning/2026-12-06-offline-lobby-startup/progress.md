@@ -28,3 +28,10 @@
 | Error | Resolution |
 |-------|------------|
 | 旧计划指针加上多计划状态导致默认解析结果为空 | 查明无 PLAN_ID 时存在多计划拒绝逻辑，依据用户纠正创建并固定新的离线大厅计划 |
+
+### 21:09 在线和 21:13 离线对照
+
+- 用户保持 TUN 开启，亲自从 Steam 库启动，两次结果分别为到达大厅和停在标题。游戏进程均已退出。原始帧字段、进程主机快照和场景时间位于 `local/version-online-20261206-210811/`、`local/version-offline-20261206-211159/`。已归档的 JSON 保留证据指纹及摘要，原始观测未保存应用正文。[本轮摘要](../../docs/research/evidence/20261206-steam-startup/version-host-and-platform.json)
+- 从 `%LOCALAPPDATA%/STOVEPCCLIENTMODULE/logs/EpicSeven_Steam/` 核对三份成功启动的 APIModule 日志。扩展现有 SDK 日志摘要器以读取两项 PC 模块调用。以 Steam 游戏进程时间界定离线启动窗口，避免把同日另一轮在线日志归入离线样本。
+- 从三份模块日志共同记录的 URL 保存公开配置到 `local/server-content/ServerDefaultConfig_0.0.0.json`。C# 发布成功。另起两个临时 SQLite 验证开启配置时同路径 HTTP 200 且 SHA-256 与公开文件一致，未传配置时同路径 404。两次原有账号名单接口都返回 200。原版两轮实机均使用原有网络路径。这项服务侧测试在原版退出后独立进行。
+- 交接恢复时读取本目录的 task_plan.md、findings.md、progress.md。继续第 2 阶段，原版游戏接收本地账号响应和无旧会话首次断网进大厅两项仍待验收。

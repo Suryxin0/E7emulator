@@ -50,6 +50,12 @@ app.Use(async (context, next) =>
         await context.Response.WriteAsJsonAsync(new { error });
     }
 });
+if (config["pc-module-config"] is string moduleConfigPath)
+{
+    var moduleConfig = File.ReadAllBytes(moduleConfigPath);
+    app.MapGet("/live/application_no/STATIC/pcsdk/pcClientModuleConfig/ServerDefaultConfig_0.0.0.json",
+        () => Results.Bytes(moduleConfig, "application/json"));
+}
 app.MapGet("/account/units", async (HttpContext context) =>
 {
     var receivedAt = DateTimeOffset.UtcNow;

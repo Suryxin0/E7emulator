@@ -32,5 +32,10 @@
 | `.planning/.active_plan` 指向已完成的旧研究计划，且解析器未设 `PLAN_ID` 时因多份命名计划拒绝选择 | 按用户纠正新建并 pin 当前任务计划。 |
 
 ## Resources
+- [12 月 6 日晚间双轮、三份 PC 模块日志及本地配置响应](../../docs/research/evidence/20261206-steam-startup/version-host-and-platform.json)。在线和离线均观察到版本主机的 TLS ClientHello、ServerHello 和后续双向数据。每轮有 12 个非空 TCP 数据段。除服务端握手所在段相差 2 字节外，长度和方向逐项吻合。加密内容、HTTP 状态和版本检查业务结果未知。
+- 三次在线进大厅均有游戏专属的 `APIModule_GetVersionCpp` 和 `APIModule_InitializeCpp` 日志，三次离线标题样本均未在同目录找到对应运行日志。21:09 在线的初始化进入时刻为 21:09:52.710，此前版本主机最后一段 TCP 正文在 21:09:52.640，稍后 21:09:55.524 才进入 BaseSDK 初始化。时间顺序不能单独证明前置条件。
+- 独立访问旧包中的 `epic7-sc` 清单 URL，公开 JSON 与 Steam 两份 TFLite 清单逐字节相同，按清单核对六项已安装选禁和战斗模型文件均通过。本轮在线首次记录大厅后才收到该主机 JSON 200，本轮 URI 的路径字段为空。该请求降低优先级。
+- 三份成功日志都记录同一个公开 `ServerDefaultConfig_0.0.0.json` 配置 URL。C# 服务可以用保存的 949 字节提供同路径本机响应。测试走环回 HTTP，原版使用的公开 URL 为 HTTPS。尚无原版离线访问此配置或从本地服务读取账号的证据。[配置复测与限制](../../docs/research/Steam旧备份与STOVE连接对照.md#版本主机和平台配置的实测对照)
+- OpenMFF 的参照记录在同机 `F:/Codex/openmff/work/progress.md` 的第 441 行起。首次关闭 VPN 冷启动时，缺少 `server_info.txt` 产生三个 404，补齐后原版继续预登录、版本检查、登录、同步并显示既有存档。其 MuMu/ADB 路由不可直接用于 Windows 原版。
 - [Steam 离线启动对照](../../docs/research/Steam旧备份与STOVE连接对照.md)
 - [项目当前优先事项和本地服务边界](../../README.md)

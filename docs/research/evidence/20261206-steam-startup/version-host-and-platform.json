@@ -1,0 +1,218 @@
+{
+  "resource_build": 23,
+  "client": "Steam Windows 1.0.1033.0",
+  "vpn_tun": "enabled for both runs",
+  "application_payload_saved": false,
+  "runs": {
+    "online": {
+      "user_observation": "lobby",
+      "capture_directory": "local\\version-online-20261206-210811",
+      "capture_sha256": "06ed6e834969921d6583ee38651bcd29975a4d0c70778e1bb1c507ab195ec1b1",
+      "scope_sha256": "f2e24a4e48133bc86b9e0b5f41217c6976fe531dcb16cfb2012646eb410cd9f9",
+      "process_sample_sha256": "6eeefd716823271fb712b59d1f05abaf8cd2fb76f3acb13c7b12f419f374f80f",
+      "process_snapshots": 123,
+      "first_host_observations": {
+        "ak-live-version.game.playstove.com": "2026-12-06T21:09:51.683+08:00",
+        "static-resource.onstove.com": "2026-12-06T21:09:53.192+08:00",
+        "api.onstove.com": "2026-12-06T21:09:53.949+08:00",
+        "epic7-sc.game.playstove.com": "2026-12-06T21:10:03.797+08:00"
+      },
+      "version_tls": {
+        "server_port": 443,
+        "client_hello": "2026-12-06T21:09:51.370+08:00",
+        "server_hello": "2026-12-06T21:09:51.456+08:00",
+        "last_payload": "2026-12-06T21:09:52.640+08:00",
+        "signed_tcp_payload_lengths_positive_is_incoming": [
+          -1585,
+          3816,
+          -80,
+          -402,
+          319,
+          319,
+          92,
+          -31,
+          1202,
+          -48,
+          -24,
+          24
+        ],
+        "resets_observed": 0
+      },
+      "scene_observations": [
+        {
+          "time": "2026-12-06T13:09:51.148500+00:00",
+          "scene": null,
+          "command": null
+        },
+        {
+          "time": "2026-12-06T13:10:02.413714+00:00",
+          "scene": "lobby",
+          "command": "lobby_update"
+        },
+        {
+          "time": "2026-12-06T13:10:03.520473+00:00",
+          "scene": "lobby",
+          "command": "save_config_datas"
+        }
+      ],
+      "model_host_http": [
+        {
+          "method": "GET",
+          "request_time": "2026-12-06T21:10:03.441+08:00",
+          "response_time": "2026-12-06T21:10:03.634+08:00",
+          "status": 200,
+          "content_type": "application/json",
+          "content_length": 392,
+          "path_observed": null
+        }
+      ],
+      "sdk_first_logged_calls": {
+        "Base_GetGds": "2026-12-06T21:09:55.027+08:00",
+        "Base_GetVersion": "2026-12-06T21:09:55.036+08:00",
+        "Base_RestartAppIfNecessaryAsyncEx2": "2026-12-06T21:09:55.036+08:00",
+        "Base_RunCallback": "2026-12-06T21:09:55.524+08:00",
+        "Base_InitializeEx": "2026-12-06T21:09:55.524+08:00",
+        "Base_GetUser": "2026-12-06T21:09:56.057+08:00",
+        "Base_SetGameProfile": "2026-12-06T21:09:56.507+08:00",
+        "Base_UnInitialize": "2026-12-06T21:11:08.772+08:00"
+      },
+      "sdk_log_sha256": "0c2a39eadfad180803e6b0352fe21e17006732e1eced203c9bbae19e8bfdde24"
+    },
+    "offline": {
+      "user_observation": "title",
+      "capture_directory": "local\\version-offline-20261206-211159",
+      "capture_sha256": "0feaa25e458a051472ddcb36abf7e2c47d26971e1a2bb71fe0120c26eed27557",
+      "scope_sha256": "fd255b44d69fe00b79468c36945352ca2f92a874d025170018ad8d28ec49130f",
+      "process_sample_sha256": "bead639f71fb0882e7a83e212382c39433ab095aee4ebaa94cce32bef2c23d0c",
+      "process_snapshots": 100,
+      "first_host_observations": {
+        "ak-live-version.game.playstove.com": "2026-12-06T21:13:22.131+08:00",
+        "static-resource.onstove.com": null,
+        "api.onstove.com": null,
+        "epic7-sc.game.playstove.com": null
+      },
+      "version_tls": {
+        "server_port": 443,
+        "client_hello": "2026-12-06T21:13:21.902+08:00",
+        "server_hello": "2026-12-06T21:13:22.088+08:00",
+        "last_payload": "2026-12-06T21:13:23.329+08:00",
+        "signed_tcp_payload_lengths_positive_is_incoming": [
+          -1585,
+          3814,
+          -80,
+          -402,
+          319,
+          319,
+          92,
+          -31,
+          1202,
+          -48,
+          -24,
+          24
+        ],
+        "resets_observed": 0
+      },
+      "scene_observations": [
+        {
+          "time": "2026-12-06T13:13:21.593649+00:00",
+          "scene": null,
+          "command": null
+        }
+      ],
+      "model_host_http": [],
+      "sdk_first_logged_calls": {
+        "Base_GetGds": "2026-12-06T21:14:21.201+08:00",
+        "Base_UnInitialize": "2026-12-06T21:14:21.202+08:00"
+      },
+      "sdk_log_sha256": "660ddbe177006a559b74d7744feed2a19ef7e846826fe40093882445d988ea47"
+    }
+  },
+  "pc_client_module_logs_in_game_directory_for_date": [
+    {
+      "source": "APIModule_2026_12_06_639321301800040000.log",
+      "sha256": "2c7e9e5fc301b455723f1732f4c1976977d080ec941514be96cebd880d72673c",
+      "first_logged_calls": {
+        "APIModule_GetVersionCpp": "2026-12-06T13:03:00.005+08:00",
+        "APIModule_InitializeCpp": "2026-12-06T13:03:00.005+08:00"
+      },
+      "config_url_logged": "2026-12-06T13:03:00.029+08:00",
+      "config_success_logged": "2026-12-06T13:03:00.583+08:00"
+    },
+    {
+      "source": "APIModule_2026_12_06_639321312260280000.log",
+      "sha256": "7d903d0eb6a9b4a3705e82c486e5e1f97eab947b6cecfe71d2787ab37dcd8a5f",
+      "first_logged_calls": {
+        "APIModule_GetVersionCpp": "2026-12-06T13:20:26.030+08:00",
+        "APIModule_InitializeCpp": "2026-12-06T13:20:26.030+08:00"
+      },
+      "config_url_logged": "2026-12-06T13:20:26.054+08:00",
+      "config_success_logged": "2026-12-06T13:20:26.424+08:00"
+    },
+    {
+      "source": "APIModule_2026_12_06_639321593927080000.log",
+      "sha256": "52e2246411ad9908f9273e4d897da409565167f2b71fc04372fc5dbbc9d2f7ed",
+      "first_logged_calls": {
+        "APIModule_GetVersionCpp": "2026-12-06T21:09:52.710+08:00",
+        "APIModule_InitializeCpp": "2026-12-06T21:09:52.710+08:00"
+      },
+      "config_url_logged": "2026-12-06T21:09:52.735+08:00",
+      "config_success_logged": "2026-12-06T21:09:53.052+08:00"
+    }
+  ],
+  "standalone_model_manifest_check": {
+    "url": "https://epic7-sc.game.playstove.com/manifest/manifest.json",
+    "bytes": 1046,
+    "sha256": "1125652a0e18ccc0b5323b3c2b52c05c9e04f12b981162e83c261f12f20d0dd6",
+    "compared_files": [
+      {
+        "client": "steam",
+        "group": "banpick",
+        "sha256": "1125652a0e18ccc0b5323b3c2b52c05c9e04f12b981162e83c261f12f20d0dd6",
+        "identical_to_https_body": true,
+        "model_entries": 4,
+        "local_files_matching_size_and_hash_prefix": 4
+      },
+      {
+        "client": "steam",
+        "group": "battle",
+        "sha256": "dc74902314f116073868b4a85cdfdf50de7d4913341e833310a6bb23bdf7d401",
+        "identical_to_https_body": false,
+        "model_entries": 2,
+        "local_files_matching_size_and_hash_prefix": 2
+      },
+      {
+        "client": "stove",
+        "group": "banpick",
+        "sha256": "1125652a0e18ccc0b5323b3c2b52c05c9e04f12b981162e83c261f12f20d0dd6",
+        "identical_to_https_body": true,
+        "model_entries": 4,
+        "local_files_matching_size_and_hash_prefix": 4
+      },
+      {
+        "client": "stove",
+        "group": "battle",
+        "sha256": "dc74902314f116073868b4a85cdfdf50de7d4913341e833310a6bb23bdf7d401",
+        "identical_to_https_body": false,
+        "model_entries": 2,
+        "local_files_matching_size_and_hash_prefix": 2
+      }
+    ]
+  },
+  "pc_module_config_local_http": {
+    "published_path": "/live/application_no/STATIC/pcsdk/pcClientModuleConfig/ServerDefaultConfig_0.0.0.json",
+    "fixture_source": "https://static-resource.onstove.com/live/application_no/STATIC/pcsdk/pcClientModuleConfig/ServerDefaultConfig_0.0.0.json",
+    "request_source": "separate loopback HTTP test client",
+    "tests": [
+      {
+        "flag_enabled": true,
+        "status": 200,
+        "bytes": 949,
+        "sha256": "90b3ef74adde2e59d3e2971a60194a7e7aacf7f8703499f252209b1a04b8b524"
+      },
+      {
+        "flag_enabled": false,
+        "status": 404
+      }
+    ]
+  }
+}
