@@ -11,14 +11,17 @@ from contextlib import closing, contextmanager
 from http.client import HTTPConnection
 from pathlib import Path
 
+from export_hero_catalog import export_catalog
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 @contextmanager
-def serve(gameres, save, profile):
-    command = [sys.executable, "-B", str(ROOT / "tools/serve_local_heroes.py"), str(gameres),
-               "--profile", profile, "--save", str(save), "--port", "0"]
+def serve(gameres, save, profile, *, server=None, catalog=None):
+    command = ([str(server), "--catalog", str(catalog)] if server else
+               [sys.executable, "-B", str(ROOT / "tools/serve_local_heroes.py"), str(gameres)])
+    command += ["--profile", profile, "--save", str(save), "--port", "0"]
     with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as log:
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=log, text=True)
         try:
@@ -43,13 +46,20 @@ def request(port, path, level=None, status=200):
         return payload
 
 
-def check(gameres, temp):
+def check(gameres, temp, server=None):
+    catalog = temp / "hero-catalog.json"
+    if server:
+        export_catalog(gameres, catalog)
+
+    def start(save, profile):
+        return serve(gameres, save, profile, server=server, catalog=catalog)
+
     legacy = temp / "legacy.sqlite"
     shutil.copyfile(ROOT / "examples/hero-account.sqlite", legacy)
     with closing(sqlite3.connect(legacy)) as db:
         original = db.execute("SELECT rowid, hero_id, level, level_cap, skill_enhancements "
                               "FROM owned_heroes ORDER BY rowid").fetchall()
-    with serve(gameres, legacy, "legacy") as port:
+    with start(legacy, "legacy") as port:
         assert len(request(port, "/account/units")["units"]) == len(original)
         assert request(port, "/heroes/c2113")["level"] == 49
     with closing(sqlite3.connect(legacy)) as db:
@@ -58,7 +68,7 @@ def check(gameres, temp):
         assert migrated == original
 
     save = temp / "main.sqlite"
-    with serve(gameres, save, "main") as port:
+    with start(save, "main") as port:
         initial = {row["code"]: row for row in request(port, "/account/units")["units"]}
         selected = initial["c2007"]["id"]
         cermia = initial["c1079"]
@@ -77,14 +87,28 @@ def check(gameres, temp):
     with closing(sqlite3.connect(save)) as source, closing(sqlite3.connect(backup)) as destination:
         source.backup(destination)
     for database in (save, backup):
-        with serve(gameres, database, "main") as port:
+        with start(database, "main") as port:
             assert {row["id"]: row for row in request(port, "/account/units")["units"]} == expected, database
+
+    if server:
+        # Compare the full detail payloads, including unobserved caps and skill enhancements.
+        for profile in ("legacy", "main"):
+            with serve(gameres, temp / f"reference-{profile}.sqlite", profile) as reference, \
+                    start(temp / f"candidate-{profile}.sqlite", profile) as candidate:
+                for path in ("/heroes", "/account/units", "/heroes/c2007"):
+                    assert request(candidate, path) == request(reference, path), (profile, path)
+                path = "/heroes/c2007/level"
+                assert request(candidate, path, 45) == request(reference, path, 45)
+                if profile == "main":
+                    request(candidate, path, 61, status=400)
+                assert request(candidate, "/heroes") == request(reference, "/heroes")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gameres", type=Path, help="Build 23 gameres directory")
+    parser.add_argument("--server", type=Path, help="Published E7.Server executable (default: Python reference)")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
-        check(args.gameres, Path(directory))
+        check(args.gameres, Path(directory), args.server.resolve() if args.server else None)
     print("Passed: legacy migration, per-instance levels, independent controls, restart and backup recovery.")

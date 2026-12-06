@@ -10,7 +10,7 @@
 
 ## 首版单人本地服务端技术栈
 
-首版采用 **Python 3.14** 实现账号与玩法逻辑，采用 **SQLite** 保存玩家进度。Python 标准库已能解压并读取两版构建 23 中的英雄和经验表。SQLite 无需单独启动数据库服务，现有英雄存档已支持事务迁移、同名英雄分别持有和独立改级。用两份安装资源分别复测时，原存档重启和从备份副本启动都能读回三名测试英雄各自的实例编号、经验和等级。[服务实现](tools/serve_local_heroes.py) · [存档验证](tools/check_local_unit_instances.py)
+正式服务端采用 **C# / .NET 10**，玩家存档采用 **SQLite**。当前可读取英雄名单、按持有实例改级，并在事务中迁移旧版 SQLite。ASP.NET Core 只监听本机，提供管理和测试接口。Python 3.14 用于开发期提取静态资源、运行对照原型和回归测试。准备好的 Windows x64 发布目录自带 .NET 和 SQLite，玩家可以整目录复制运行。[服务源码](src/E7.Server) · [存档验证](tools/check_local_unit_instances.py)
 
 本机 HTTP/JSON 接口用于管理和测试存档。原版客户端如何接收账号数据、使用什么消息格式，仍待构建 23 实机确认。接入时复用同一套账号读写逻辑。2023 年的英雄构造和装备页 Lua 函数已在独立测试中从本地经验算出预期等级，下一步在当前 STOVE 大号的原版详情页逐次核对维德瑞的 59/60、58/60 和洁若米亚的 60/60。整套离线发行物还须在无旧登录会话的新环境中验收。[历史函数实测](docs/research/evidence/20261206-stove-main-hero-load/historical-unit-creation.json) · [离线验收条件](docs/项目需求基线.md#两个验收点)
 
@@ -40,10 +40,17 @@ STOVE 当前核验的主程序为 `1.0.1031.0`、安装版本为 `54`、资源�
 
 ## 本地测试账号的英雄等级
 
-从项目根目录启动服务。`--profile main` 在 `local/main-account.sqlite` 中补入大号已核实的执行官维德瑞和洁若米亚，两人的初始读数均为 `Lv. Max/60`。已有英雄保留存档等级。维德瑞用于测试等级切换，洁若米亚用于核对同一存档中的另一名英雄。英雄姓名、职业和技能定义来自指定的客户端资源目录，未观测到的技能强化值返回 `null`。HTTP 路径和 JSON 字段属于项目的测试接口。[维德瑞样本](examples/main_account/c2007.json) · [洁若米亚样本](examples/main_account/c1079.json) · [服务程序](tools/serve_local_heroes.py)
+开发者在项目根目录用 .NET 10 SDK 发布服务，再从自己保存的游戏安装生成 `hero-catalog.json`，放在 EXE 旁。该文件保存当前四个测试角色的定义和对应经验表。准备好后，复制整个发布目录即可在其他可写位置启动服务，运行时只需发布目录和玩家存档。
 
 ```powershell
-python -B -X utf8 tools/serve_local_heroes.py F:/Software/STOVE/Games/EpicSeven/gameres --profile main
+dotnet publish src/E7.Server -c Release -r win-x64 --self-contained true -o local/server-win-x64
+python -B -X utf8 tools/export_hero_catalog.py F:/Software/STOVE/Games/EpicSeven/gameres local/server-win-x64/hero-catalog.json
+```
+
+在发布目录运行以下命令。`--profile main` 选用大号样本，通过 EXE 同目录下的 `saves/main-account.sqlite` 保留进度。新建测试存档中的执行官维德瑞、洁若米亚均为 `Lv. Max/60`。使用已有项目存档时，可以用 `--save` 指定其绝对路径。英雄姓名、职业和技能定义来自准备好的本地资源，未观测到的技能强化值返回 `null`。[维德瑞样本](examples/main_account/c2007.json) · [洁若米亚样本](examples/main_account/c1079.json)
+
+```powershell
+.\E7.Server.exe --profile main
 ```
 
 `GET /heroes` 一次返回当前测试账号的英雄详情，按角色编号排序。大号样本只有两名英雄。以下示例在另一个 PowerShell 窗口取一次名单，再从返回值中选出维德瑞。持有数、排序与原版账号的完整名单仍待联调。
@@ -65,7 +72,7 @@ foreach ($level in 59, 58) {
 Invoke-RestMethod $heroUrl | Select-Object name, level, level_display
 ```
 
-省略 `--profile` 会继续使用原有三名英雄的样本和 `local/hero-account.sqlite`。其中维德瑞的历史读数为 41 级，小号苍穹伊莉娜芙在截图中为 50/50，[历史 SQLite 示例](examples/hero-account.sqlite)中为 49/50。两个模式均可用 `--save` 指定各自的存档路径。
+省略 `--profile` 会使用原有三名英雄的样本和发布目录下的 `saves/hero-account.sqlite`。其中维德瑞的历史读数为 41 级，小号苍穹伊莉娜芙在截图中为 50/50，[历史 SQLite 示例](examples/hero-account.sqlite)中为 49/50。两个模式均可用 `--save` 指定各自的存档路径。
 
 ### 按持有实例读取和改级
 
@@ -86,12 +93,14 @@ Invoke-RestMethod -Method Put -Uri "$units/$instance/level" -ContentType 'applic
 以下命令使用临时存档，通过 HTTP 复核旧档迁移、两份同名英雄的独立改级和洁若米亚对照。脚本在停服后用 SQLite 备份接口复制存档，分别从原档和副本启动服务，再按原编号核对三名英雄。
 
 ```powershell
-python -B -X utf8 tools/check_local_unit_instances.py F:/Software/STOVE/Games/EpicSeven/gameres
+python -B -X utf8 tools/check_local_unit_instances.py F:/Software/STOVE/Games/EpicSeven/gameres --server local/server-win-x64/E7.Server.exe
 ```
+
+2026-12-06 分别使用 STOVE 和 Steam 构建 23 生成静态数据，上述 C# 回归均通过。新档与旧版样本的英雄详情、技能强化、未知上限、实例名单和改级结果也与 Python 对照原型一致。另将自包含发布目录复制到本机临时目录，从发布目录以外启动，使用默认数据路径新建存档并改级，重启后读回 59/60。原版客户端在全新断网环境中的验收仍待完成。
 
 ### 怎样验证游戏已经接入
 
-服务加 `--trace-peer` 启动后，在 Windows 环回连接建立时会输出 `tcp_accept`、对端端口与 PID。在写出测试接口响应后输出 `http_response`、状态码、英雄 ID 和等级。短连接或套接字查询失败时 PID 可能为 `null`。响应日志只能证明服务端写出了数据。
+以下历史观测使用 [Python 研究原型](tools/serve_local_heroes.py) 的 `--trace-peer`。它在 Windows 环回连接建立时输出 `tcp_accept`、对端端口与 PID。在写出测试接口响应后输出 `http_response`、状态码、英雄 ID 和等级。短连接或套接字查询失败时 PID 可能为 `null`。响应日志只能证明服务端写出了数据。
 
 本机隔离实验使用单独的 Mihomo 实例、显式 HTTP 代理和测试域名 `e7-route.test`，保持目的端口 8765。测试客户端通过代理取得苍穹伊莉娜芙的 49 级详情，另一未匹配的测试域名得到 502。服务端看到的 PID 与该代理进程一致。该实验没有启用 TUN、启动游戏或修改当前 VPN 配置。
 
