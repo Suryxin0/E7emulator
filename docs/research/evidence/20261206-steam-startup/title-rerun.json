@@ -1,0 +1,166 @@
+{
+  "build": 23,
+  "client_version": "1.0.1033.0",
+  "conditions": {
+    "steam_mode": "offline",
+    "vpn_tun": "enabled",
+    "clean_machine": false
+  },
+  "steam_disconnected": "2026-12-06T20:40:09+08:00",
+  "process_tracked": "2026-12-06T20:40:16+08:00",
+  "process_ended": "2026-12-06T20:45:33+08:00",
+  "exit_code": 0,
+  "user_observed": "remained on title screen",
+  "screenshot": {
+    "user_file": "6.PNG",
+    "mtime": "2026-12-06T20:40:43.652+08:00",
+    "sha256": "6bf3dc80ccee8bab7c47db72a821f7546ca180caf38b176b12546b37e7fe42e9",
+    "visible_error": false,
+    "visible_login_control": false
+  },
+  "scope": {
+    "observations": [
+      {
+        "observed_utc": "2026-12-06T12:40:16.722140+00:00",
+        "event": "scope",
+        "scene.current": null,
+        "net.last_query_cmd": null
+      }
+    ],
+    "end": {
+      "observed_utc": "2026-12-06T12:41:51.739835+00:00",
+      "event": "end",
+      "reason": "run_timeout",
+      "incomplete_reads": 0,
+      "config_read_errors": 0
+    },
+    "final_labels": {
+      "scene.current": null,
+      "net.last_query_cmd": null
+    },
+    "source_sha256": "4f8c609918d6bb4a908ac943c2347eb9ce1f15ab8fc49ca8034f945360d7cd0a",
+    "final_scope_sha256": "7139629e69ca5596feedbb534af3a0196aeba21f45bfd76bb4db898b57920481"
+  },
+  "exit_breadcrumbs": [
+    {
+      "time": "2026-12-06T20:45:27.763+08:00",
+      "message": "scheduleSafeAppShutdown called"
+    },
+    {
+      "time": "2026-12-06T20:45:27.763+08:00",
+      "message": "App shutdown executing (cocos thread)"
+    },
+    {
+      "time": "2026-12-06T20:45:27.764+08:00",
+      "message": "exitContents started"
+    },
+    {
+      "time": "2026-12-06T20:45:27.869+08:00",
+      "message": "exitContents started"
+    }
+  ],
+  "established_tcp_on_tun": {
+    "first": "2026-12-06T20:40:16.697+08:00",
+    "last": "2026-12-06T20:41:51.639+08:00",
+    "snapshots": 127,
+    "errors": 0,
+    "snapshots_by_hostname": {
+      "ak-live-version.game.playstove.com": 1,
+      "epic-down.game.playstove.com": 126
+    },
+    "snapshots_with_unattributed_connections": 126,
+    "max_unattributed_connections": 6,
+    "source_sha256": "f76c35cf024d8848d9f67ff63af7c5f12da60c65ad70a2c580fd2e4c24f801b9"
+  },
+  "sdk_at_exit": {
+    "game_executable": "EpicSeven_Steam",
+    "first_logged_calls": {
+      "Base_GetGds": "2026-12-06T20:45:27.844+08:00",
+      "Base_UnInitialize": "2026-12-06T20:45:27.844+08:00"
+    },
+    "completed_profile_calls": [],
+    "launch_diagnostics": [
+      {
+        "time": "2026-12-06T20:45:27.844+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T20:45:27.844+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T20:45:27.844+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T20:45:27.844+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      },
+      {
+        "time": "2026-12-06T20:45:27.953+08:00",
+        "message": "ExecuteSync - BaseSDK is not initialized."
+      }
+    ]
+  },
+  "sdk_log_sha256": "aa93d1243e81633822fc403d5265dbbe75e5d166f3f377ee4291583ccb7e15b3",
+  "earlier_online_launch": {
+    "outcome": "user exited early; opening traffic comparison only",
+    "established_tcp_on_tun": {
+      "first": "2026-12-06T20:39:15.237+08:00",
+      "last": "2026-12-06T20:39:25.853+08:00",
+      "snapshots": 15,
+      "errors": 0,
+      "snapshots_by_hostname": {
+        "ak-live-version.game.playstove.com": 4,
+        "epic-down.game.playstove.com": 14
+      },
+      "snapshots_with_unattributed_connections": 14,
+      "max_unattributed_connections": 6,
+      "source_sha256": "249603cff5331de486a1937bb5b3e52f0f838a43bb70bd868aedc78872b527e2"
+    }
+  },
+  "sdk_startup_comparison": [
+    {
+      "condition": "online_lobby",
+      "source_name": "BaseSDK_2026_12_06_639321301840020000.log",
+      "source_sha256": "bc362a2decbe98b7918b36fc0e7711888163893fe0411c3853a498f9c239cfce",
+      "first_logged_startup_calls": {
+        "Base_GetVersion": "2026-12-06T13:03:04.004+08:00",
+        "Base_RestartAppIfNecessaryAsyncEx2": "2026-12-06T13:03:04.004+08:00",
+        "Base_RunCallback": "2026-12-06T13:03:04.515+08:00",
+        "Base_InitializeEx": "2026-12-06T13:03:04.515+08:00"
+      },
+      "restart_check_entry_to_sdk_init_ms": 511
+    },
+    {
+      "condition": "offline_title",
+      "source_name": "BaseSDK_2026_12_06_639321311824050000.log",
+      "source_sha256": "7464b6e3806f504d639b1c22eac72ddab4ead6f83ac7d5155e69c9a83b579699",
+      "first_logged_startup_calls": {}
+    },
+    {
+      "condition": "online_lobby",
+      "source_name": "BaseSDK_2026_12_06_639321312286120000.log",
+      "source_sha256": "3a995781bf1193c6b46c0cd7323adfc711167cdb60079120d05e26ad6a8d8101",
+      "first_logged_startup_calls": {
+        "Base_GetVersion": "2026-12-06T13:20:28.614+08:00",
+        "Base_RestartAppIfNecessaryAsyncEx2": "2026-12-06T13:20:28.614+08:00",
+        "Base_RunCallback": "2026-12-06T13:20:29.118+08:00",
+        "Base_InitializeEx": "2026-12-06T13:20:29.118+08:00"
+      },
+      "restart_check_entry_to_sdk_init_ms": 504
+    },
+    {
+      "condition": "online_early_exit",
+      "source_name": "BaseSDK_2026_12_06_639321575569250000.log",
+      "source_sha256": "395c0a8b8b09707ff4543d4c8d4b9d878db4c7d05bff60c296937a5f62906fd2",
+      "first_logged_startup_calls": {}
+    },
+    {
+      "condition": "offline_title",
+      "source_name": "BaseSDK_2026_12_06_639321579278420000.log",
+      "source_sha256": "aa93d1243e81633822fc403d5265dbbe75e5d166f3f377ee4291583ccb7e15b3",
+      "first_logged_startup_calls": {}
+    }
+  ]
+}

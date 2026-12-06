@@ -1,4 +1,4 @@
-"""Sample local STOVE scene and recent command labels from the next game's Sentry scope."""
+"""Sample local scene and recent command labels from the next Epic Seven startup."""
 
 import argparse
 import hashlib
@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
 
 from inspect_cached_team_exp import indexed_config_records, indexed_levels, paired_team_units
+from observe_game_hosts import CLIENT_IMAGES
 
 try:
     from msgpack import unpackb
@@ -18,12 +19,12 @@ except ImportError:
     from pip._vendor.msgpack import unpackb
 
 
-def scope_labels(data):
+def scope_labels(data, client="stove"):
     scope = unpackb(data, raw=False)
     if not isinstance(scope, dict):
         raise ValueError("Expected one complete Sentry scope")
     executable = scope.get("contexts", {}).get("process", {}).get("executable_path", "")
-    if PureWindowsPath(executable).name.lower() != "epicseven.exe":
+    if PureWindowsPath(executable).name.casefold() != CLIENT_IMAGES[client].casefold():
         return None
     fields = scope.get("extra", {})
     result = {}
@@ -73,7 +74,7 @@ class LevelSampler:
         self.last_bytes, self.levels = data, levels
 
 
-def observe(root, output, wait_seconds, run_seconds, config_db=None, stop_scene="unit_ui"):
+def observe(root, output, wait_seconds, run_seconds, config_db=None, stop_scene="unit_ui", client="stove"):
     if not root.is_dir():
         raise ValueError("Game diagnostic directory does not exist")
     # A previous process can leave its last snapshot on disk after a clean exit.
@@ -87,7 +88,7 @@ def observe(root, output, wait_seconds, run_seconds, config_db=None, stop_scene=
         sampler = LevelSampler(config_db) if config_db else None
         if sampler:
             sampler.sample(emit)
-        emit("armed", old_runs=len(existing), wait_seconds=wait_seconds, run_seconds=run_seconds,
+        emit("armed", client=client, old_runs=len(existing), wait_seconds=wait_seconds, run_seconds=run_seconds,
              stop_scene=stop_scene)
         deadline = time.monotonic() + wait_seconds
         active = None
@@ -107,7 +108,7 @@ def observe(root, output, wait_seconds, run_seconds, config_db=None, stop_scene=
                 if active and data == last_bytes:
                     continue
                 try:
-                    labels = scope_labels(data)
+                    labels = scope_labels(data, client)
                 except (ValueError, TypeError, AttributeError):
                     incomplete += 1
                     continue
@@ -116,7 +117,7 @@ def observe(root, output, wait_seconds, run_seconds, config_db=None, stop_scene=
                 if active is None:
                     active = folder
                     deadline = time.monotonic() + run_seconds
-                    emit("new_stove_run", run=folder.name)
+                    emit(f"new_{client}_run", run=folder.name)
                 last_bytes = data
                 if labels != previous:
                     emit("scope", **labels)
@@ -137,11 +138,13 @@ def observe(root, output, wait_seconds, run_seconds, config_db=None, stop_scene=
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New JSONL file")
-    parser.add_argument("--root", type=Path, default=Path(os.environ["LOCALAPPDATA"]) / "epicseven" / ".sentry-native")
+    parser.add_argument("--client", choices=CLIENT_IMAGES, default="stove", help="Game distribution (default: stove)")
+    parser.add_argument("--root", type=Path, help="Override the selected client's Sentry directory")
     parser.add_argument("--wait-seconds", type=int, default=1800)
     parser.add_argument("--run-seconds", type=int, default=600)
     parser.add_argument("--config-db", type=Path, help="Sample changes to indexed hero levels in this STOVE config.db")
     parser.add_argument("--stop-scene", choices=("unit_ui", "lobby"), default="unit_ui",
                         help="Finish ten seconds after the first observation of this scene")
     args = parser.parse_args()
-    observe(args.root, args.output, args.wait_seconds, args.run_seconds, args.config_db, args.stop_scene)
+    root = args.root or Path(os.environ["LOCALAPPDATA"]) / Path(CLIENT_IMAGES[args.client]).stem / ".sentry-native"
+    observe(root, args.output, args.wait_seconds, args.run_seconds, args.config_db, args.stop_scene, args.client)

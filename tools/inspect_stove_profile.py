@@ -8,8 +8,8 @@ from pathlib import Path
 
 
 LINE = re.compile(r"^(?P<time>[\d-]+ [\d:.]+)\s+\w+\s+\[(?P<thread>\d+)\]\s*(?P<message>.*)")
-CALL = re.compile(r"(>>>|<<<) (Base_RestartAppIfNecessary|Base_Initialize(?:Ex)?|Base_GetUser|"
-                  r"Base_SetGameProfile|Base_GetGds|Base_UnInitialize)")
+CALL = re.compile(r"(>>>|<<<) (Base_RestartAppIfNecessary(?:AsyncEx2)?|Base_GetVersion|Base_RunCallback|"
+                  r"Base_Initialize(?:Ex)?|Base_GetUser|Base_SetGameProfile|Base_GetGds|Base_UnInitialize)")
 WORLD = re.compile(r"\bworld_id\s*:\s*(world_(?:kor|asia|global|eu|jpn))\b")
 GAME_EXE = re.compile(r"GameExe\s*:\s*(EpicSeven(?:_Steam)?)(?:\.exe)?", re.IGNORECASE)
 PLATFORM = re.compile(r"\binitParam\.platform_name\s*:\s*(Steam|STOVE)(?=\s*(?:,|$))", re.IGNORECASE)

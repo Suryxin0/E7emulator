@@ -1,0 +1,36 @@
+# Findings & Decisions
+
+## Requirements
+- 用户目标是关服后可以在本机首次启动并游玩原版客户端。
+- 本任务的第一项交付验收为没有旧平台登录会话、断开外网后，从启动进入大厅，并由本地服务提供启动所需的账号数据。
+- 用户负责实际游戏内操作。项目技术路径及工具侧调查由 Codex 判断和执行。
+- 遇到平台 SDK、启动器或协议方面的实质阻塞时，需要及时报告具体证据和影响。
+
+## Research Findings
+- 2026-12-06 Steam 三轮对照显示，在线两轮均进入 `Base_InitializeEx`、`Base_GetUser` 和 `Base_SetGameProfile`，离线模式进程停留在标题约 8 分 49 秒，退出前日志仍显示 `BaseSDK is not initialized`，没有记录上述初始化和取用户调用。[启动对照报告](../../docs/research/Steam旧备份与STOVE连接对照.md#离线启动目前能定位到哪一步)
+- 已有报告只能将 Steam 离线启动的范围缩小到标题画面至平台 SDK 初始化之间。SDK 日志未说明标题停留具体等待项，无法仅据 `BaseSDK is not initialized` 判断根因。
+- 当前 Steam appinfo 记录只有经发行加载器启动 `EpicSeven_Steam.exe` 的 Windows 入口。该记录没有提供可直接选择的本地服务启动参数。[启动配置证据](../../docs/research/Steam旧备份与STOVE连接对照.md)
+- STOVE 已验证的本地转发实验能使游戏进程连到本机 TCP 3333 监听器，但连接后客户端显示 `code:302`，尚未完成任何本地业务协议交换。
+- 现有的本地英雄服务和构建 23 资源读取已经可独立运行。它们目前还没有证明原版客户端能在首次启动阶段消费本地账号响应。[项目 README](../../README.md)
+- 用户指出此前使用的 `.active_plan` 选择了旧的 STOVE 区服与持有实例调查计划。已新建本任务专属计划 `2026-12-06-offline-lobby-startup` 并更新活动指针。
+- 当前开发优先级有独立的提交证据 `fc7b52c`。项目需求基线提供最终验收，项目 README 开头提供最近确定的工作顺序。
+- Steam 离线轮头两秒内，三份媒体缓存被创建，另一份 MP3 缓存留下末次写入时间。该现象只能定位到本机文件活动。恢复在线轮的原版诊断在 13:20:39.704 已有大厅点击。离线轮的场景快照目前缺失。[文件与场景时序](../../docs/research/Steam旧备份与STOVE连接对照.md#离线标题期间留下的文件)
+- 20:40 的独立离线样本在 TUN 可用时仍停在标题。127 个有效进程连接快照至少识别出两个发行方域名。前 95 秒与退出后的最终快照均无有效场景或最近命令标签，SDK 只在退出阶段留下调用。正常启动和离线启动都可能出现未初始化提示。当前缺的是能区分候选原因的游戏侧操作结果。[复测摘要](../../docs/research/evidence/20261206-steam-startup/title-rerun.json)
+- 调整 SDK 摘要器后，成功进大厅的两份 Steam 日志均出现 `Base_GetVersion` 与 `Base_RestartAppIfNecessaryAsyncEx2`，启动检查至初始化分别隔 511、504 毫秒。两轮离线和一轮提前退出的在线日志中均无这两个标记。调查范围可提前到这两项调用之前，根因仍待游戏侧诊断。
+- 退出后读取 Windows 现存诊断，WinHTTP 和 WinINet Operational 均开启但事件数为 0，DNS Client Operational 未开启，离线窗口内系统 Schannel 无记录。这些来源无法补出此次版本请求的返回结果。
+
+## Technical Decisions
+| Decision | Rationale |
+|----------|-----------|
+| 先厘清平台 SDK 初始化是否是离线大厅的硬依赖，再决定是否做客户端适配 | 离线样本缺少 SDK 初始化，现有本地服务连接实验也停在业务响应前。 |
+| 保留 Steam 离线与 STOVE 启动路径作为两个对照 | Steam 离线样本可复现标题停滞，STOVE 资料能分析启动器和 SDK IPC 依赖。 |
+| 复测时保持平时能进大厅的 TUN 可用，仅切换 Steam 平台模式 | 先查标题至 SDK 初始化这段。完全断网和新本地账号留作独立验收。 |
+
+## Issues Encountered
+| Issue | Resolution |
+|-------|------------|
+| `.planning/.active_plan` 指向已完成的旧研究计划，且解析器未设 `PLAN_ID` 时因多份命名计划拒绝选择 | 按用户纠正新建并 pin 当前任务计划。 |
+
+## Resources
+- [Steam 离线启动对照](../../docs/research/Steam旧备份与STOVE连接对照.md)
+- [项目当前优先事项和本地服务边界](../../README.md)
