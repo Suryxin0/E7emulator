@@ -67,3 +67,11 @@ python -I -B tools/summarize_tcp_openings.py --tshark F:/Software/Wireshark/tsha
 继续用 STOVE 的实机样本研究大厅加载到英雄详情显示之间的数据来源。该样本已有目标英雄的原版截图和连接时序，适合推进 49 → 48 的界面验收。保留 Steam 作为启动独立性的对照。要改变主线的有力证据，是某一版本出现可复现的独立启动路径，或能让原版界面消费第一项本地业务数据。研究工具与当前英雄服务继续使用 Python 3.14 和 SQLite；正式服务端选型待第一条原版业务交互足以比较版本适配和状态事务的实际成本时决定。
 
 12 月 6 日用两版资源复测时，Python 原型的同名英雄独立改级、旧档迁移、重启和备份恢复均通过。随后发起人确认正式服务端采用 C# / .NET 10 和 SQLite，Python 原型留作测试对照。原版业务联调改用 STOVE 大号的执行官维德瑞（59/60、58/60）。[当前技术栈与依据](../../README.md#首版单人本地服务端技术栈)
+
+### 离线启动目前能定位到哪一步
+
+复核本机 Steam 安装目录的 `logs/console_log.txt`，按应用 5019180 和三次启动时刻核对 `LaunchApp changed task`。三轮分别在北京时间 13:02:54、13:10:56、13:20:22 记录了 `CreatingProcess`、`WaitingGameWindow`、`Completed`。两轮在线还列出统计和控制器配置同步任务，离线这一轮略过它们，随后仍进入 `Completed`。结合进程跟踪及用户看到的标题画面，Steam 已经在离线模式下启动了游戏。
+
+离线主程序从 13:10:58 到 13:19:47 被跟踪了 8 分 49 秒。能定位到的首条游戏侧 SDK 诊断写在 13:19:42，接近退出。该日志没有给出前八分多钟标题画面究竟在等哪项操作。两次在线启动都记录了 `Base_InitializeEx`、`Base_GetUser` 和区服资料提交；离线启动留下的 SDK 日志均未记录这些调用。“BaseSDK is not initialized”在正常启动时也短暂出现，单凭该句无法区分等待 Steam 登录、等待其他网络服务或游戏自身初始化失败。[三轮 SDK 摘要](evidence/20261206-steam-startup/startup-sdk.json)
+
+官方 Steam FAQ 说明了 Steam 登录、在 STOVE 侧转换已有账号及跨平台游玩。FAQ 和发行清单均未给出离线建号或自设账号服务的入口。当前实际阻塞分两步：先取得标题画面到 SDK 初始化这段的具体诊断或可验证的本地启动入口，再证明原版能消费本地账号响应。SDK 调用缺失、已知的 TCP 连接和旧版脚本都不足以单独证实根因。[官方 Steam FAQ](https://store.steampowered.com/news/app/5019180/view/1841579228670590) · [官方上线说明](https://store.steampowered.com/news/app/5019180/view/1847920302230453)
