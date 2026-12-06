@@ -173,3 +173,26 @@ $roster | python -B -X utf8 tools/inspect_roster_experience.py F:/Software/STOVE
 | 1,180,650 | 58、60 | 60、60 |
 
 随后把上轮手工构造普通角色对象的一步换成 2023 年的 `UNIT.create`、其输入字段归一化函数及 `makeInstData`。输入沿用本地 HTTP 返回的四个字段。每次构造后单独检查 `inst.uid`、`inst.grade` 和 `inst.exp`，再将该对象交给同一套历史详情页逻辑。三轮均得到上表的数值。数据库绑定、战斗状态、技能和 Cocos 节点在独立测试环境中模拟。两份构建 23 的 `[UNIT]` 清单均列有 `create`、`makeInstData`、`getUID` 和 `getGrade`，清单只给出名称和标识，当前 Windows 客户端调用构造函数的位置仍待实测。[历史构造函数](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/158.lua#L1071-L1119) · [构造实验读数](evidence/20261206-stove-main-hero-load/historical-unit-creation.json) · [当前版本的方法清单摘录](evidence/20261206-stove-main-hero-load/level-ui.json)
+
+### 同一列表区分服务端改级、缓存改写与实例更新
+
+使用正式 C# 服务、临时 SQLite 和同一个 Lua 会话，依次改变维德瑞的存档、模拟缓存和列表持有的实例。调用历史函数 `Account.addUnitsByUnitInfos` 装入名单，由 `UnitMain.createUnitList` 创建列表。以下等级直接取自交给 `HeroBelt:resetData` 的对象。每轮均检查它与账号按实例编号查出的对象相同，洁若米亚始终为 60/60。分别从 STOVE、Steam 的构建 23 生成角色与经验数据，结果一致。[账号装入](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/46.lua#L6971) · [列表读取](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/334.lua#L1457) · [逐轮输出](evidence/20261206-stove-main-hero-load/historical-list-refresh.json)
+
+| 同一会话中的操作 | 服务端维德瑞 | 列表实例 | 操作后的模拟等级缓存 |
+|---|---:|---:|---:|
+| 缓存预置 60，装入账号名单并首次打开列表 | 59 | 59 | 59 |
+| 在服务端改级，随后重新打开列表 | 58 | 59 | 59 |
+| 将缓存单独改回 60，再次打开列表 | 58 | 59 | 60 |
+| 将服务返回的实例编号和养成数据交给历史 `Account.updateUnitByInfo`，读取已打开的同一列表 | 58 | 58 | 58 |
+
+构建 23 的本机设置索引中，STOVE 有 374 个 `game.unit.<编号>.lv` 键，Steam 有 1 个，两份索引均未找到对应的无后缀键 `game.unit.<编号>`。模拟设置按此形态预置，历史函数在装入时把维德瑞的缓存写为按经验算出的等级。实验由测试程序显式传入名单和更新，数据库绑定、战斗、缓存和界面节点均在独立环境中模拟。当前版的存档读取者、消息格式及屏幕显示仍待实机验证。[原版设置文件指纹](evidence/20261206-stove-main-hero-load/startup-and-first-selection.json) · [按实例更新的历史实现](https://github.com/teslabyte/Epic_Seven_LuaJit/blob/d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6/luajit-decoded/game/46.lua#L4100)
+
+在当前 STOVE 和 Steam 主程序中，分别以 ASCII 和 UTF-16LE 搜索 `procAccountInfo`、`addUnitsByUnitInfos`、`updateUnitByInfo`、`updateUnitSummaryData` 和 `createUnitList`，两种编码下均为零次。实机曾记录的 `lobby_update` 和 `get_contents_data` 也均为零次。仅靠这两种明文检索无法定位构建 23 的名单入口。
+
+接入验收先定位启动时装入持有名单的步骤，让全新进程读到本地 59/60。验证第二个值时，可在另一次冷启动前把存档设为 58。若要在同一运行中验证，则须确认本地更新已送达客户端角色实例。现有实机记录首次读到大厅时最近命令已是 `lobby_update`，记录没有覆盖更早的名单交接。[实机时间线](evidence/20261206-stove-main-hero-load/startup-and-first-selection.json)
+
+开发者可在 Python 3.14 的研究环境安装 `lupa==2.8`，给下列命令传入构建 23 资源和上述公开快照的 `luajit-decoded/game` 目录。脚本校验四份 Lua 源文件的 Git blob 指纹，启动本地服务并检查四轮结果。
+
+```powershell
+python -B -X utf8 tools/check_historical_hero_list.py local/server-win-x64/E7.Server.exe F:/Software/STOVE/Games/EpicSeven/gameres $luaSnapshotDir
+```

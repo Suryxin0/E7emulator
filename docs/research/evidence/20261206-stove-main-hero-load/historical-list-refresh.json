@@ -1,0 +1,45 @@
+{
+  "historical_commit": "d124cb7f5efcc483b57b376fb8bef1a8d6ad9bf6",
+  "tested_service_commit": "86a136c1abd7579fc4060592305bb6e2643b2267",
+  "lua_runtime": "Lua 5.4 (lupa 2.8)",
+  "installations_with_identical_results": [
+    "STOVE",
+    "Steam"
+  ],
+  "resource_build": 23,
+  "scope": "One Lua state per installation with historical account, unit and list functions, simulated engine services, settings and UI nodes. Intermediate readings are taken from the objects passed to HeroBelt.resetData. The Windows game was not launched.",
+  "rounds": [
+    {
+      "stage": "initial_roster_with_stale_summary_60",
+      "server_level": 59,
+      "vildred_list_level": 59,
+      "vildred_summary": 59,
+      "cermia_list_level": 60,
+      "list_uses_account_object": true
+    },
+    {
+      "stage": "reopen_after_server_only_change",
+      "server_level": 58,
+      "vildred_list_level": 59,
+      "vildred_summary": 59,
+      "cermia_list_level": 60,
+      "list_uses_account_object": true
+    },
+    {
+      "stage": "reopen_after_summary_only_change",
+      "server_level": 58,
+      "vildred_list_level": 59,
+      "vildred_summary": 60,
+      "cermia_list_level": 60,
+      "list_uses_account_object": true
+    },
+    {
+      "stage": "same_list_after_instance_update",
+      "server_level": 58,
+      "vildred_list_level": 58,
+      "vildred_summary": 58,
+      "cermia_list_level": 60,
+      "list_uses_account_object": true
+    }
+  ]
+}
