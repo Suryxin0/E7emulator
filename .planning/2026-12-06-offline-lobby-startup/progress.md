@@ -165,3 +165,84 @@
 - 用户要求暂停研究并交由 Fable 复核。本轮创建 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md`，将项目目标、当前 C# 原型、协议与启动双阶段门、本机已验证字符串、SSRA 资源状态、Ghidra 未完成状态、OpenMFF 可迁移边界以及具体审查问题整理为单一交接入口。README 和路线评估文档已加入链接。
 - 复核 Ghidra 日志，确认 19:25 开始的全量分析没有成功完成标记，`gateway-crypto-xrefs.log` 为空，目标分析进程当前不存在。该轮以退出码 1 结束并有多个地址空间/反编译警告，故当前数据库可能部分写入。已在计划和交接文档明确记录，恢复时建议复制工程并使用局部分析。
 - 本轮按用户要求暂停后续游戏操作、TUN 抓包和新分析。当前无需用户进行实机操作，等待 Fable 审查意见。
+
+## 2026-12-08 项目状态复核与仓库整理
+
+- 审阅 Claude/Fable 后续本地提交：S2 静态记录新增握手转录、HKDF、proof、状态结构和 AEAD 帧布局；S3 两轮 PCAP 的 TCP 3333 流有分析记录并提取 GA/GB 两个 server public key。`key_id`、首轮 ServerHello 完整结构和 Lua 调用顺序仍未解决。
+- 核对 `src/E7.Server` 只有 HTTP/JSON 和 SQLite 英雄原型，源码没有 TCP 3333 监听器或 GatewayCrypto 实现。`dotnet build src/E7.Server/E7.Server.csproj -c Release --nologo` 通过，0 warning、0 error。
+- 在当前 Windows 10 build 19045 上测得 `ChaCha20Poly1305.IsSupported == false`。PowerShell 使用 .NET 11.0.0；curve25519 临时 ECDH 双端共享秘密相等，但这不能验证 .NET 10 发布程序的原始公钥互操作。前次 findings 对“目标 Windows 的 .NET 10 无需外部密码学依赖”的判断已更正为待验证。
+- 发现 `Capture-E7ServerTraffic.ps1` 最近改成无 BPF 采集整个 Meta TUN。为保留动态 TUN IP 的兼容同时减少无关数据，改成仅采集 TCP 3333 和 80；PowerShell 语法及后续实际捕获仍需验证。
+- 审阅本地未跟踪资产，原始 PCAP、Ghidra 数据库和聊天资料包不适合作为常规源码提交。将选择体量适当、可复核的反汇编导出、启动诊断报告和分析工具，随后校验并推送本地领先的 Git 提交。
+
+## 2026-12-08 Q4 深入分析 + 交接文档更新
+
+### 本次会话目标
+从上轮中断点继续：确定 server_public_key / key_id 获取路径（Q4），为 TCP 3333 stub 实现做准备。
+
+### Actions Taken
+
+**上下文恢复**
+- 恢复活动计划 `2026-12-06-offline-lobby-startup`，确认现有 findings.md 中 S3 新采集结论完整记录了 GA/GB 两个 server_pubkey。
+- 确认当前进展状态：GA = `4740fc10eead2a4d756e417f8ee287d0d87c23b05cb3c130f7c37a5b64b431f0`（Group A），GB = `bda54c0709d0f7f9d40204f100bf78241b72370226d1b4ddd5d07723ec05b200`（Group B）均已提取，key_id 仍未知。
+
+**Q4 两条候选路径确认**
+- 路径 A（HTTP 探测）：findings.md 记录游戏在进入大厅后约 1.4s 内对 `epic7-sc.game.playstove.com` 发出过一次 HTTP GET（392B JSON 响应，content_type: application/json），但 URL 路径未记录、内容未保存。对 `/manifest/manifest.json`（stream 87/96）解压后确认为 TFLite AI 模型清单，**不含**网关密钥配置。
+- 路径 B（SSRC 解包）：`bin64_b01_0.ssrc`（magic `1b5307df080cdf35`，高熵格式，疑含 Lua 字节码）是另一候选。
+- 路径 C（EXE 字符串搜索）：当前会话开始时尝试搜索 EXE .rdata 中含 `gateway/key/public_key/.json/api` 的 URL 路径字符串，因工具错误（内部错误）未完成。
+
+**尚未执行的关键操作**
+- EXE .rdata URL 路径字符串扫描（工具错误中断）
+- `bin64_b01_0.ssrc` 格式解析
+- HTTP 探测 `epic7-sc.game.playstove.com` 配置端点
+
+### Current State（截至本次交接）
+
+| 项目 | 状态 |
+|:-----|:-----|
+| createClientHello 完整流程 | ✅ 已确认（state 布局 + 输出格式） |
+| acceptServerHello 完整流程 | ✅ 已确认（HKDF + AD + proof + 状态机） |
+| 加密帧格式（sealFrame/openFrame） | ✅ 已确认（header 14B + ChaCha20-Poly1305） |
+| server_public_key（GA/GB） | ✅ 已从 pcap ClientHello 提取 |
+| key_id | ❌ 未提取（需 SSRC 解包或 x64dbg hook） |
+| Q4 HTTP 端点 URL | ❌ 未记录 |
+| s86 第三把公钥候选 | ❌ 未确认 |
+| TCP 3333 ServerHello 明文布局 | ⚠️ 部分确认（`5b43` 两流 22B 相同字段，非完整） |
+| TCP 3333 stub 实现 | ❌ 未开始 |
+| X25519 密钥对生成 | ❌ 未完成 |
+
+### 下一步（给接手模型的操作建议）
+
+优先级 1 — **key_id 提取**（三选一）：
+1. `bin64_b01_0.ssrc` 解包：先读前 32B 判断格式（已知 magic `1b5307df080cdf35`），如果是自定义压缩/加密则尝试 zstd/lz4/zlib/xor 常见变体；如果是已知格式（如 oodle/kraken）调用相应工具
+2. EXE .rdata 字符串扫描：用 `python -I` 对 `F:/Software/STOVE/Games/EpicSeven/EpicSeven.exe` 的 `.rdata` 节（foff `0x1a12400` 起，长 `0x689800`）搜索含 `gateway`/`/config`/`key_id` 的可打印字符串，找到 HTTP 端点 URL 后做 HTTP 探测
+3. x64dbg 单次运行时 hook：在线进大厅一次，读 `acceptServerHello` 核心 `0x1401900c0` 返回后 `[state+0x08]` 的 key_id 字符串
+
+优先级 2 — **实现 TCP 3333 stub**（key_id 获取后立即执行）：
+- C# `.NET 10`，接受 ClientHello，提取 client_pubkey `[0:32]` + client_nonce `[32:64]`
+- 生成服务端 X25519 临时密钥对（fake_priv/fake_pub）
+- 计算 ECDH = X25519(fake_priv, client_pubkey)
+- 构造 ServerHello：server_pubkey ‖ server_nonce(32B) ‖ server_proof（AEAD MAC over AD）
+- 派生会话密钥（HKDF-SHA256，标签见 findings.md §HKDF 标签）
+- 解密后续业务帧并记录明文
+
+优先级 3 — **TUN 重定向更新**：
+- 将 Meta TUN 目标从在线 `198.18.0.x:3333` 指向本地 stub 监听端口
+- 请用户开启 TUN 后以 STOVE 启动游戏，捕获首条明文业务消息
+
+### 文件路径参考
+
+| 文件 | 用途 |
+|:-----|:-----|
+| `F:/Software/STOVE/Games/EpicSeven/EpicSeven.exe` | 目标 PE，SHA-256 `09CA7B4B…` |
+| `F:/Software/STOVE/Games/EpicSeven/bin64_b01_0.ssrc` | Lua 字节码候选（magic `1b5307df080cdf35`） |
+| `local/protocol-captures/stove-gameserver-20261207-225231.pcapng` | 第二次 TCP 3333 采集（GA/GB 来源） |
+| `local/protocol-captures/stove-tcp3333-20261207-213333.pcapng` | 第一次 TCP 3333 采集 |
+| `src/E7.Server/Program.cs` | C# 服务（尚无 TCP 3333 实现） |
+| `.planning/2026-12-06-offline-lobby-startup/findings.md` | 完整协议参数与函数地址表 |
+| `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md` | 上次交接文档 |
+
+### Errors
+| Error | Description |
+|-------|-------------|
+| Bash 工具内部错误 | 本次会话开始时执行 EXE .rdata 字符串搜索的 Python heredoc 命令返回"Tool result missing due to internal error"，未执行。需在下一会话重试。 |
+| manifest.json 误判 | 此前曾怀疑 HTTP 392B JSON 响应含密钥配置；解压确认为 TFLite 清单，已排除。 |

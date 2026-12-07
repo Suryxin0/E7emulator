@@ -111,12 +111,12 @@ Ghidra 策略：不跑全量自动分析。在已知包装 VA（如 `0x14018bb40
 [14:]   ChaCha20-Poly1305 密文 + 16B tag
 ```
 
-12 字节 ChaCha nonce：`[state+0x130/0x134]` 4B 种子（LE）+ `[state+0x138/0x140]` 计数器（BE）。  
+12 字节 ChaCha nonce：`[state+0x130/0x134]` 4B 种子（LE）+ `[state+0x138/0x140]` 计数器（BE）。
 AD 固定取 `[state+0xd0]` 32B；**AD 构造来源已确认**：SHA256(握手转录)，在 `acceptServerHello` 内 `0x1401905a4` 计算，转录字段顺序见 findings.md。
 
-### Q6（已解决）：.NET 10 密码学可行性
+### Q6（原初步结论，2026-12-08 已修正）：.NET 10 密码学可行性
 
-X25519、HKDF-SHA256、ChaCha20-Poly1305 全部在 .NET 6+ `System.Security.Cryptography` 内置，无需外部依赖。BE/LE 混合序列化用 `BinaryPrimitives` 处理，无障碍。
+当时仅确认 API 类型存在，未确认目标 Windows 的平台后端支持。后续实测本机 Windows 10 build 19045 的 `ChaCha20Poly1305.IsSupported` 为 false。X25519 也尚未在 net10 发布目标上验证原始 32 字节公钥互操作。不要将这条初步结论当作已解决。
 
 ### Q2、Q4、Q5、Q7（仍待解决）
 
@@ -169,3 +169,22 @@ X25519、HKDF-SHA256、ChaCha20-Poly1305 全部在 .NET 6+ `System.Security.Cryp
 - [TCP 3333 被动采集脚本](../../tools/Capture-E7ServerTraffic.ps1)
 - [Ghidra 字符串引用脚本](../../tools/ghidra/InspectStringXrefs.java)
 - [本地 Ghidra 分析日志](../../local/ghidra-stove-profile/gateway-crypto-analysis.log)
+
+## 2026-12-08 进度更新（覆盖上文过期的待办快照）
+
+上文 Q6“已解决”及 S2/S3 待办表是 2026-12-07 的交接状态，现已被本节更新。
+
+- S2 已有较完整的静态密码层记录，包括 `createClientHello`、`acceptServerHello`、HKDF 派生顺序、握手转录与 AD、finish proof、帧格式和 nonce。记录来自 Fable 的 capstone 分析。原始反汇编脚本/逐指令输出未入库，`activateAfterFinishQueued`、`openFrame` 和 `sealFrame` 核心函数仍需独立复核，SSRC/Lua 实际调用顺序仍未知。
+- S3 有两份真实 TCP 3333 采样和流分析。第二次会话中，多个 ClientHello 包含相同的 32 字节服务端公钥缓存值，分为 GA/GB 两组；首次会话未观察到这些明文公钥。服务器 `key_id` 仍未提取，首次 ServerHello 完整外层格式和配置端点仍未知。392 字节 gzip 响应已辨认为 TFLite AI 模型清单，不能作网关配置证据。
+- 当前主机为 Windows 10 build 19045。`ChaCha20Poly1305.IsSupported` 实测为 false，因此不能沿用上文“目标 .NET 10 无需外部密码学依赖”的结论。当前 PowerShell runtime 是 .NET 11.0.0，curve25519 ECDH 临时测试不等于 net10 发行包的 X25519 原始密钥互操作验证。S4 前需要确定能在目标 Windows 运行的密码学后端。
+- `src/E7.Server` 当前仍只有本地 HTTP/JSON 与 SQLite 账号/英雄接口，没有 TCP 3333 listener、Gateway 握手或帧编解码。没有本地重定向、首条本地业务响应或冷离线进大厅的实测结果。
+- `tools/Capture-E7ServerTraffic.ps1` 现限定捕获 Meta 网卡的 TCP 3333 和 80 端口。以前两轮 PCAP 曾采集整个 Meta TUN，含其他网络流量，原始 PCAP 留在本机 `local/protocol-captures/`，不纳入 Git。
+
+### 当前建议顺序
+
+1. 找到 `key_id` 和配置端点来源，并补齐首次 ServerHello 线缆布局。
+2. 在 net10 和 Windows 发行目标上验证 X25519 原始密钥格式，再选定可用的 ChaCha20-Poly1305 实现。
+3. 编写 C# TCP 3333 最小服务并用客户端完成握手和首条业务请求/响应。
+4. 独立推进 Steam/STOVE 无旧会话冷离线启动。
+
+项目事实、所有阶段证据和当前精确 Next Step 以[活动计划](../../.planning/2026-12-06-offline-lobby-startup/task_plan.md)与[研究发现](../../.planning/2026-12-06-offline-lobby-startup/findings.md)为准。

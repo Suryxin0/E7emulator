@@ -1,7 +1,6 @@
 """Read one resource from SSRA v4 by exact path and dump info/head."""
 import struct, sys
 from pathlib import Path
-sys.path.insert(0, r"F:/Codex/E7emulator/tools")
 from compression import zstd
 
 def main(directory, target):

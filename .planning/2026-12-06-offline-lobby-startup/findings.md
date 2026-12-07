@@ -167,7 +167,7 @@ salt = `[state+0xd0]` AD（32B），IKM = ECDH 共享秘密；派生后共享秘
 
 ### .NET 实现可行性（Q6）
 
-X25519（`ECDiffieHellman.OpenSsl`/`ExportPublicKey` 系）、HKDF-SHA256（`HKDF.DeriveKey`）、ChaCha20-Poly1305（`ChaCha20Poly1305`）在 .NET 6+ `System.Security.Cryptography` 均已内置，.NET 10 无需外部密码学依赖。帧的 BE/LE 混合序列化与大端计数器需手写 `BinaryPrimitives`，无障碍。
+HKDF-SHA256 与 ChaCha20-Poly1305 有 `System.Security.Cryptography` API；API 存在不代表当前 OS 后端支持。项目主机为 Windows 10 build 19045，实测 `ChaCha20Poly1305.IsSupported == false`。因此 .NET 10 的完整网关密码学依赖尚未解决。当前 PowerShell 使用 .NET 11，对 `ECDiffieHellman.Create(ECCurve.CreateFromFriendlyName("curve25519"))` 做过临时 key agreement，返回 32 字节且双方结果匹配；这不是目标 net10 应用的原始 32 字节公钥导入/导出互操作验证。Microsoft 的跨平台表将 Windows ChaCha20-Poly1305 支持下限列为 Windows 10 build 20142，X25519 专用托管 API列为 .NET 11 新增。需在项目目标框架和发行 Windows 上实测后，决定是否采用随包密码学实现或本机库。[Microsoft 跨平台密码学支持表](https://learn.microsoft.com/dotnet/standard/security/cross-platform-cryptography) · [.NET 11 X25519 API](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/libraries#x25519-diffie-hellman-key-exchange)
 
 ### AD 填充与握手转录（acceptServerHello 内 `0x1401905a4`，已确认）
 
@@ -230,8 +230,8 @@ transcript = "EPIC7-GATEWAY-HS-V1"          (18B 域分离标签)
 
 ## S3 TCP 3333 实流分析结论（2026-12-07）
 
-**采集文件**：`local/protocol-captures/stove-tcp3333-20261207-213333.pcapng`，487,340 字节，223 帧，46 秒。  
-**完整性确认**：`frame.len == frame.cap_len` 对全部帧成立，无截断。  
+**采集文件**：`local/protocol-captures/stove-tcp3333-20261207-213333.pcapng`，487,340 字节，223 帧，46 秒。
+**完整性确认**：`frame.len == frame.cap_len` 对全部帧成立，无截断。
 **流数量**：12 个 TCP 流，客户端 `198.18.0.1`，服务端 `198.18.0.41:3333`（Meta TUN 映射的 `epic7-sc.game.playstove.com`）。
 
 ### 客户端外层帧格式（已确认）
@@ -246,7 +246,7 @@ s11 首字节为 `3e03`，唯一异常（可能为重连或不同协议变体）
 
 ### 服务端外层帧格式（部分确认，仍有缺口）
 
-12 个流的服务端首包首字节无全局常量魔数，大多数流首字节唯一。  
+12 个流的服务端首包首字节无全局常量魔数，大多数流首字节唯一。
 唯一例外：**流 5 和流 8** 均以 `5b43` 开头（长度分别 107 B、678 B）。
 
 对这两个流的前 64 字节做逐位 XOR（s5 ⊕ s8），**22 个位置为零（相同）**，包括：
@@ -257,12 +257,12 @@ s11 首字节为 `3e03`，唯一异常（可能为重连或不同协议变体）
 
 **关键推断**：两条流使用各自独立的客户端 X25519 临时密钥对，导出的 ECDH 共享密钥不同，对称密钥也不同。在不同密钥流下，密文字节相同的概率为 1/256^22 ≈ 0，可忽略。因此上述相同字节段**必定是明文字段**，服务端握手响应（ServerHello）以明文结构化头部开始，`[0:2]` 为帧类型/魔数，其余常数位置为固定协议字段。可变位置（`[2:6]`、`[8:10]`、`[12:14]`、`[22]`）对应长度、序号或随会话变化的字段。
 
-**流 0（服务端 294 B）和流 1（服务端 131 B）**属于 `80ce` 服务类型，首字节分别为 `82 9f` 和 `c5 4c`，互不相同，尚无足够样本交叉验证。  
+**流 0（服务端 294 B）和流 1（服务端 131 B）**属于 `80ce` 服务类型，首字节分别为 `82 9f` 和 `c5 4c`，互不相同，尚无足够样本交叉验证。
 131 B 与 ServerHello 理论大小（套件 37 B + key_id + nonce 32 B + proof 32 B + 头 ≈ 115–135 B）吻合。
 
 ### 关键发现：server_public_key 不在 TCP 3333 包内
 
-Lua 构造器签名 `GatewayCryptoContext:new(key_id:string, server_public_key_raw:string)` 表明  
+Lua 构造器签名 `GatewayCryptoContext:new(key_id:string, server_public_key_raw:string)` 表明
 **客户端在建立 TCP 3333 连接之前已持有服务器公钥**。公钥通过其他渠道获取，TCP 3333 包内不含该值，无法直接从本次抓包提取。
 
 已知线索：
@@ -285,8 +285,8 @@ Lua 构造器签名 `GatewayCryptoContext:new(key_id:string, server_public_key_r
 
 ## S3 新采集分析结论（2026-12-07，第二轮；旧采集对照）
 
-**采集文件**：`local/protocol-captures/stove-gameserver-20261207-225231.pcapng`，1.68 MB。  
-**TCP 3333 流**：6 条（stream 66/75/76/86/95/98），客户端 `198.18.0.1`，服务端 `198.18.0.127:3333`（本次 TUN 映射地址，每次会话可能变化）。  
+**采集文件**：`local/protocol-captures/stove-gameserver-20261207-225231.pcapng`，1.68 MB。
+**TCP 3333 流**：6 条（stream 66/75/76/86/95/98），客户端 `198.18.0.1`，服务端 `198.18.0.127:3333`（本次 TUN 映射地址，每次会话可能变化）。
 **对照文件**：`local/protocol-captures/stove-tcp3333-20261207-213333.pcapng`（第一次采集，12 条流）。
 
 ### 新采集外层帧格式（本会话分析）
@@ -340,3 +340,80 @@ Lua 构造器签名 `GatewayCryptoContext:new(key_id:string, server_public_key_r
 - ✅ **server_public_key**：GA = `4740fc10…` (Group A)，GB = `bda54c07…` (Group B)，均已从新采集 ClientHello 提取，可直接用于 C# emulator 实现 acceptServerHello 路径。
 - ❓ **key_id**：仍需方案 B（SSRC 解包）或方案 A（x64dbg `state+0x08`）提取。
 - ❓ **s86 的第三把公钥候选**：分歧点在 `[19:21]`，需专项分析确认是否是第三个 key_id 对应的不同 server_pubkey。
+
+## 项目阶段突破时间线（完整汇总，2026-12-08 交接整理）
+
+本节按时间顺序汇总项目从启动到当前的所有突破性阶段变化，供交接模型快速建立全局图景。每条细节在上方对应章节展开。
+
+### 阶段 B1：双发行版启动对照（2026-11-30 ~ 12-06）
+
+- **突破**：确认 Steam 离线模式进程停留在标题画面约 8 分 49 秒后退出，日志仅有 `BaseSDK is not initialized`；在线轮完整走 `Base_InitializeEx` → `Base_GetUser` → `Base_SetGameProfile` 进入大厅。离线停滞范围收窄到标题画面至平台 SDK 初始化之间。
+- **次要发现**：在线两轮日志均有 `Base_GetVersion` + `Base_RestartAppIfNecessaryAsyncEx2`（启动检查至初始化间隔 511/504 ms），离线轮无此二标记，调查起点可提前至这两项调用之前。
+- **服务侧**：C# loopback HTTP/JSON 账号原型跑通，`ServerDefaultConfig_0.0.0.json`（949B）可本地 200 响应；STOVE 本地 TCP 转发实验使游戏连上本机 3333 监听器但客户端显示 `code:302`，未完成协议交换。
+- **x64dbg 附加轮失败**：重复实例弹窗 `Already Running : stove_epic7/live`（WELLBIA 0xE0191014，XIGNCODE3 重复运行检测）中断断点采集，自动附加脚本停用。
+
+### 阶段 B2：OpenMFF 架构对照（2026-12-07）
+
+- **突破**：从 `F:/Codex/openmff` 提取冷离线成功范式：hosts 映射 + ADB reverse + 按 UID NAT + 本地 CA + 分层（路由/传输/协议/业务状态）+ 服务日志与客户端状态双验证。确认 MFF 的 AES/Snappy 参数、主机、Android 工具链**不可迁移**；可迁移的是分层方法与阶段门思路。
+- **重排**：放弃 x64dbg 自动附加路线，改为优先采集 TCP 3333 实流。
+
+### 阶段 B3：GatewayCryptoContext 静态发现（2026-12-07，Fable 复核触发）
+
+- **突破**：字节级验证 STOVE `EpicSeven.exe` `.rdata`（PE 偏移 0x1A1D298–0x1A1DAF8）存在完整 Lua 绑定字符串簇：`su.GatewayCryptoContext:new(key_id, server_public_key_raw)`、`createClientHello`、`acceptServerHello`、`sealFrame`、`openFrame`、`activateAfterFinishQueued`，以及 suite `x25519-hkdf-sha256-chacha20poly1305-v1`、`EPIC7-GATEWAY-HS-V1`、C2S/S2C KEY/NONCE、SERVER/CLIENT-FINISH 标签。
+- **定位修正**：Ghidra 全量分析（19:25 启动）失败（退出码 1，DemangledVariable 错误，xref 空），Listing 中目标字符串为 undefined byte。**不能**据此判定字符串无引用。
+
+### 阶段 B4：S2 完整静态反汇编（2026-12-07，本项目最重静态成果）
+
+- **突破**：绕过 Ghidra，用 capstone 线性反汇编完成整个网关加密层原生实现还原。关键成果（详见上方"GatewayCryptoContext 原生实现反汇编结论"节）：
+  - 全部核心函数 VA（createClientHello `0x140191b10`、acceptServerHello `0x1401900c0`、close `0x140191af0`、HKDF 助手 `0x140192190`、ChaCha 分发器 `0x140193290` 等）
+  - 状态结构体 0x00–0x140 完整布局（key_id、EVP_PKEY、三个 AEAD ctx、双方公钥/nonce、AD、四个 HKDF 派生物、双计数器）
+  - HKDF-SHA256 派生顺序与标签、salt=AD、IKM=ECDH
+  - 加密帧线缆格式（14B 头：LE32 长度 + BE16 flags + BE64 计数器 + 密文）
+  - ChaCha20 12B nonce 构造（4B HKDF 种子 LE + 8B 计数器 BE）
+  - AD = SHA256(转录)，转录拼装顺序完整还原
+  - proof MAC 构造（AD ‖ 标签，SERVER/CLIENT-FINISH）
+  - **密码学框架 API 初步核对**：HKDF/ChaCha API 可从 `System.Security.Cryptography` 调用；Windows 10 build 19045 的 ChaCha 后端实际不支持，且 net10 X25519 原始 key 互操作仍未验证（原时间线结论已更正）
+
+### 阶段 B5：S3 第一次实流采集（2026-12-07 21:33）
+
+- **突破**：`stove-tcp3333-20261207-213333.pcapng`（12 条流）确认客户端外层帧魔数 `3b65` + BE16 长度（XOR 0xd79e）+ 服务类型前缀（`80cedc0acf` 5B / `87c9cf06df55` 6B 两组）。
+- **关键否定**：ServerHello 大部分密文态；流 5/8 两流 22 字节位相同（含 `5b43` 头、`a97b`、`af4e`、13B 连续常数块），证明 ServerHello 有明文结构化头部，但完整布局未还原。
+- **关键发现**：**server_public_key 不在 TCP 3333 线缆内**（构造器签名证明连接前已持有），引出 Q4。
+
+### 阶段 B6：S3 第二次实流采集 + GA/GB 提取（2026-12-07 22:52，Q4 重大进展）
+
+- **突破**：`stove-gameserver-20261207-225231.pcapng`（6 条流）发现新会话 ClientHello 魔数 `a5b4`（魔数逐会话变化），7B 会话常量 `ef89f2b2625a9a`，分组字节 0x63/0x64。
+- **核心成果**：从 ClientHello 明文提取两把 server_pubkey —— GA（`4740fc10…`，偏移 [27:59]，Group A）与 GB（`bda54c07…`，偏移 [18:50]，Group B）。原理：第二次会话客户端缓存了首次握手下发的公钥并明文回传。
+- **对照否定**：第一次采集 11 条流 GA/GB 全文搜索零命中，确认首次握手公钥在加密 ServerHello 内下发。
+- **磁盘搜索全灭**：EXE、109 个 .ssrc 原始字节、STOVE AppData 缓存 945 文件、`buildInfo.json` 均无 GA/GB/7B 常量。公钥只存在于进程内存。
+
+### 阶段 B7：Q4 来源排查（2026-12-07 深夜 ~ 12-08，当前会话）
+
+- **排除项**（全部为否定性成果，避免后续重复排查）：
+  - `xnina_x64.xem`（1,818,624B）与 `xmag_x64.xem`（12,251,136B）：XIGNCODE3 反作弊组件，加密态，**非** Lua 脚本容器
+  - `temp/inet/*.c0`：CDN 图片缓存（PNG/JPEG），非脚本
+  - `base_b*_0.ssrc`：PNG 魔数 = 图片图集
+  - `/manifest/manifest.json` HTTP 响应（stream 87/96，392/395B gzip）：解压后为 **TFLite AI 模型清单**，非网关密钥配置
+  - `bin64_b01_0.ssrc`（magic `1b5307df080cdf35`）：唯一未排除的候选，疑为加密 Lua 字节码容器，格式未解析
+- **新发现**：`su.xorMask(data, key)` Lua 绑定（`su.xorMask has wrong arguments` 错误串 @ 0x1a1d190）与 `yuna2d` 模块名（@ 0x1a1d654）——传输层可能存在 XOR 掩码层，可解释新旧采集明文/密文差异；`su.TCPStream` 为 TCP 连接类（`:new/:open/:send/:setDataCallback`）。
+- **剩余阻塞**：key_id 未提取；HTTP 配置端点 URL 未记录（392B JSON 疑似含 `gateway_key_id`/`server_public_key`，进大厅后 ~1.4s 发往同主机）；s86 第三公钥候选未确认。
+
+### 待办快照（交接时的精确状态）
+
+| 优先级 | 任务 | 阻塞点 | 推荐路径 |
+|:-------|:-----|:-------|:---------|
+| P0 | key_id 提取 | 未知来源 | bin64_b01_0.ssrc 解包 / EXE .rdata URL 扫描 / x64dbg 运行时读 `[state+0x08]` |
+| P0 | HTTP 网关配置端点定位 | URL 路径未记录 | EXE .rdata 扫 `gateway`/`/config`/`key_id` 字符串 |
+| P1 | TCP 3333 stub 实现 | key_id | C# .NET 10（B4 成果直接支撑） |
+| P1 | TUN 重定向到 stub | stub 未建 | 更新 Meta TUN 目标 |
+| P2 | s86 第三公钥 | 偏移分歧 [19:21] | 专项分析 |
+| P2 | ServerHello 完整布局 | 仅 22B 明文区 | stub 实现时在线对照 |
+| P2 | `su.xorMask` 作用确认 | 未知 | 解包 Lua 或反汇编 su.TCPStream send 路径 |
+
+## 2026-12-08 Fable 推进后的复核与当前状态
+
+- Fable 复核后，S2 网关密码层静态分析有较大推进：记录了 `createClientHello`、`acceptServerHello`、`close`、HKDF 派生、转录/AD、finish proof 和加密帧布局。分析依据是 capstone 线性反汇编，原始反汇编脚本和输出尚未入库，且 `activateAfterFinishQueued`、`openFrame`、`sealFrame` 的核心函数仍需独立复核，Lua 资源层调用顺序也未还原。
+- 两份本机 TCP 3333 采样已在 `local/protocol-captures/`，包含完整 Meta TUN 流量，相关 TCP 3333 流已从中筛出。新会话 ClientHello 中提取了 GA/GB 两个 32 字节 server public key 值，旧会话无该明文值，支持客户端在后续会话缓存并回传公钥的解释。抓包没有被提交，原始材料中有非本项目网络流量。
+- Q4 尚未完成：`key_id` 未知，第一次 ServerHello 的完整线缆布局、配置 HTTP 端点及 s86 的第三公钥候选仍待确认。第二轮采集中看到 392 字节 gzip JSON 经解压为 TFLite 模型清单，不能作为网关配置证据。
+- 当前 `src/E7.Server` 仍只有 loopback HTTP/JSON 账号与英雄原型，没有 TCP 3333 listener、握手或网关帧服务。S4 stub、TUN 重定向、S5 首条本地业务消息都未实现或验收。Steam/STOVE 冷离线大厅依然是独立未通过阶段门。
+- 修正前文 .NET 10 密码学判断：本机 Windows 10 build 19045 的 `ChaCha20Poly1305.IsSupported` 实测为 false。当前 PowerShell 为 .NET 11.0.0，临时 curve25519 ECDH 只能证明此 PowerShell 运行环境中的双向共享秘密匹配，不能证明 net10 发布应用的原始公钥互操作。见本节 Q6 记录及 Microsoft 支持表。

@@ -1,0 +1,293 @@
+INFO  Using log config file: jar:file:/F:/Software/ghidra/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)
+INFO  Using log file: C:\Users\Winter\AppData\Roaming\ghidra\ghidra_12.2_PUBLIC\application.log (LoggingInitialization)
+INFO  Loading user preferences: C:\Users\Winter\AppData\Roaming\ghidra\ghidra_12.2_PUBLIC\preferences (Preferences)
+INFO  Searching for classes... (ClassSearcher)
+INFO  Class search complete (587 ms) (ClassSearcher)
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)
+INFO  Initializing Random Number Generator... (SecureRandomFactory)
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)
+INFO  Loaded 55 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)
+INFO  Loaded 106 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)
+INFO  Headless startup complete (1250 ms) (AnalyzeHeadless)
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)
+INFO  HEADLESS Script Paths:
+    F:\Software\ghidra\Ghidra\Features\BSim\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\Swift\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\FileFormats\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\PyGhidra\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\FunctionID\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\VersionTracking\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\GnuDemangler\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\PDB\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Debug\Debugger\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Processors\8051\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Processors\PIC\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\BytePatterns\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    F:\Codex\E7emulator\tools\ghidra
+    F:\Software\ghidra\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\Base\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Processors\Atmel\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\Decompiler\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Processors\JVM\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Features\SystemEmulation\ghidra_scripts
+    F:\Software\ghidra\Ghidra\Processors\DATA\ghidra_scripts (HeadlessAnalyzer)
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)
+INFO  Opening existing project: F:\Codex\E7emulator\local\ghidra-steam-analysis\SteamClient (HeadlessAnalyzer)
+INFO  Opening project: F:\Codex\E7emulator\local\ghidra-steam-analysis\SteamClient (HeadlessProject)
+INFO  REPORT: Processing project file: /EpicSeven_Steam.exe (HeadlessAnalyzer)
+INFO  REPORT: Execute script: CallersByAddress.java '1401543c0'  (HeadlessAnalyzer)
+INFO  SCRIPT: F:\Codex\E7emulator\tools\ghidra\CallersByAddress.java (HeadlessAnalyzer)
+INFO  CallersByAddress.java> TARGET 1401543c0 FUN_1401543c0 (GhidraScript)
+INFO  CallersByAddress.java> CALLER 14012bfe0 FUN_14012bfe0 via 14012c01d (GhidraScript)
+INFO  CallersByAddress.java>
+void FUN_14012bfe0(void)
+
+{
+  undefined8 uVar1;
+  undefined *apuStack_48 [7];
+  undefined **ppuStack_10;
+
+  uVar1 = FUN_140381dd0();
+  FUN_140385a90(uVar1);
+  uVar1 = FUN_1401c97c0();
+  FUN_1401c8d10(uVar1);
+  uVar1 = FUN_1401dd8c0();
+  FUN_1401dd440(uVar1);
+  uVar1 = FUN_140375b80();
+  FUN_140375c90(uVar1);
+  FUN_140c4f400();
+  FUN_1401543c0();
+  uVar1 = FUN_1401dd8c0();
+  apuStack_48[0] = &DAT_141aafd40;
+  ppuStack_10 = apuStack_48;
+  FUN_1401e15c0(uVar1,apuStack_48);
+  return;
+}
+
+ (GhidraScript)
+INFO  CallersByAddress.java> CALLER 1401364c0 FUN_1401364c0 via 1401364fd (GhidraScript)
+INFO  CallersByAddress.java>
+void FUN_1401364c0(void)
+
+{
+  undefined8 uVar1;
+  undefined *apuStack_48 [7];
+  undefined **ppuStack_10;
+
+  uVar1 = FUN_140381dd0();
+  FUN_140385a90(uVar1);
+  uVar1 = FUN_1401c97c0();
+  FUN_1401c8d10(uVar1);
+  uVar1 = FUN_1401dd8c0();
+  FUN_1401dd440(uVar1);
+  uVar1 = FUN_140375b80();
+  FUN_140375c90(uVar1);
+  FUN_140c4f400();
+  FUN_1401543c0();
+  uVar1 = FUN_1401dd8c0();
+  apuStack_48[0] = &DAT_141aafd40;
+  ppuStack_10 = apuStack_48;
+  FUN_1401e15c0(uVar1,apuStack_48);
+  return;
+}
+
+ (GhidraScript)
+INFO  CallersByAddress.java> CALLER 14013ddd0 FUN_14013ddd0 via 14013de0d (GhidraScript)
+INFO  CallersByAddress.java>
+void FUN_14013ddd0(void)
+
+{
+  undefined8 uVar1;
+  undefined *apuStack_48 [7];
+  undefined **ppuStack_10;
+
+  uVar1 = FUN_140381dd0();
+  FUN_140385a90(uVar1);
+  uVar1 = FUN_1401c97c0();
+  FUN_1401c8d10(uVar1);
+  uVar1 = FUN_1401dd8c0();
+  FUN_1401dd440(uVar1);
+  uVar1 = FUN_140375b80();
+  FUN_140375c90(uVar1);
+  FUN_140c4f400();
+  FUN_1401543c0();
+  uVar1 = FUN_1401dd8c0();
+  apuStack_48[0] = &DAT_141aafd40;
+  ppuStack_10 = apuStack_48;
+  FUN_1401e15c0(uVar1,apuStack_48);
+  return;
+}
+
+ (GhidraScript)
+INFO  CallersByAddress.java> CALLER 140141b00 FUN_140141b00 via 140141cfc (GhidraScript)
+INFO  CallersByAddress.java>
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined8 FUN_140141b00(void)
+
+{
+  code *pcVar1;
+  undefined4 uVar2;
+  undefined4 uVar3;
+  undefined1 *puVar4;
+  char cVar5;
+  undefined1 uVar6;
+  undefined4 uVar7;
+  int iVar8;
+  longlong *plVar9;
+  undefined8 uVar10;
+  undefined8 *puVar11;
+  longlong lVar12;
+  undefined4 *puVar13;
+  ulonglong uVar14;
+  undefined1 *puVar15;
+  bool bVar16;
+  undefined1 auStack_88 [8];
+  undefined1 auStack_80 [24];
+  undefined4 uStack_68;
+  undefined4 *puStack_50;
+  undefined8 uStack_48;
+  undefined8 uStack_40;
+  ulonglong uStack_38;
+  undefined4 **ppuStack_18;
+  ulonglong uStack_10;
+
+  uStack_10 = DAT_14215a900 ^ (ulonglong)auStack_88;
+  thunk_FUN_14045d2d0(&DAT_141aaf190,&DAT_142136020);
+  thunk_FUN_140462500(&DAT_141aaf190,&DAT_141aaf1a0);
+  thunk_FUN_140462500(&DAT_141aaf1b0,&DAT_141aad7f2);
+  plVar9 = (longlong *)FUN_140341bc0();
+  uVar10 = (**(code **)(*plVar9 + 0x60))(plVar9);
+  cVar5 = thunk_FUN_14045e7d0(&DAT_141aaf1b8);
+  if (cVar5 == '\0') {
+    thunk_FUN_140462500(&DAT_141aaf1b8,uVar10);
+  }
+  uVar7 = FUN_1403f82e0();
+  thunk_FUN_1404623a0(&DAT_141aaf1c8,uVar7);
+  puVar11 = (undefined8 *)FUN_140407140(&puStack_50,&DAT_141aadf10,&DAT_141aad7f2);
+  plVar9 = puVar11 + 2;
+  if (0xf < (ulonglong)puVar11[3]) {
+    puVar11 = (undefined8 *)*puVar11;
+  }
+  if (*plVar9 == 4) {
+    iVar8 = memcmp(puVar11,&DAT_141aad7e8);
+    bVar16 = iVar8 == 0;
+  }
+  else {
+    bVar16 = false;
+  }
+  if (uStack_38 < 0x10) {
+LAB_140141c15:
+    if (bVar16) {
+      uVar10 = FUN_140394a90();
+      FUN_140395c30(uVar10,1);
+    }
+    puVar15 = auStack_88;
+    FUN_140156950();
+    _DAT_1421aaf10 = FUN_14011ee60;
+    _DAT_1421aaf18 = FUN_14011ee90;
+    FUN_140406f00(&DAT_141aadd00,&DAT_1421aaf10);
+    _DAT_1421aaf20 = FUN_14011eec0;
+    _DAT_1421aaf28 = FUN_14011eee0;
+    FUN_140406f00(&DAT_141aadd20,&DAT_1421aaf20);
+    _DAT_1421aaf30 = FUN_14011ef90;
+    _DAT_1421aaf38 = FUN_14011f030;
+    FUN_140406f00(&DAT_141aadd38,&DAT_1421aaf30);
+    FUN_140406f00(&DAT_141aaf1d8,&DAT_1421aaf30);
+    _DAT_1421aaf40 = FUN_14011f0e0;
+    _DAT_1421aaf48 = &DAT_14011f130;
+    FUN_140406f00(&DAT_141aaf1e8,&DAT_1421aaf40);
+    cVar5 = FUN_1401543c0();
+    puVar4 = auStack_88;
+    if (cVar5 != '\0') {
+      FUN_14014fc30();
+      lVar12 = FUN_140381dd0();
+      uStack_68 = 0;
+      lVar12 = __RTDynamicCast(*(undefined8 *)(lVar12 + 0x168),0,&DAT_142169ad0,&DAT_142169af8);
+      if (lVar12 != 0) {
+        puVar11 = (undefined8 *)FUN_140397db0();
+        uVar6 = (**(code **)*puVar11)(puVar11,&DAT_141aaed70,0);
+        FUN_140153000(uVar6);
+      }
+      uVar10 = FUN_1401d6f30();
+      cVar5 = FUN_1401db9e0(uVar10);
+      puVar4 = auStack_88;
+      if (cVar5 == '\0') {
+        uVar10 = FUN_1401d6f30();
+        FUN_1401dbd40(uVar10);
+        uVar10 = FUN_1401dd8c0();
+        puStack_50 = (undefined4 *)&DAT_141aafd40;
+        ppuStack_18 = &puStack_50;
+        FUN_1401e15c0(uVar10,&puStack_50);
+        lVar12 = FUN_140381dd0();
+        uVar10 = *(undefined8 *)(lVar12 + 0x100);
+        puStack_50 = (undefined4 *)0x0;
+        uStack_48 = 0;
+        uStack_40 = 0;
+        uStack_38 = 0;
+        puStack_50 = (undefined4 *)FUN_1410a75d0(0x30);
+        uVar3 = _UNK_141aaf20c;
+        uVar2 = _UNK_141aaf208;
+        uVar7 = _UNK_141aaf204;
+        uStack_40 = 0x20;
+        uStack_38 = 0x2f;
+        *puStack_50 = _DAT_141aaf200;
+        puStack_50[1] = uVar7;
+        puStack_50[2] = uVar2;
+        puStack_50[3] = uVar3;
+        uVar3 = _UNK_141aaf21c;
+        uVar2 = _UNK_141aaf218;
+        uVar7 = _UNK_141aaf214;
+        puStack_50[4] = _DAT_141aaf210;
+        puStack_50[5] = uVar7;
+        puStack_50[6] = uVar2;
+        puStack_50[7] = uVar3;
+        *(undefined1 *)(puStack_50 + 8) = 0;
+        FUN_1403f2c30(uVar10,&puStack_50,0);
+        if (0xf < uStack_38) {
+          uVar14 = uStack_38 + 1;
+          puVar13 = puStack_50;
+          if (0xfff < uVar14) {
+            puVar13 = *(undefined4 **)(puStack_50 + -2);
+            if (0x1f < (ulonglong)((longlong)puStack_50 + (-8 - (longlong)puVar13)))
+            goto LAB_140141e54;
+            uVar14 = uStack_38 + 0x28;
+          }
+          free(puVar13,uVar14);
+        }
+        uVar10 = 1;
+        goto LAB_140141e5d;
+      }
+    }
+  }
+  else {
+    uVar14 = uStack_38 + 1;
+    puVar13 = puStack_50;
+    if (uVar14 < 0x1000) {
+LAB_140141c10:
+      free(puVar13,uVar14);
+      goto LAB_140141c15;
+    }
+    puVar13 = *(undefined4 **)(puStack_50 + -2);
+    if ((ulonglong)((longlong)puStack_50 + (-8 - (longlong)puVar13)) < 0x20) {
+      uVar14 = uStack_38 + 0x28;
+      goto LAB_140141c10;
+    }
+LAB_140141e54:
+    pcVar1 = (code *)swi(0x29);
+    (*pcVar1)(5);
+    puVar4 = auStack_80;
+  }
+  puVar15 = puVar4;
+  uVar10 = 0;
+LAB_140141e5d:
+  *(undefined8 *)(puVar15 + -8) = 0x140141e6a;
+  return uVar10;
+}
+
+ (GhidraScript)
+INFO  REPORT: Save succeeded for processed file: /EpicSeven_Steam.exe (HeadlessAnalyzer)

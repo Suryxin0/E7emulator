@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 /src/**/bin/
 /src/**/obj/
+/ghidra-projects/**/*.rep/
+/ghidra-projects/**/*.gpr
+/ghidra-projects/**/*.lock*
+/E7Emulator_对话资料包/

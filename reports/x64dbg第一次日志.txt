@@ -1,0 +1,138 @@
+正在初始化等待对象……
+正在初始化调试器……
+正在初始化调试器函数……
+正在设置JSON内存管理函数……
+正在获取目录信息……
+符号路径： F:\Software\x64dbg\release\x64\symbols
+读取文件线程开始……
+正在获取系统调用编号...
+正在分配消息堆栈……
+正在初始化全局脚本变量……
+正在注册调试器命令……
+正在注册GUI命令接收器……
+正在注册表达式函数……
+正在注册格式函数……
+正在注册脚本DLL命令接收者……
+正在初始化命令执行循环……
+初始化成功！
+正在载入插件……
+正在处理命令行……
+  "F:\Software\x64dbg\release\x64\x64dbg.exe" -pid 1300 -cf F:\Codex\E7emulator\tools\x64dbg\steam_startup_breakpoints.x64dbg
+数据库文件： F:\Software\x64dbg\release\x64\db\EpicSeven_Steam.exe.dd64
+附加到进程失败：C0000022: {无法访问}
+
+过程已请求访问一对象，但未给访问权限。
+正在将数据库保存于 F:\Software\x64dbg\release\x64\db\EpicSeven_Steam.exe.dd64 已加载系统调用编号！
+成功载入错误码数据库！
+成功载入异常码数据库！
+成功载入NTSTATUS码数据库！
+窗口常数数据库已载入！
+正在读取笔记文件……
+文件读取线程完成！
+188毫秒
+调试结束！
+命令“bp EpicSeven_Steam.exe+1e15c0”只能在调试程序时使用
+执行命令时出错！
+正在调试：F:\SteamLibrary\steamapps\common\Epic Seven\EpicSeven_Steam.exe
+数据库文件： F:\Software\x64dbg\release\x64\db\EpicSeven_Steam.exe.dd64
+进程已启动： 00007FF649540000 F:\SteamLibrary\steamapps\common\Epic Seven\EpicSeven_Steam.exe
+  "F:\SteamLibrary\steamapps\common\Epic Seven\EpicSeven_Steam.exe"
+  argv[0]: F:\SteamLibrary\steamapps\common\Epic Seven\EpicSeven_Steam.exe
+Module epicseven_steam.exe loaded from disk path
+断点已设置在 00007FF64A5E89B0 (入口断点) ！
+DLL已载入： 00007FFC76930000 C:\Windows\System32\ntdll.dll
+DLL已载入： 00007FFC767C0000 C:\Windows\System32\kernel32.dll
+DLL已载入： 00007FFC74600000 C:\Windows\System32\KernelBase.dll
+线程 2584 已创建，入口：ntdll.00007FFC7697D110，参数：000001DAF4E638B0
+DLL已载入： 00007FFC75CA0000 C:\Windows\System32\setupapi.dll
+DLL已载入： 00007FFC762A0000 C:\Windows\System32\msvcrt.dll
+DLL已载入： 00007FFC624A0000 C:\Windows\System32\winmm.dll
+线程 7348 已创建，入口：ntdll.00007FFC7697D110，参数：000001DAF4E638B0
+线程 15720 已创建，入口：ntdll.00007FFC7697D110，参数：000001DAF4E638B0
+DLL已载入： 00007FFC74900000 C:\Windows\System32\cfgmgr32.dll
+DLL已载入： 00007FFC744D0000 C:\Windows\System32\ucrtbase.dll
+DLL已载入： 00007FFC754C0000 C:\Windows\System32\rpcrt4.dll
+DLL已载入： 00007FFC745D0000 C:\Windows\System32\bcrypt.dll
+DLL已载入： 00007FFC759C0000 C:\Windows\System32\imm32.dll
+DLL已载入： 00007FFC755F0000 C:\Windows\System32\user32.dll
+断点已设置在 00007FFC0CA3AEB0 (TLS回调函数 1 (basesdk.dll)) ！
+断点已设置在 00007FFC0CA3B6D0 (TLS回调函数 2 (basesdk.dll)) ！
+DLL已载入： 00007FFC0C670000 F:\SteamLibrary\steamapps\common\Epic Seven\BaseSDK.dll
+断点已设置在 00007FFC2CD5DA10 (TLS回调函数 1 (gamingservicessdk.dll)) ！
+断点已设置在 00007FFC2CD5DA80 (TLS回调函数 2 (gamingservicessdk.dll)) ！
+DLL已载入： 00007FFC2CD50000 F:\SteamLibrary\steamapps\common\Epic Seven\GamingServicesSDK.dll
+DLL已载入： 00007FFC74250000 C:\Windows\System32\win32u.dll
+断点已设置在 00007FFC20FC1AB0 (TLS回调函数 1 (iapsdk.dll)) ！
+断点已设置在 00007FFC20FC1B20 (TLS回调函数 2 (iapsdk.dll)) ！
+DLL已载入： 00007FFC20FA0000 F:\SteamLibrary\steamapps\common\Epic Seven\IAPSDK.dll
+DLL已载入： 00007FFC75BC0000 C:\Windows\System32\gdi32.dll
+DLL已载入： 00007FFC743B0000 C:\Windows\System32\gdi32full.dll
+DLL已载入： 00007FFC74310000 C:\Windows\System32\msvcp_win.dll
+DLL已载入： 00007FFC74B00000 C:\Windows\System32\ole32.dll
+DLL已载入： 00007FFC76700000 C:\Windows\System32\advapi32.dll
+DLL已载入： 00007FFC763A0000 C:\Windows\System32\combase.dll
+DLL已载入： 00007FFC75B20000 C:\Windows\System32\sechost.dll
+断点已设置在 00007FFC21735EA0 (TLS回调函数 1 (viewsdk.dll)) ！
+断点已设置在 00007FFC21735F10 (TLS回调函数 2 (viewsdk.dll)) ！
+DLL已载入： 00007FFC21720000 F:\SteamLibrary\steamapps\common\Epic Seven\ViewSDK.dll
+DLL已载入： 00007FFC75AC0000 C:\Windows\System32\Wldap32.dll
+DLL已载入： 00007FFC1CFA0000 F:\SteamLibrary\steamapps\common\Epic Seven\sentry.dll
+DLL已载入： 00007FFC73FC0000 C:\Windows\System32\crypt32.dll
+DLL已载入： 00007FFC74D50000 C:\Windows\System32\shell32.dll
+DLL已载入： 00007FFC74CE0000 C:\Windows\System32\ws2_32.dll
+DLL已载入： 00007FFC1CF40000 F:\SteamLibrary\steamapps\common\Epic Seven\steam_api64.dll
+DLL已载入： 00007FFC759F0000 C:\Windows\System32\oleaut32.dll
+断点已设置在 00007FFC0A2BACD0 (TLS回调函数 1 (apimodule.dll)) ！
+断点已设置在 00007FFC0A2BB1E0 (TLS回调函数 2 (apimodule.dll)) ！
+DLL已载入： 00007FFC0A040000 F:\SteamLibrary\steamapps\common\Epic Seven\APIModule.dll
+DLL已载入： 00007FFC0C180000 F:\SteamLibrary\steamapps\common\Epic Seven\fmodstudio.dll
+DLL已载入： 00007FFC09E30000 F:\SteamLibrary\steamapps\common\Epic Seven\fmod.dll
+DLL已载入： 00007FFC61AF0000 C:\Windows\System32\dbghelp.dll
+断点已设置在 00007FFC089ACA98 (TLS回调函数 1 (tensorflowlite.dll)) ！
+断点已设置在 00007FFC089AC954 (TLS回调函数 2 (tensorflowlite.dll)) ！
+DLL已载入： 00007FFC084A0000 F:\SteamLibrary\steamapps\common\Epic Seven\tensorflowlite.dll
+DLL已载入： 00007FFC1A870000 C:\Windows\System32\opengl32.dll
+DLL已载入： 00007FFC6E590000 C:\Windows\System32\winhttp.dll
+DLL已载入： 00007FFC4FE10000 C:\Windows\System32\wininet.dll
+DLL已载入： 00007FFC6F4B0000 C:\Windows\System32\wtsapi32.dll
+DLL已载入： 00007FFC55740000 C:\Windows\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_5.82.19041.6280_none_792d7c952443c49a\comctl32.dll
+DLL已载入： 00007FFC73AD0000 C:\Windows\System32\version.dll
+DLL已载入： 00007FFC56DE0000 C:\Windows\System32\msvcp140.dll
+DLL已载入： 00007FFC56E80000 C:\Windows\System32\vcruntime140.dll
+DLL已载入： 00007FFC579A0000 C:\Windows\WinSxS\amd64_microsoft.windows.gdiplus_6595b64144ccf1df_1.1.19041.6456_none_91a399b0cc88bc24\GdiPlus.dll
+DLL已载入： 00007FFC56EB0000 C:\Windows\System32\vcruntime140_1.dll
+DLL已载入： 00007FFC1CD20000 C:\Windows\System32\concrt140.dll
+DLL已载入： 00007FFC570A0000 C:\Windows\System32\XInput1_4.dll
+DLL已载入： 00007FFC73AE0000 C:\Windows\System32\IPHLPAPI.DLL
+断点已设置在 00007FFC19A68BB0 (TLS回调函数 1 (swresample-5.dll)) ！
+断点已设置在 00007FFC19A68B90 (TLS回调函数 2 (swresample-5.dll)) ！
+断点已设置在 00007FFC19A718A0 (TLS回调函数 3 (swresample-5.dll)) ！
+DLL已载入： 00007FFC199F0000 F:\SteamLibrary\steamapps\common\Epic Seven\swresample-5.dll
+断点已设置在 00007FFC078C7970 (TLS回调函数 1 (avformat-61.dll)) ！
+断点已设置在 00007FFC078C7950 (TLS回调函数 2 (avformat-61.dll)) ！
+断点已设置在 00007FFC07791B20 (TLS回调函数 3 (avformat-61.dll)) ！
+DLL已载入： 00007FFC06F30000 F:\SteamLibrary\steamapps\common\Epic Seven\avformat-61.dll
+断点已设置在 00007FFC1AFF9780 (TLS回调函数 1 (swscale-8.dll)) ！
+断点已设置在 00007FFC1AFF9760 (TLS回调函数 2 (swscale-8.dll)) ！
+断点已设置在 00007FFC1AFFB2E0 (TLS回调函数 3 (swscale-8.dll)) ！
+DLL已载入： 00007FFC1AF70000 F:\SteamLibrary\steamapps\common\Epic Seven\swscale-8.dll
+断点已设置在 00007FFBE7D2AAC0 (TLS回调函数 1 (avcodec-61.dll)) ！
+断点已设置在 00007FFBE8915930 (TLS回调函数 2 (avcodec-61.dll)) ！
+断点已设置在 00007FFBE8915910 (TLS回调函数 3 (avcodec-61.dll)) ！
+断点已设置在 00007FFBE6B22A20 (TLS回调函数 4 (avcodec-61.dll)) ！
+DLL已载入： 00007FFBE5BB0000 F:\SteamLibrary\steamapps\common\Epic Seven\avcodec-61.dll
+断点已设置在 00007FFBFDF7C5C0 (TLS回调函数 1 (avutil-59.dll)) ！
+断点已设置在 00007FFBFDF7C5A0 (TLS回调函数 2 (avutil-59.dll)) ！
+断点已设置在 00007FFBFDF8FFE0 (TLS回调函数 3 (avutil-59.dll)) ！
+DLL已载入： 00007FFBFDE40000 F:\SteamLibrary\steamapps\common\Epic Seven\avutil-59.dll
+DLL已载入： 00007FFC573F0000 F:\SteamLibrary\steamapps\common\Epic Seven\WebView2Loader.dll
+DLL已载入： 00007FFC4F910000 C:\Windows\System32\glu32.dll
+DLL已载入： 00007FFC73B40000 C:\Windows\System32\devobj.dll
+DLL已载入： 00007FFC454F0000 C:\Windows\System32\usp10.dll
+DLL已载入： 00007FFC586C0000 C:\Windows\System32\secur32.dll
+DLL已载入： 00007FFC6FDF0000 C:\Windows\System32\d2d1.dll
+DLL已载入： 00007FFC5F800000 C:\Windows\System32\DWrite.dll
+DLL已载入： 00007FFC73830000 C:\Windows\System32\cryptbase.dll
+DLL已载入： 00007FFC48180000 C:\Windows\System32\dbgcore.dll
+DLL已载入： 00007FFC73E70000 C:\Windows\System32\sspicli.dll
+已到达系统断点！

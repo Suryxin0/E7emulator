@@ -39,18 +39,16 @@ $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $capturePath = Join-Path $captureDirectory "stove-gameserver-$timestamp.pcapng"
 $interfaceNumber = $interfaceMatch.Groups[1].Value
 
-# Capture ALL traffic on the Meta TUN.  No BPF host filter: the TUN's virtual IP mapping
-# can change between sessions (a previous capture saw the game server at 198.18.0.41, but
-# that is not guaranteed).  Filtering by IP up front caused an empty capture once; capture
-# everything and filter/extract offline with tshark instead.
+# The TUN's virtual IP mapping changes between sessions, so filter by the observed ports
+# rather than a destination address. Keep unrelated VPN traffic out of the capture.
+$captureFilter = 'tcp port 3333 or tcp port 80'
 $snaplen = 262144
 
-Write-Output "Capturing ALL traffic on Meta for $DurationSeconds seconds."
-Write-Output '  Post-filter offline:  tcp.port==3333 (gateway) and tcp.port==80 / http (config / key delivery).'
+Write-Output "Capturing TCP ports 3333 and 80 on Meta for $DurationSeconds seconds."
 Write-Output 'Start the game through its normal STOVE launcher and open the hero list during capture.'
 Write-Output "Capture file: $capturePath"
 
-& $tshark -n -i $interfaceNumber -s $snaplen -a "duration:$DurationSeconds" -w $capturePath
+& $tshark -n -i $interfaceNumber -f $captureFilter -s $snaplen -a "duration:$DurationSeconds" -w $capturePath
 if ($LASTEXITCODE -ne 0) {
     throw "TShark capture failed with exit code $LASTEXITCODE."
 }

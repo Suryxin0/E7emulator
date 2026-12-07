@@ -4,9 +4,19 @@
 让保存的兼容版原版客户端在没有旧 Steam/STOVE 会话且断开外网时连接本机私服，创建本地账号并首次进入大厅，再确认启动所需的账号请求由本地服务完成。
 
 ## Next Step
-S2（纯静态反汇编）已完成。已确认：acceptServerHello 核心 VA `0x1401900c0`、createClientHello 核心 VA `0x140191b10`、HKDF 助手 `0x140192190`（旧记录有误已修订）、close() 核心 `0x140191af0`、AD = SHA256(握手转录) @ `0x1401905a4`、状态结构体完整布局（`+0x08` key_id、`+0x28` suite、`+0x50` EVP_PKEY、`+0x58/+0x60/+0x68` AEAD ctx、`+0x70/+0x90/+0xb0/+0xd0` 各 32B 字段）。findings.md 与 handoff 文档均已修订。
+**S2/S3 主要分析已有结果，当前仍在 S4 准备阶段。Q4 和运行时密码学可用性是开始 stub 前的阻塞项。**
 
-下一步为 **S3**（需要用户实机操作）：开启 Meta TUN，用 `tools/Capture-E7ServerTraffic.ps1` 正常进一次在线 STOVE 大厅，采集 TCP 3333 完整双向实流，以静态布局解析首包，提取 server_public_key 与 key_id（Q4），并交叉验证 Q5 线缆格式。S3 完成后进行 S4：最小 C# 网关实现（.NET 10 内置密码学，回放 ServerHello / 响应 ClientHello）。S6（冷离线启动平台门）可与 S3–S5 并行调查，互不阻塞。
+已完成：
+- S2 capstone 反汇编：所有核心 VA、状态结构体布局、HKDF 标签/顺序、帧格式、nonce 构造、AD/转录、proof MAC（详见 findings.md §GatewayCryptoContext 反汇编结论）
+- S3 双轮实流采集：GA（`4740fc10…`）/ GB（`bda54c07…`）从新采集 ClientHello 提取；服务端公钥不落盘结论确认；TFLite manifest 和 .xem/.c0/base ssrc 全部排除
+- 项目目标框架为 .NET 10；HKDF/ChaCha API 存在，但当前 Windows 10 build 19045 实测不支持 `ChaCha20Poly1305`，密码学后端方案待定
+
+**接手需完成**：
+1. **Q4 收尾**：从 `bin64_b01_0.ssrc`、原始 HTTP/TUN 记录或一轮安全可控的运行时观测确定 `key_id` 与配置端点；重新核实 392B gzip JSON 身份，避免把 TFLite 清单误作网关配置。
+2. **密码学后端可行性**：在 net10 发布目标上验证 X25519 原始公钥互操作和 ChaCha20-Poly1305；当前 Windows 10 build 19045 的后者为 unsupported，比较随包库/本机库实现。
+3. **S4 C# TCP 3333 stub**：Q4 与密码学后端确认后，解析 ClientHello、完成 DH/HKDF、构造 ServerHello 并解密业务帧。
+4. **S5 联调**：本地重定向至 stub，用户实机确认原版收到有效握手及首条明文业务请求。
+5. **S6 离线启动门**：单独追踪 Steam/STOVE 平台启动依赖，验收无旧会话冷启动进入本地大厅。
 
 ## Current Phase
 Phase 2
@@ -22,9 +32,9 @@ Phase 2
 ### Phase 2: 平台 SDK 与启动链定位
 - [x] 对齐一次成功与一次失败的版本主机双向 TCP/TLS 元数据、游戏场景和平台日志，并从当天三次成功启动确认更早的 PC 模块标记。
 - [x] 静态定位标题至 PC 模块初始化的回调边界；成功日志已确认后续 BaseSDK 获取用户和提交区服资料调用。
-- [ ] 对当前 STOVE `EpicSeven.exe` 中的 `GatewayCryptoContext` Lua 绑定字符串定位注册表、原生方法和调用引用。
-- [ ] 从构建 23 的 base SSRC 资源定位 GatewayCryptoContext 的 Lua 调用顺序。
-- [ ] 以正常 STOVE 会话采集并识别 TCP 3333 的完整双向协议样本。
+- [x] 用静态分析记录当前 STOVE `EpicSeven.exe` 中 `GatewayCryptoContext` 的主要握手/帧密码逻辑；原始 capstone 输出缺失，且三个帧核心方法仍待独立复核。
+- [ ] 从构建 23 的 SSRC 资源定位 GatewayCryptoContext 的 Lua 调用顺序。
+- [x] 采集两轮正常 STOVE 会话并从完整 Meta TUN PCAP 中识别 TCP 3333 双向流；原始 PCAP 本地保留，包含与项目无关的 TUN 数据。
 - [ ] 让原版客户端通过本地兼容服务完成一次可辨认的业务请求/响应。
 - [ ] 核实 Steam 离线会话、STOVE 启动器 IPC、本地配置与 SDK 依赖的关系。
 - [ ] 形成可复现的第一个阻断点和候选离线入口。
@@ -64,8 +74,12 @@ Phase 2
 | 票据回调作为可并行采集的诊断，优先用可撤销的单变量实验决定路线 | Valve 公开说明可按回调 ID 范围输出事件，未承诺控制台会提供游戏进程归属和结果字段。重复同样的调用计数无法判断票据是否导致标题等待。STOVE 启动器 IPC 失败与 Steam 离线标题分属不同实验。 |
 | 借鉴 OpenMFF 的分层接入方法，但先采集 E7 自身 TCP 3333 协议 | OpenMFF 的本地 hosts、ADB reverse、按应用 UID 的端口转发、TLS 和游戏专属协议处理有实际代码与冷离线成功日志；E7 是 Windows 原生客户端，目标端口和协议均不同，MFF 算法/密钥不能复用。 |
 | 下一项实机操作优先于再次调试器附加 | `Capture-E7ServerTraffic.ps1` 语法检查通过，当前 TUN 未启动；完整业务样本比继续追查延迟出现的重复进程弹窗更能推进原版本地服务联调。 |
-| 先分析游戏本体的 GatewayCryptoContext，再实现本地协议层 | 当前 STOVE `EpicSeven.exe` 的 Lua 绑定签名和协议标签经字节级核验；现有 Ghidra Listing 尚未解析这些字符串的引用，SSRC 调用顺序和实际帧编码仍待证明。先完成静态映射，再用 TCP 3333 实流补齐服务器字段和线上编码。 |
+| 先分析游戏本体的 GatewayCryptoContext，再实现本地协议层 | Fable 已记录主要握手、KDF、proof 和 AEAD 帧细节，并完成两轮 TCP 3333 流分析。key_id、首次 ServerHello 外层格式、Lua 调用顺序及 net10 目标系统的 ChaCha 后端仍待确认。 |
 | 按用户要求暂停并交由 Fable 复核 | 2026-12-07 本机验证了网关加密类及方法签名，但 Ghidra 全量分析未完成，脚本和线缆协议仍未知。复核文档已放在 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md`。 |
+| S3 完成，Q4 service_public_key 已提取，key_id 仍待确认（2026-12-07~08） | GA（Group A）和 GB（Group B）两把 server_pubkey 已从新采集 ClientHello [27:59]/[18:50] 提取；磁盘全面否定（EXE/ssrc/缓存）；公钥仅存进程内存。key_id 是剩余阻塞：三路径 bin64_b01_0.ssrc/HTTP 端点/x64dbg 均可尝试。 |
+| 排除 .xem/.c0/base ssrc/manifest.json 作为密钥来源（2026-12-08） | .xem=XIGNCODE3 加密；.c0=图片缓存；base ssrc=PNG 图集；manifest.json=TFLite AI 清单。这些路径确认无效，避免后续重复排查。 |
+| 交接所有突破性阶段至 planning-with-files 文档（2026-12-08） | 用户要求换模型继续，B1–B7 完整记录进 findings.md§阶段突破时间线，task_plan.md Next Step 更新为当前精确状态。 |
+| 修正 .NET 10 密码学能力判断（2026-12-08） | 在本机 Windows 10 build 19045 查询 `ChaCha20Poly1305.IsSupported` 得到 false；此前仅依据 API 类型存在推断可用，未核对 OS 后端支持。明确将 crypto backend 设为 S4 前置验证。 |
 
 ## Errors Encountered
 | Error | Resolution |
@@ -80,3 +94,8 @@ Phase 2
 | 全仓库协议关键词检索误扫启动文件追踪 CSV，产生超大截断输出 | 后续检索限定源代码/报告类型并排除 `docs/research/evidence/**`，不再对逐事件 CSV 做全文检索。 |
 | `rg -a` 对 PE 二进制命中时输出整行二进制内容，结果不可读 | 改用文件偏移限定的 ASCII 扫描，只输出精确命中的字符串与偏移。 |
 | Ghidra 全量自动分析期间用户要求暂停，进程以退出码 1 结束；日志留下反编译与地址空间错误且 xref 输出为空 | 记录为未完成分析，不以空 xref 作结论。暂停期间不重跑，后续先复制工程并按精确字符串引用做局部分析。 |
+| Python stdout GBK 编码错误（`UnicodeEncodeError: 'gbk' codec`） | Windows GBK 终端无法编码二进制转 UTF-8 的结果。改用 `sys.stdout.buffer.write()` 或 `decode('ascii','ignore')` 或先写文件再读。 |
+| .rdata VA 偏移计算错误（遗漏 .rdata 节对齐 gap 0xC00） | 旧算法直接 `va - ImageBase`，忽略节表 raw_off 与 va 间对齐缺口。修正为 `foff = raw_off + (rva - sec_va)`。影响多条旧 HKDF 标签 VA 记录（已全部修订）。 |
+| LEA 扫描无结果（目标字符串 VA 计算错误） | 初始扫描用错误 VA `0x141a1df35`；查证字符串实际 foff=0x1a1d310，VA=`0x141a1df10`，改正后命中。 |
+| manifest.json 流 body 显示二进制乱码 | 流体为 gzip 压缩（`1f8b` magic）。改用 `gzip.decompress()` 后正常解析为 TFLite 清单 JSON。 |
+| Bash heredoc 命令因 internal error 未执行 | 2026-12-08 EXE .rdata URL 扫描 Python 命令因工具内部错误返回空，未实际运行。需在下一会话重试（建议用 Python 脚本文件而非 heredoc）。 |

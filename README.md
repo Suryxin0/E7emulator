@@ -4,7 +4,7 @@
 
 现有实机研究以 STOVE 版为主，已将原版客户端的一条启动连接送达本地 TCP 监听器。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
 
-当前主线是冷离线进入本地大厅和原版业务协议接入两道阶段门。Fable 提供的 `GatewayCryptoContext` 线索已在 STOVE `EpicSeven.exe` 中逐字验证，但 Ghidra 全量分析未完成，Lua 调用顺序、TCP 3333 线缆编码和服务端握手都未恢复。目前按用户要求暂停研究，等待 Fable 复核。Steam 离线停留标题的问题仍未定因，STOVE 侧也没有完成冷离线大厅验收。更完整的证据状态与下一步见[Fable 交接文档](docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md)和[阶段计划](.planning/2026-12-06-offline-lobby-startup/task_plan.md)。
+当前主线是原版业务协议接入与冷离线进入本地大厅两道独立阶段门。Fable 已推进 `GatewayCryptoContext` 的反汇编记录，并分析两轮 TCP 3333 采样，从后续 ClientHello 提取出两组缓存的服务端公钥。`key_id`、Lua 调用顺序、首次 ServerHello 完整格式和本地 TCP 3333 服务仍未完成。S4 前还需解决 Windows 10 build 19045 上 ChaCha20-Poly1305 不受系统加密后端支持的问题。Steam 离线标题停留尚未定因，STOVE 冷离线大厅也未验收。[当前阶段计划](.planning/2026-12-06-offline-lobby-startup/task_plan.md) · [完整研究发现与交接](.planning/2026-12-06-offline-lobby-startup/findings.md)
 
 已从大号 STOVE 设置库的旧记录重建冒险 7-1 的战斗快照，用两份构建 23 资源核对了三波敌人与经验，并在隔离的历史 Lua 恢复函数中读回四名英雄的战斗状态。当前 Windows 客户端的续战、通关与发奖仍待验证。[天空追击者之路的战斗记录](docs/research/STOVE-PC-冒险7-1战斗恢复.md)
 
