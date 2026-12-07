@@ -4,9 +4,9 @@
 让保存的兼容版原版客户端在没有旧 Steam/STOVE 会话且断开外网时连接本机私服，创建本地账号并首次进入大厅，再确认启动所需的账号请求由本地服务完成。
 
 ## Next Step
-暂停使用自动附加 x64dbg 流程。下一步在 VPN TUN 可用、STOVE 正常在线进入大厅时，运行 `tools/Capture-E7ServerTraffic.ps1 -DurationSeconds 240`，完整采集 TCP 3333 双向数据，并在窗口内打开一次英雄列表。先确认样本来自真实游戏进程、识别 TLS/明文/应用层加密和帧边界，再设计 C# 本地协议入口。OpenMFF 的本地服务方案只证明总体接入方式可行，不能替代 E7 自身协议证据。采集不到真实连接时，修正网卡选择或捕获范围后再试，不重复 x64dbg 路线。
+Fable 复核已完成 Q1/Q3/Q6/Q7（见 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md` 复核结果节）。核心函数 VA、加密帧线缆格式、HKDF 标签与状态结构体布局已从 capstone 反汇编确认并写入 findings.md。
 
-协议接入与冷离线平台启动分开推进。取得 E7 有效协议样本后，先让原版客户端接受一条可辨认的本地响应；之后再回到 Steam/STOVE 离线启动依赖和冷离线验收。
+下一步为 S2（纯静态，无需用户操作）：继续反汇编 `core_createClientHello`（`0x140192710`）与 acceptServerHello 内转录累加器（`0x140193ee0`）路径，逐字节确认 ClientHello/ServerHello 线缆字段编码、长度边界与 AD（`[state+0xd0]`）的填入来源；同时定位 `close()` VA。S2 完成或受阻后，安排 S3：用户开启 Meta TUN、正常在线进一次大厅，用 `tools/Capture-E7ServerTraffic.ps1` 采集 TCP 3333 双向实流，验证静态布局并提取 server_public_key/key_id（Q4）。
 
 最终验收仍是无旧会话首次断网进入本地大厅。
 
@@ -24,6 +24,8 @@ Phase 2
 ### Phase 2: 平台 SDK 与启动链定位
 - [x] 对齐一次成功与一次失败的版本主机双向 TCP/TLS 元数据、游戏场景和平台日志，并从当天三次成功启动确认更早的 PC 模块标记。
 - [x] 静态定位标题至 PC 模块初始化的回调边界；成功日志已确认后续 BaseSDK 获取用户和提交区服资料调用。
+- [ ] 对当前 STOVE `EpicSeven.exe` 中的 `GatewayCryptoContext` Lua 绑定字符串定位注册表、原生方法和调用引用。
+- [ ] 从构建 23 的 base SSRC 资源定位 GatewayCryptoContext 的 Lua 调用顺序。
 - [ ] 以正常 STOVE 会话采集并识别 TCP 3333 的完整双向协议样本。
 - [ ] 让原版客户端通过本地兼容服务完成一次可辨认的业务请求/响应。
 - [ ] 核实 Steam 离线会话、STOVE 启动器 IPC、本地配置与 SDK 依赖的关系。
@@ -64,6 +66,8 @@ Phase 2
 | 票据回调作为可并行采集的诊断，优先用可撤销的单变量实验决定路线 | Valve 公开说明可按回调 ID 范围输出事件，未承诺控制台会提供游戏进程归属和结果字段。重复同样的调用计数无法判断票据是否导致标题等待。STOVE 启动器 IPC 失败与 Steam 离线标题分属不同实验。 |
 | 借鉴 OpenMFF 的分层接入方法，但先采集 E7 自身 TCP 3333 协议 | OpenMFF 的本地 hosts、ADB reverse、按应用 UID 的端口转发、TLS 和游戏专属协议处理有实际代码与冷离线成功日志；E7 是 Windows 原生客户端，目标端口和协议均不同，MFF 算法/密钥不能复用。 |
 | 下一项实机操作优先于再次调试器附加 | `Capture-E7ServerTraffic.ps1` 语法检查通过，当前 TUN 未启动；完整业务样本比继续追查延迟出现的重复进程弹窗更能推进原版本地服务联调。 |
+| 先分析游戏本体的 GatewayCryptoContext，再实现本地协议层 | 当前 STOVE `EpicSeven.exe` 的 Lua 绑定签名和协议标签经字节级核验；现有 Ghidra Listing 尚未解析这些字符串的引用，SSRC 调用顺序和实际帧编码仍待证明。先完成静态映射，再用 TCP 3333 实流补齐服务器字段和线上编码。 |
+| 按用户要求暂停并交由 Fable 复核 | 2026-12-07 本机验证了网关加密类及方法签名，但 Ghidra 全量分析未完成，脚本和线缆协议仍未知。复核文档已放在 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md`。 |
 
 ## Errors Encountered
 | Error | Resolution |
@@ -75,3 +79,6 @@ Phase 2
 | 首次提交时 Git 没有默认作者身份 | 单次提交沿用本仓库最近六份提交的 Codex 作者身份。 |
 | 在线帧采样的首次启动把网卡 GUID 字符串当成 Guid 对象，TShark 参数不完整并退出 | 直接使用网卡提供的 GUID 字符串重启并确认正在监听 Meta 后才请用户开游戏。两轮都捕获到启动初始握手。 |
 | 汇总采集依赖状态的 PowerShell 探针因在哈希表中嵌入 Git 命令而解析失败 | 将 TShark 路径与网卡状态查询拆开；单独确认 `F:\Software\Wireshark\tshark.exe` 存在，Meta 网卡本轮未启用。 |
+| 全仓库协议关键词检索误扫启动文件追踪 CSV，产生超大截断输出 | 后续检索限定源代码/报告类型并排除 `docs/research/evidence/**`，不再对逐事件 CSV 做全文检索。 |
+| `rg -a` 对 PE 二进制命中时输出整行二进制内容，结果不可读 | 改用文件偏移限定的 ASCII 扫描，只输出精确命中的字符串与偏移。 |
+| Ghidra 全量自动分析期间用户要求暂停，进程以退出码 1 结束；日志留下反编译与地址空间错误且 xref 输出为空 | 记录为未完成分析，不以空 xref 作结论。暂停期间不重跑，后续先复制工程并按精确字符串引用做局部分析。 |
