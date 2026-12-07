@@ -68,3 +68,99 @@
 - `F:/Codex/openmff/work/progress.md:441-457` 记录首次 VPN-off 冷启动遇到三个 `server_info.txt` 404，修复后本地日志完整出现 CheckAccount、PreLogin、GetVersion、Login、IamAlive、Login2、SyncData、AttendanceInfo 和英雄数据请求，并记录客户端显示正确的本地账号状态。
 - 可迁移的是“路由/传输/协议/业务状态分层”、本地提供启动配置与逐步通过启动登录链，以及以服务日志和客户端状态双重验证的办法。不可迁移的是 MFF 的主机、端口、HTTP 接口、AES/Snappy 算法参数、密钥、Android ADB/iptables 配置与账号数据。
 - E7 是 Windows 原生客户端，首选 STOVE 的 TCP 3333 仍缺少完整有效负载。先以 TUN 下被动全流采样确定实际协议，再实现 C# 兼容入口。平台离线启动依赖与业务协议是两项独立阶段门。
+
+## Fable 审查线索的本机核验（2026-12-07）
+
+- 当前 STOVE 客户端为 `EpicSeven.exe` FileVersion `1.0.1031.0` / ProductVersion `epicseven@stove_epic7live-1.0.1031`，SHA-256 `09CA7B4B14863EB98D6E3C0F1650F27D89CC2401ED73E6C744ABE7D859CAC275`，与项目已固定的构建 23 启动基线一致。
+- 直接读取 PE `.rdata` 确认截图里的字符串真实存在且聚集于文件偏移 `0x1A1D298`–`0x1A1DAF8`：`su.GatewayCryptoContext`、`:new(key_id:string, server_public_key_raw:string)`、`createClientHello(protocol_version:number, suite:string)`、`acceptServerHello(protocol_version:number, suite:string, key_id:string, server_nonce:string, server_proof:string)`、`activateAfterFinishQueued`、`sealFrame(plain_flags:number, plaintext_body:string)`、`openFrame(full_frame:string)`，以及 `x25519-hkdf-sha256-chacha20poly1305-v1`、`EPIC7-GATEWAY-HS-V1`、`EPIC7-GATEWAY-FRAME-V1`、C2S/S2C KEY/NONCE、SERVER-FINISH、CLIENT-FINISH 和错误标签。
+- 字节级存在证明了客户端包含这套 GatewayCryptoContext Lua 接口和协议相关标签。它尚未单独证明 ClientHello/ServerHello 的线缆字段布局、序列化、KDF 输入编码、proof 验证算法、frame 长度/nonce/tag 位置或完整调用时序。
+- 已有 Ghidra 工程确实加载 `/EpicSeven.exe`。定点查字符串地址时当前 Listing 将其保留为 undefined byte，脚本因此没有给出 xref；这说明已有工程缺少该段数据定义/引用分析，不能解读为这些字符串无人使用。下一步应搜 `.rdata` 中的注册表指针与 Lua binding 初始化，再反编译命中的函数。
+- `gameres/manifest.ssra` 自报 SSRA v4、resource build 23、177 个分块和 100,363 个路径。安装目录确认包含 `base_b00_0.ssrc`–`base_b03_0.ssrc` 与 `story_scripts_b00_0.ssrc`–`story_scripts_b03_0.ssrc`，证明目标分块在本机可供后续解析；尚未提取并定位 Gateway Lua 调用脚本。
+- 因此 Fable 对“此前过度聚焦平台 SDK、漏查游戏本体协议”的批评成立。它给出的协议摘要是准确的强线索，但服务端完整握手、数据包格式和离线启动补丁方案仍需分别用调用点、资源和实流验证。当前 C# 服务尚未实现该握手。
+- 2026-12-07 19:25 左右启动的 `/EpicSeven.exe` 全量 Ghidra 自动分析被用户要求暂停，上一轮记录其退出码为 1。`local/ghidra-stove-profile/gateway-crypto-analysis.log` 结束于 19:31 的 `DemangledVariable` 地址错误，没有完整分析完成标记；同目录 `gateway-crypto-xrefs.log` 为 0 字节，更新时未发现对应 Ghidra 进程。分析日志还有无效 PNG、地址空间和反编译警告，当前数据库可能已部分写入，后续应复制工程后局部分析。
+- 研究现暂停等待 Fable 对协议调用链、SSRC 脚本位置、公钥/key_id 来源和在线实流验证顺序的复核。交接文档 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md` 汇总了项目目标、当前实现、证据边界、文件索引和审查问题。README 与路线评估文档已增加入口。
+
+## GatewayCryptoContext 原生实现反汇编结论（2026-12-07，Fable 复核）
+
+以下结论来自对 STOVE `EpicSeven.exe`（SHA-256 `09CA7B…AC275`，image base `0x140000000`）的直接 capstone 线性反汇编，不依赖未完成的 Ghidra 全量分析。反汇编脚本与原始输出未入库，结论以本节记录为准，后续可按给出的 VA 复核。
+
+### 函数地址表（已确认）
+
+| Lua 方法 | 包装函数 VA | 核心实现 VA | 文件偏移（核心） |
+|:---------|:-----------|:-----------|:----------------|
+| `acceptServerHello` | `0x14018bb40` | `0x140191000` | `0x190f00` |
+| `activateAfterFinishQueued` | `0x14018c360` | `0x140191a60` | `0x191960` |
+| `createClientHello` | `0x14018c950` | `0x140192710` | `0x192610` |
+| `openFrame` | `0x14018cdd0` | `0x140193a60` | `0x193960` |
+| `sealFrame` | `0x14018cfb0` | `0x140194350` | `0x194250` |
+
+其他关键内部函数：
+- HKDF-SHA256 派生：`0x140192d90`（acceptServerHello 内四次调用，各带独立标签）
+- ChaCha20-Poly1305 加解密分发器：`0x140193290`
+- 帧组装/输出缓冲：`0x140192420`
+- X25519 共享秘密标量乘：`0x1408f0c80` 附近
+- 握手转录累加器 append：`0x140193ee0`
+
+`close()` 的原生 VA 尚未定位（此前扫描未命中，可能与包装表按名字注册的次序不同，需另查）。
+
+### HKDF 标签（字符串 VA 精确确认，PE 文件偏移 0x1A1E588 起）
+
+| 标签字符串 | VA | 派生产物写入 state 偏移 |
+|:-----------|:---|:----------------------|
+| `EPIC7-GATEWAY-V1 C2S KEY` | `0x141a1e588` | `[state+0xf0]` (32B) |
+| `EPIC7-GATEWAY-V1 S2C KEY` | `0x141a1e5a8` | `[state+0x110]` (32B) |
+| `EPIC7-GATEWAY-V1 C2S NONCE` | `0x141a1e5c8` | `[state+0x130]` (4B) |
+| `EPIC7-GATEWAY-V1 S2C NONCE` | `0x141a1e5e8` | `[state+0x134]` (4B) |
+| `SERVER-FINISH` | `0x141a1e608` | proof 验证输入 |
+| `CLIENT-FINISH` | `0x141a1e618` | proof 生成输入 |
+
+每次 HKDF 调用约定：`rcx`=输出 key ctx，`r8`=标签指针，`r9`=目标缓冲，`[rsp+0x20]`=目标长度，`[rsp+0x28]`=目标指针覆盖。
+
+### 状态结构体内存布局（相对外层对象内 state 指针，即 `[outer+0x58]`）
+
+| 偏移 | 内容 | 大小 |
+|:-----|:-----|:-----|
+| `+0x00` | 状态字 (uint32)：0=未初始化, 1=ClientHello 已发, 2=ServerHello 已接受, 3=Active, 4=Closed | 4B |
+| `+0x48` | protocol_version (uint16) | 2B |
+| `+0x70` | 服务器 X25519 公钥 | 32B |
+| `+0x90` | 客户端临时 X25519 公钥 | 32B |
+| `+0xb0` | 客户端 nonce | 32B |
+| `+0xd0` | AEAD 附加数据 AD（seal/open 共用） | 32B |
+| `+0xf0` | C2S KEY | 32B |
+| `+0x110` | S2C KEY | 32B |
+| `+0x130` | C2S NONCE 初始值 | 4B |
+| `+0x134` | S2C NONCE 初始值 | 4B |
+| `+0x138` | C2S 帧计数器（sealFrame 用，防重放） | 8B |
+| `+0x140` | S2C 帧计数器（openFrame 用，防重放） | 8B |
+
+`+0xd0` 的 AD 由谁写入尚未追踪（下一步）；ServerHello 的线缆字段字节序与长度编码也待通过转录累加器调用继续确认。
+
+### 加密帧线缆格式（core_sealFrame / core_openFrame 反汇编确认）
+
+```
+[0:4]   total_body_len (LE uint32) = payload_len + 26 (0x1a)
+[4:6]   flags (BE uint16)；bit2=方向位（sealFrame 固定置 4，openFrame 合法值 4/5），bit0=用户标志
+[6:14]  nonce 计数器 (BE uint64)，防重放，必须严格递增且 ≠ -1
+[14:]   ChaCha20-Poly1305 密文 + 16B AEAD tag
+```
+
+- 最小帧 30B（0x1e），头 14B（0xe），AEAD 开销 26B（0x1a）。
+- AD 固定取 `[state+0xd0]` 32 字节，不随帧变化。
+- sealFrame 调用 `0x140193290`（ChaCha20-Poly1305）时：`rcx`=输出缓冲，`rdx`=AD 指针，`r8b`=1（加密方向），`[rsp+0x20]`=flags 字，`[rsp+0x28]`=nonce 计数器。
+
+### ChaCha20 12 字节 nonce 构造（sealFrame 字节移位序列 `0x1401944a1`–`0x140194503` 确认）
+
+- nonce[0:4] = HKDF 4 字节 nonce 种子（C2S 用 `[state+0x130]`，S2C 用 `[state+0x134]`），小端存放
+- nonce[4:12] = 帧计数器（`[state+0x138]`），大端串行化
+
+即线缆帧 [6:14] 的大端计数器与 AEAD nonce 的后 8 字节内容一致。C2S/S2C 各自独立计数，分别防重放。
+
+### .NET 实现可行性（Q6）
+
+X25519（`ECDiffieHellman.OpenSsl`/`ExportPublicKey` 系）、HKDF-SHA256（`HKDF.DeriveKey`）、ChaCha20-Poly1305（`ChaCha20Poly1305`）在 .NET 6+ `System.Security.Cryptography` 均已内置，.NET 10 无需外部密码学依赖。帧的 BE/LE 混合序列化与大端计数器需手写 `BinaryPrimitives`，无障碍。
+
+### 仍未解决（更新后的缺口列表）
+
+- Q2、Q4、Q5 已在上文标注。
+- Q7：最短可证伪阶段顺序已成文，见 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md` Q7 小节：S1 静态函数定位（已完成）→ S2 线缆字段静态追踪 → S3 实流采集+解析（需用户在线进大厅）→ S4 最小 C# 握手实现 → S5 首条业务请求/响应 → S6 冷离线进大厅（与 S3–S5 并行）。
+- 仍未追踪的细节：AD（`[state+0xd0]`）填入时机；ClientHello/ServerHello 线缆字段逐字节布局（转录累加器 `0x140193ee0` 路径可继续）；`close()` VA；Q2/Q4/Q5 需实流。
