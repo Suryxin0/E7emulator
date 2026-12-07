@@ -92,13 +92,13 @@ MFF 的 Android ADB/iptables、HTTP 路径、AES 参数、Snappy 格式、密钥
 
 | Lua 方法 | 包装 VA | 核心实现 VA |
 |:---------|:--------|:-----------|
-| `acceptServerHello` | `0x14018bb40` | `0x140191000` |
+| `acceptServerHello` | `0x14018bb40` | `0x1401900c0` |
 | `activateAfterFinishQueued` | `0x14018c360` | `0x140191a60` |
-| `createClientHello` | `0x14018c950` | `0x140192710` |
+| `createClientHello` | `0x14018c950` | `0x140191b10` |
 | `openFrame` | `0x14018cdd0` | `0x140193a60` |
 | `sealFrame` | `0x14018cfb0` | `0x140194350` |
 
-HKDF 派生：`0x140192d90`；ChaCha20-Poly1305：`0x140193290`；帧组装：`0x140192420`；`close()` VA 未定位。
+HKDF 助手：`0x140192190`（旧记录 `0x140192d90` 有误）；ChaCha20-Poly1305：`0x140193290`；帧组装：`0x140192420`；proof MAC 构造：`0x140192600`；teardown：`0x1401919d0`；`close()` 核心：`0x140191af0`（已确认）。
 
 Ghidra 策略：不跑全量自动分析。在已知包装 VA（如 `0x14018bb40`）处单独调用 `analyzeHeadless -noanalysis -postScript CallersByAddress.java`；对核心实现 VA 单独跑 `Decompile` 脚本即可。已有 `CallersByAddress.java`、`FocusedCallers.java` 可直接用。
 
@@ -112,7 +112,7 @@ Ghidra 策略：不跑全量自动分析。在已知包装 VA（如 `0x14018bb40
 ```
 
 12 字节 ChaCha nonce：`[state+0x130/0x134]` 4B 种子（LE）+ `[state+0x138/0x140]` 计数器（BE）。  
-AD 固定取 `[state+0xd0]` 32B；AD 构造来源尚未追踪。
+AD 固定取 `[state+0xd0]` 32B；**AD 构造来源已确认**：SHA256(握手转录)，在 `acceptServerHello` 内 `0x1401905a4` 计算，转录字段顺序见 findings.md。
 
 ### Q6（已解决）：.NET 10 密码学可行性
 
@@ -138,11 +138,17 @@ X25519、HKDF-SHA256、ChaCha20-Poly1305 全部在 .NET 6+ `System.Security.Cryp
 
 关键依赖：S2 静态可完成，失败只说明需 S3 补数据；S3 是唯一能确定 Q4（公钥/key_id）的途径；S6 与 S3–S5 无耦合，失败不影响协议路线判定。
 
-## 仍未追踪的细节
+## 仍未追踪的细节（修订：AD fill 和 close() 已解决）
 
-- AD（`[state+0xd0]`）填入时机与内容（acceptServerHello 中某处写入，待追踪 `0x140191000` 附近的 memcpy 调用）。
-- ClientHello/ServerHello 线缆字段逐字节布局（转录累加器调用 `0x140193ee0` 可继续追）。
-- `close()` Lua 包装与核心 VA。
+**已解决（本次修订移出未知列表）：**
+- AD（`[state+0xd0]`）：SHA256(握手转录)，在 `acceptServerHello` 内 `0x1401905a4` 计算，经 `0x1408e9510`/`0x1408e65c0`（BoringSSL SHA256）写入。转录字段顺序已确认（见 findings.md "AD 填充与握手转录"节）。
+- `close()` 核心 VA：`0x140191af0`（state==4 guard + teardown 分发，本会话 capstone 确认）。
+
+**仍未追踪：**
+- Q2：`bin64/game.bin` / SSRC Lua 调用顺序（高熵待解包）。
+- Q4：server_public_key / key_id 来源，待 S3 实流提取。
+- Q5：TCP 3333 完整双向实流未采到（Meta TUN + `tools/Capture-E7ServerTraffic.ps1`）。
+- `activateAfterFinishQueued`、`openFrame`、`sealFrame` 核心 VA 待独立反汇编复核（包装已确认）。
 
 ## 建议恢复顺序
 

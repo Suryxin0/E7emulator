@@ -80,60 +80,70 @@
 - 2026-12-07 19:25 左右启动的 `/EpicSeven.exe` 全量 Ghidra 自动分析被用户要求暂停，上一轮记录其退出码为 1。`local/ghidra-stove-profile/gateway-crypto-analysis.log` 结束于 19:31 的 `DemangledVariable` 地址错误，没有完整分析完成标记；同目录 `gateway-crypto-xrefs.log` 为 0 字节，更新时未发现对应 Ghidra 进程。分析日志还有无效 PNG、地址空间和反编译警告，当前数据库可能已部分写入，后续应复制工程后局部分析。
 - 研究现暂停等待 Fable 对协议调用链、SSRC 脚本位置、公钥/key_id 来源和在线实流验证顺序的复核。交接文档 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md` 汇总了项目目标、当前实现、证据边界、文件索引和审查问题。README 与路线评估文档已增加入口。
 
-## GatewayCryptoContext 原生实现反汇编结论（2026-12-07，Fable 复核）
+## GatewayCryptoContext 原生实现反汇编结论（2026-12-07，Fable 复核；2026-12-07 修订）
 
-以下结论来自对 STOVE `EpicSeven.exe`（SHA-256 `09CA7B…AC275`，image base `0x140000000`）的直接 capstone 线性反汇编，不依赖未完成的 Ghidra 全量分析。反汇编脚本与原始输出未入库，结论以本节记录为准，后续可按给出的 VA 复核。
+以下结论来自对 STOVE `EpicSeven.exe`（SHA-256 `09CA7B…AC275`，image base `0x140000000`）的直接 capstone 线性反汇编，不依赖未完成的 Ghidra 全量分析。反汇编脚本与原始输出未入库，结论以本节记录为准，后续可按给出的 VA 复核。**2026-12-07 修订：修正 acceptServerHello/createClientHello 核心 VA 和 HKDF 标签 VA，补充 AD 填充路径、转录字段顺序、createClientHello 输出格式、close() 核心 VA 及完整错误字符串表。**
 
-### 函数地址表（已确认）
+### 函数地址表（包装 VA 已确认；核心 VA 见验证状态）
 
-| Lua 方法 | 包装函数 VA | 核心实现 VA | 文件偏移（核心） |
-|:---------|:-----------|:-----------|:----------------|
-| `acceptServerHello` | `0x14018bb40` | `0x140191000` | `0x190f00` |
-| `activateAfterFinishQueued` | `0x14018c360` | `0x140191a60` | `0x191960` |
-| `createClientHello` | `0x14018c950` | `0x140192710` | `0x192610` |
-| `openFrame` | `0x14018cdd0` | `0x140193a60` | `0x193960` |
-| `sealFrame` | `0x14018cfb0` | `0x140194350` | `0x194250` |
+| Lua 方法 | 包装函数 VA | 核心实现 VA | 验证状态 |
+|:---------|:-----------|:-----------|:--------|
+| `acceptServerHello` | `0x14018bb40` | `0x1401900c0` | ✅ 包装+核心本会话反汇编确认 |
+| `activateAfterFinishQueued` | `0x14018c360` | `0x140191a60` | ⚠️ 包装已确认；核心 VA 未在本会话独立反汇编 |
+| `createClientHello` | `0x14018c950` | `0x140191b10` | ✅ 包装+核心本会话反汇编确认 |
+| `openFrame` | `0x14018cdd0` | `0x140193a60` | ⚠️ 包装已确认；核心 VA 未在本会话独立反汇编 |
+| `sealFrame` | `0x14018cfb0` | `0x140194350` | ⚠️ 包装已确认；核心 VA 未在本会话独立反汇编 |
 
-其他关键内部函数：
-- HKDF-SHA256 派生：`0x140192d90`（acceptServerHello 内四次调用，各带独立标签）
+其他关键内部函数（全部本会话 capstone 确认）：
+- HKDF-SHA256 派生助手：`0x140192190`（四次调用；旧记录 `0x140192d90` 有误）
 - ChaCha20-Poly1305 加解密分发器：`0x140193290`
 - 帧组装/输出缓冲：`0x140192420`
-- X25519 共享秘密标量乘：`0x1408f0c80` 附近
 - 握手转录累加器 append：`0x140193ee0`
+- proof MAC 数据构造器：`0x140192600`（MAC 输入 = AD 32B ‖ 标签字节）
+- 状态对象 teardown：`0x1401919d0`（释放 EVP_PKEY、三个 AEAD ctx、清零 key/nonce）
+- 输出缓冲 reserve：`0x140193630`
+- **`close()` 核心：`0x140191af0`**（state==4 guard + teardown 分发；已确认）
 
-`close()` 的原生 VA 尚未定位（此前扫描未命中，可能与包装表按名字注册的次序不同，需另查）。
+### HKDF 标签（字符串 VA 精确确认，PE 文件偏移 0x1A1D988 起）
 
-### HKDF 标签（字符串 VA 精确确认，PE 文件偏移 0x1A1E588 起）
+**注意：旧记录 VA 以 0x141a1e5xx 为基础，均差 -0xC00，已全部更正。**
 
-| 标签字符串 | VA | 派生产物写入 state 偏移 |
-|:-----------|:---|:----------------------|
-| `EPIC7-GATEWAY-V1 C2S KEY` | `0x141a1e588` | `[state+0xf0]` (32B) |
-| `EPIC7-GATEWAY-V1 S2C KEY` | `0x141a1e5a8` | `[state+0x110]` (32B) |
-| `EPIC7-GATEWAY-V1 C2S NONCE` | `0x141a1e5c8` | `[state+0x130]` (4B) |
-| `EPIC7-GATEWAY-V1 S2C NONCE` | `0x141a1e5e8` | `[state+0x134]` (4B) |
-| `SERVER-FINISH` | `0x141a1e608` | proof 验证输入 |
-| `CLIENT-FINISH` | `0x141a1e618` | proof 生成输入 |
+| 标签字符串 | 正确 VA | 派生产物写入 state 偏移 |
+|:-----------|:--------|:----------------------|
+| `EPIC7-GATEWAY-V1 C2S KEY` | `0x141a1d988` | `[state+0xf0]` (32B) |
+| `EPIC7-GATEWAY-V1 S2C KEY` | `0x141a1d9a8` | `[state+0x110]` (32B) |
+| `EPIC7-GATEWAY-V1 C2S NONCE` | `0x141a1d9c8` | `[state+0x130]` (4B) |
+| `EPIC7-GATEWAY-V1 S2C NONCE` | `0x141a1d9e8` | `[state+0x134]` (4B) |
+| `SERVER-FINISH` | `0x141a1da08` | proof 验证输入（S2C KEY 签名） |
+| `CLIENT-FINISH` | `0x141a1da18` | proof 生成输入（C2S KEY 签名） |
 
-每次 HKDF 调用约定：`rcx`=输出 key ctx，`r8`=标签指针，`r9`=目标缓冲，`[rsp+0x20]`=目标长度，`[rsp+0x28]`=目标指针覆盖。
+HKDF 调用顺序（`0x140192190`，acceptServerHello 内顺序调用四次）：
+1. C2S KEY (32B) → `[state+0xf0]`；2. S2C KEY (32B) → `[state+0x110]`；3. C2S NONCE (4B) → `[state+0x130]`；4. S2C NONCE (4B) → `[state+0x134]`
+salt = `[state+0xd0]` AD（32B），IKM = ECDH 共享秘密；派生后共享秘密清零。
 
 ### 状态结构体内存布局（相对外层对象内 state 指针，即 `[outer+0x58]`）
 
-| 偏移 | 内容 | 大小 |
-|:-----|:-----|:-----|
-| `+0x00` | 状态字 (uint32)：0=未初始化, 1=ClientHello 已发, 2=ServerHello 已接受, 3=Active, 4=Closed | 4B |
-| `+0x48` | protocol_version (uint16) | 2B |
-| `+0x70` | 服务器 X25519 公钥 | 32B |
-| `+0x90` | 客户端临时 X25519 公钥 | 32B |
-| `+0xb0` | 客户端 nonce | 32B |
-| `+0xd0` | AEAD 附加数据 AD（seal/open 共用） | 32B |
-| `+0xf0` | C2S KEY | 32B |
-| `+0x110` | S2C KEY | 32B |
-| `+0x130` | C2S NONCE 初始值 | 4B |
-| `+0x134` | S2C NONCE 初始值 | 4B |
-| `+0x138` | C2S 帧计数器（sealFrame 用，防重放） | 8B |
-| `+0x140` | S2C 帧计数器（openFrame 用，防重放） | 8B |
-
-`+0xd0` 的 AD 由谁写入尚未追踪（下一步）；ServerHello 的线缆字段字节序与长度编码也待通过转录累加器调用继续确认。
+| 偏移 | 内容 | 大小 | 来源 |
+|:-----|:-----|:-----|:-----|
+| `+0x00` | 状态字 (uint32)：0=未初始化, 1=ClientHello 已发, 2=ServerHello 已接受（密钥已派生）, 3=Active（activateAfterFinishQueued 后业务帧可用）, 4=Closed | 4B | 全生命周期 |
+| `+0x08` | key_id 字符串（SSO 对象头） | 16B | createClientHello 入参 |
+| `+0x18` | key_id 数据指针（SSO 长字段） | 8B | createClientHello |
+| `+0x28` | suite 字符串（SSO，`0x140134f10` 存入） | 16B | createClientHello 写入 |
+| `+0x48` | protocol_version (uint16) | 2B | createClientHello 写 1 |
+| `+0x50` | EVP_PKEY 临时私钥句柄 | 8B | createClientHello keygen 后写入，teardown 释放 |
+| `+0x58` | AEAD ctx #0（seal/open 主 ctx） | 8B | acceptServerHello |
+| `+0x60` | AEAD ctx #1（server proof 验证） | 8B | acceptServerHello |
+| `+0x68` | AEAD ctx #2（client proof 生成） | 8B | acceptServerHello |
+| `+0x70` | 服务器 X25519 公钥（`acceptServerHello` 入参） | 32B | acceptServerHello 写入 |
+| `+0x90` | 客户端临时 X25519 公钥 | 32B | createClientHello keygen 导出 |
+| `+0xb0` | 客户端随机 nonce（32B） | 32B | createClientHello，`0x1408f47f0` 生成 |
+| `+0xd0` | AEAD AD = SHA256(握手转录) | 32B | acceptServerHello 计算 |
+| `+0xf0` | C2S KEY | 32B | HKDF 派生 |
+| `+0x110` | S2C KEY | 32B | HKDF 派生 |
+| `+0x130` | C2S NONCE 初始值 | 4B | HKDF 派生 |
+| `+0x134` | S2C NONCE 初始值 | 4B | HKDF 派生 |
+| `+0x138` | C2S 帧计数器（sealFrame 用，防重放） | 8B | 初始化为 0 |
+| `+0x140` | S2C 帧计数器（openFrame 用，防重放） | 8B | 初始化为 0 |
 
 ### 加密帧线缆格式（core_sealFrame / core_openFrame 反汇编确认）
 
@@ -159,8 +169,61 @@
 
 X25519（`ECDiffieHellman.OpenSsl`/`ExportPublicKey` 系）、HKDF-SHA256（`HKDF.DeriveKey`）、ChaCha20-Poly1305（`ChaCha20Poly1305`）在 .NET 6+ `System.Security.Cryptography` 均已内置，.NET 10 无需外部密码学依赖。帧的 BE/LE 混合序列化与大端计数器需手写 `BinaryPrimitives`，无障碍。
 
-### 仍未解决（更新后的缺口列表）
+### AD 填充与握手转录（acceptServerHello 内 `0x1401905a4`，已确认）
 
-- Q2、Q4、Q5 已在上文标注。
-- Q7：最短可证伪阶段顺序已成文，见 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md` Q7 小节：S1 静态函数定位（已完成）→ S2 线缆字段静态追踪 → S3 实流采集+解析（需用户在线进大厅）→ S4 最小 C# 握手实现 → S5 首条业务请求/响应 → S6 冷离线进大厅（与 S3–S5 并行）。
-- 仍未追踪的细节：AD（`[state+0xd0]`）填入时机；ClientHello/ServerHello 线缆字段逐字节布局（转录累加器 `0x140193ee0` 路径可继续）；`close()` VA；Q2/Q4/Q5 需实流。
+`[state+0xd0]` 的 32B AD = SHA256(握手转录)，经 `0x1408e9510`（hash ctx）+ `0x1408e65c0`（digest）计算。转录由累加器 `0x140193ee0` 依序拼装：
+
+```
+transcript = "EPIC7-GATEWAY-HS-V1"          (18B 域分离标签)
+           ‖ 00 00 01                        (固定字节 00 00 + suite 数量 01)
+           ‖ protocol_version               (2B BE)
+           ‖ suite                          (字符串字节)
+           ‖ key_id_len (2B BE) ‖ key_id
+           ‖ client_pubkey                  (32B, [state+0x90])
+           ‖ server_pubkey                  (32B, [state+0x70])
+           ‖ client_nonce                   (32B, [state+0xb0])
+           ‖ server_nonce
+```
+
+### createClientHello 完整流程（`0x140191b10`，已确认）
+
+1. X25519 keygen：`EVP_PKEY_CTX_new_id(0x40a)`（VA `0x1408f3ee0` 附近 BoringSSL 导出序列）；私钥句柄 → `[state+0x50]`。
+2. 原始公钥导出（`0x1408eb350` 变体）→ `[state+0x90]` (32B)。
+3. `0x1408f47f0` 生成 32B 随机 nonce → `[state+0xb0]`。
+4. protocol_version (uint16) → `[state+0x48]`；suite 字符串经 `0x140134f10` 存入 `[state+0x28]`。
+5. 状态字 `[state+0x00]` → 1。
+6. 返回 ClientHello 载荷 = client_pubkey(32B) ‖ client_nonce(32B)。
+
+### proof MAC 数据构造（`0x140192600`，已确认）
+
+- MAC 输入 = AD(32B，即 `[state+0xd0]`) ‖ 标签字符串字节。
+- `SERVER-FINISH`：用 S2C KEY 做 AEAD 验证服务器 proof（acceptServerHello 内关闭 SERVER-FINISH 逻辑）。
+- `CLIENT-FINISH`：用 C2S KEY 生成客户端 proof。
+
+### 错误字符串 VA 表（区域 `0x141a1d930`–`0x141a1dbe8`，PE 偏移已核对）
+
+| 错误/标签字符串 | VA |
+|:----------------|:---|
+| `EPIC7-GATEWAY-HS-V1` | `0x141a1d930` 附近（域分离标签，转录首段） |
+| `EPIC7-GATEWAY-V1 C2S KEY` | `0x141a1d988` |
+| `EPIC7-GATEWAY-V1 S2C KEY` | `0x141a1d9a8` |
+| `EPIC7-GATEWAY-V1 C2S NONCE` | `0x141a1d9c8` |
+| `EPIC7-GATEWAY-V1 S2C NONCE` | `0x141a1d9e8` |
+| `SERVER-FINISH` | `0x141a1da08` |
+| `CLIENT-FINISH` | `0x141a1da18` |
+| 其余网关错误标签（`invalid_state`、`frame_too_short`、`replay_detected` 等） | `0x141a1d930`–`0x141a1dbe8` 区间内，按 PE 偏移逐条核对 |
+
+**BoringSSL 导入函数 VA（本会话反汇编确认，供复用）：** `EVP_PKEY_free`=`0x1408ea070`；`EVP_PKEY_CTX_free`=`0x1408ef410`；随机数=`0x1408f47f0`；SHA256 ctx/digest=`0x1408e9510`/`0x1408e65c0`；strlen=`0x14109a460`；AEAD ctx free 两个变体=`0x1408e2690`/`0x1408e2e40`；清零=`0x140001f00`；X25519 keygen(`new_id(0x40a)`)=`0x1408f3ee0`；HKDF(`new_id(0x40c)`)；raw pubkey export=`0x1408eb350`。
+
+**teardown（`0x1401919d0`，本会话反汇编确认）字段释放顺序：** `EVP_PKEY_free([+0x50])` → AEAD ctx `[+0x60]`、`[+0x68]`、`[+0x58]` 依次释放（`0x1408e2690`/`0x1408e2e40`）→ `[+0x70]` 服务器公钥、`[+0x90]` 客户端公钥、`[+0xb0]` 客户端 nonce、`[+0xd0]` AD 依次 32B 清零（`0x140001f00`）。该顺序反向印证结构体布局表。
+
+### 仍未解决（S2 完成后的剩余缺口）
+
+已解决（本节修订移出）：AD 填充（`0x1401905a4` SHA256(transcript)）、close() 核心 VA（`0x140191af0`）、createClientHello 完整输出、proof MAC 构造、HKDF 标签 VA、状态结构体完整布局。
+
+仍开放：
+- **Q2**：构建 23 SSRC / `bin64/game.bin` 内 Lua 调用顺序未恢复（高熵待解包）。
+- **Q4**：server_public_key / key_id 来源与轮换，需 S3 实流提取。
+- **Q5**：TCP 3333 完整双向实流未采到（Meta TUN + `tools/Capture-E7ServerTraffic.ps1`，需用户在线进一次大厅）。
+- `activateAfterFinishQueued`（`0x140191a60`）、`openFrame`（`0x140193a60`）、`sealFrame`（`0x140194350`）核心 VA 待独立反汇编复核（当前仅有包装确认 + 帧格式间接印证）。
+- ServerHello 线缆字段的外层封包（4B 长度前缀/类型字节）与转录累加器拼装顺序的最后核对，建议 S3 实流交叉验证。

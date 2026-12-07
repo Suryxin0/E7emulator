@@ -4,11 +4,9 @@
 让保存的兼容版原版客户端在没有旧 Steam/STOVE 会话且断开外网时连接本机私服，创建本地账号并首次进入大厅，再确认启动所需的账号请求由本地服务完成。
 
 ## Next Step
-Fable 复核已完成 Q1/Q3/Q6/Q7（见 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md` 复核结果节）。核心函数 VA、加密帧线缆格式、HKDF 标签与状态结构体布局已从 capstone 反汇编确认并写入 findings.md。
+S2（纯静态反汇编）已完成。已确认：acceptServerHello 核心 VA `0x1401900c0`、createClientHello 核心 VA `0x140191b10`、HKDF 助手 `0x140192190`（旧记录有误已修订）、close() 核心 `0x140191af0`、AD = SHA256(握手转录) @ `0x1401905a4`、状态结构体完整布局（`+0x08` key_id、`+0x28` suite、`+0x50` EVP_PKEY、`+0x58/+0x60/+0x68` AEAD ctx、`+0x70/+0x90/+0xb0/+0xd0` 各 32B 字段）。findings.md 与 handoff 文档均已修订。
 
-下一步为 S2（纯静态，无需用户操作）：继续反汇编 `core_createClientHello`（`0x140192710`）与 acceptServerHello 内转录累加器（`0x140193ee0`）路径，逐字节确认 ClientHello/ServerHello 线缆字段编码、长度边界与 AD（`[state+0xd0]`）的填入来源；同时定位 `close()` VA。S2 完成或受阻后，安排 S3：用户开启 Meta TUN、正常在线进一次大厅，用 `tools/Capture-E7ServerTraffic.ps1` 采集 TCP 3333 双向实流，验证静态布局并提取 server_public_key/key_id（Q4）。
-
-最终验收仍是无旧会话首次断网进入本地大厅。
+下一步为 **S3**（需要用户实机操作）：开启 Meta TUN，用 `tools/Capture-E7ServerTraffic.ps1` 正常进一次在线 STOVE 大厅，采集 TCP 3333 完整双向实流，以静态布局解析首包，提取 server_public_key 与 key_id（Q4），并交叉验证 Q5 线缆格式。S3 完成后进行 S4：最小 C# 网关实现（.NET 10 内置密码学，回放 ServerHello / 响应 ClientHello）。S6（冷离线启动平台门）可与 S3–S5 并行调查，互不阻塞。
 
 ## Current Phase
 Phase 2
