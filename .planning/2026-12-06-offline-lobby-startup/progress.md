@@ -152,4 +152,16 @@
 - 判断 OpenMFF 支持本地路由兼容服务的总体架构，但不能提供 E7 TCP 3333 的协议参数或 Windows 游戏进程路由代码。原计划的下一项 x64dbg 自动附加不再执行，改为优先采集正常 STOVE 大厅期间的 TCP 3333 全双向负载。
 - 检查 `tools/Capture-E7ServerTraffic.ps1` 的 PowerShell AST，语法通过。当前 Meta TUN 网卡未处于 Up 状态，因此本轮没有产生 E7 抓包，也没有修改游戏、网络或本地服务。
 - TShark 依赖存在于脚本配置路径 `F:/Software/Wireshark/tshark.exe`。一次把状态检查、网卡枚举和 Git 忽略查询嵌入 PowerShell 哈希表的汇总命令触发解析错误；拆分后路径检查通过，已有独立 `git check-ignore` 结果确认 PCAP 目录受 `/local/` 忽略规则覆盖。
-- 新增路线评估文档 `docs/research/路线评估与下一步-2026-12-07.md`，记录 OpenMFF/E7 可迁移边界与阶段门，并在本计划将下一步更新为 STOVE TCP 3333 协议采样。
+
+## 2026-12-07 核验 Fable 的 E7 网关协议审查
+
+- 按活动计划恢复 `2026-12-06-offline-lobby-startup`，检查本机 STOVE 安装及既有 Ghidra 工程。当前 `EpicSeven.exe` 版本 `1.0.1031.0`，SHA-256 `09CA7B4B14863EB98D6E3C0F1650F27D89CC2401ED73E6C744ABE7D859CAC275`。
+- 对 `EpicSeven.exe` 做偏移限定的 ASCII 扫描，确认 Fable 截图的 `GatewayCryptoContext`、各 Lua 方法参数说明、X25519/HKDF/ChaCha20-Poly1305 suite 名称、协议标签、C2S/S2C key/nonce 与 finish 标签全部位于同一 `.rdata` 字符串簇。PE 文件偏移映射到当前 Ghidra 地址空间为 `0x141A1DE98` 起。
+- 使用只读 `InspectStringXrefs.java` 检查既有 `/EpicSeven.exe` Ghidra 程序。目标地址仍是 undefined data，没有已建引用；下一步要先查 Lua binding 注册表和数据指针，不能把无 xref 结果当作死代码。
+- 解析本地 `manifest.ssra`，验证格式 v4、资源构建号 23、177 chunks/100,363 paths，并确认 base 与 story_scripts 分块存在。尚未从分块中检索或提取 Gateway Lua 调用脚本。
+- 决定先做目标 PE 的注册表/调用点和 SSRC Lua 资源分析，再用 TCP 3333 正常在线实流确定服务器公钥/key_id、finish 和帧编码。采集脚本仍作为实流阶段工具，离线平台启动保持独立阶段门。
+- 两条检索曾产生无效的大输出：一次全仓库 `rg` 扫入 86,000+ 行启动 CSV，另一次 `rg -a` 将 PE 二进制行整行打印。改为限定代码文件及精确偏移扫描；未修改游戏文件或网络设置。
+- 新增路线评估文档 `docs/research/路线评估与下一步-2026-12-07.md`，记录 OpenMFF/E7 可迁移边界与阶段门。随后 Fable 的 `GatewayCryptoContext` 线索在 STOVE 二进制中得到字节级验证，当前工作顺序调整为静态调用链、资源脚本和在线实流分段取证。
+- 用户要求暂停研究并交由 Fable 复核。本轮创建 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md`，将项目目标、当前 C# 原型、协议与启动双阶段门、本机已验证字符串、SSRA 资源状态、Ghidra 未完成状态、OpenMFF 可迁移边界以及具体审查问题整理为单一交接入口。README 和路线评估文档已加入链接。
+- 复核 Ghidra 日志，确认 19:25 开始的全量分析没有成功完成标记，`gateway-crypto-xrefs.log` 为空，目标分析进程当前不存在。该轮以退出码 1 结束并有多个地址空间/反编译警告，故当前数据库可能部分写入。已在计划和交接文档明确记录，恢复时建议复制工程并使用局部分析。
+- 本轮按用户要求暂停后续游戏操作、TUN 抓包和新分析。当前无需用户进行实机操作，等待 Fable 审查意见。

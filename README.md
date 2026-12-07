@@ -4,11 +4,11 @@
 
 现有实机研究以 STOVE 版为主，已将原版客户端的一条启动连接送达本地 TCP 监听器。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
 
-当前优先解决原版从标题进入本地大厅。保持 TUN 可用时，Steam 在线和离线两轮都与版本主机交换了 TLS 数据。三次成功进大厅的原版都在 BaseSDK 之前记录了 Smilegate PC 模块初始化，三次离线标题轮均缺少对应的模块日志。具体等待项仍未知。本地 C# 服务已能按同一公开配置路径返回逐字节一致的内容，通过独立 HTTP 客户端验证。原版从本机取配置、使用本地账号首次断网进大厅仍待验证。交接从当前离线大厅计划继续。[启动对照与配置复测](docs/research/Steam旧备份与STOVE连接对照.md#版本主机和平台配置的实测对照) · [当前任务计划](.planning/2026-12-06-offline-lobby-startup/task_plan.md)
+当前主线是冷离线进入本地大厅和原版业务协议接入两道阶段门。Fable 提供的 `GatewayCryptoContext` 线索已在 STOVE `EpicSeven.exe` 中逐字验证，但 Ghidra 全量分析未完成，Lua 调用顺序、TCP 3333 线缆编码和服务端握手都未恢复。目前按用户要求暂停研究，等待 Fable 复核。Steam 离线停留标题的问题仍未定因，STOVE 侧也没有完成冷离线大厅验收。更完整的证据状态与下一步见[Fable 交接文档](docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md)和[阶段计划](.planning/2026-12-06-offline-lobby-startup/task_plan.md)。
 
 已从大号 STOVE 设置库的旧记录重建冒险 7-1 的战斗快照，用两份构建 23 资源核对了三波敌人与经验，并在隔离的历史 Lua 恢复函数中读回四名英雄的战斗状态。当前 Windows 客户端的续战、通关与发奖仍待验证。[天空追击者之路的战斗记录](docs/research/STOVE-PC-冒险7-1战斗恢复.md)
 
-截至 2026-12-06，两版的构建 23 资源均可驱动本地英雄服务。后续实机测试使用 STOVE 大号。执行官维德瑞（`c2007`）在该账号原版详情页显示 `Lv. Max/60`，当前目标是让同一页依次显示本地存档中的 59/60 和 58/60。小号的苍穹伊莉娜芙保留作历史对照。Steam 的两次在线启动均进入大厅，中间一次离线启动停在标题画面。[大号原版详情](docs/research/evidence/20261206-stove-c2007-detail/artifact.png) · [Steam 三轮实测](docs/research/Steam旧备份与STOVE连接对照.md)
+截至 2026-12-06，两版的构建 23 资源均可驱动本地英雄服务。STOVE 大号上的执行官维德瑞（`c2007`）原版详情页和小号苍穹伊莉娜芙仍作为既有测试样本。通过本地存档改级并让原版界面显示结果的联调尚未完成，目前排在离线大厅与首条本地业务响应阶段门之后。[大号原版详情](docs/research/evidence/20261206-stove-c2007-detail/artifact.png) · [Steam 三轮实测](docs/research/Steam旧备份与STOVE连接对照.md)
 
 为了接入本地服务端，可以给原游戏客户端打补丁，调整启动流程或连接方式。验收以游戏内容和操作体验为准，沿用原有角色、资源、界面、动画和玩法。第一次联调的目标是让客户端发起一项业务请求，并在原有界面显示本地服务端返回的数据。
 
@@ -16,7 +16,7 @@
 
 正式服务端采用 **C# / .NET 10**，玩家存档采用 **SQLite**。当前可读取英雄名单、按持有实例改级，并在事务中迁移旧版 SQLite。ASP.NET Core 只监听本机，提供管理和测试接口。Python 3.14 用于开发期提取静态资源、运行对照原型和回归测试。准备好的 Windows x64 发布目录自带 .NET 和 SQLite，玩家可以整目录复制运行。[服务源码](src/E7.Server) · [存档验证](tools/check_local_unit_instances.py)
 
-本机 HTTP/JSON 接口用于管理和测试存档。原版客户端如何接收账号数据、使用什么消息格式，仍待构建 23 实机确认。接入时复用同一套账号读写逻辑。2023 年的英雄构造和装备页 Lua 函数已在独立测试中从本地经验算出预期等级，下一步在当前 STOVE 大号的原版详情页逐次核对维德瑞的 59/60、58/60 和洁若米亚的 60/60。整套离线发行物还须在无旧登录会话的新环境中验收。[历史函数实测](docs/research/evidence/20261206-stove-main-hero-load/historical-unit-creation.json) · [离线验收条件](docs/项目需求基线.md#两个验收点)
+本机 HTTP/JSON 接口用于管理和测试存档。原版客户端内已发现网关加密接口签名和协议标签，实际握手与业务消息格式仍待静态引用、资源和在线实流共同确认。接入时复用同一套账号读写逻辑。2023 年的英雄构造和装备页 Lua 函数已在独立测试中从本地经验算出预期等级，游戏内等级联调和完整离线发行物验收仍待完成。[历史函数实测](docs/research/evidence/20261206-stove-main-hero-load/historical-unit-creation.json) · [离线验收条件](docs/项目需求基线.md#两个验收点)
 
 ## 项目资料
 
@@ -29,6 +29,8 @@
 - [两次返回大厅时的主机收发与静置对照](docs/research/STOVE-PC-返回大厅主机对照.md)
 - [Steam 旧备份与 STOVE 的 TCP 3333、资源清单和 SDK 对照](docs/research/Steam旧备份与STOVE连接对照.md)
 - [业务主机名的本地来源核验](docs/research/STOVE-PC-业务主机名来源核验.md)
+- [Fable 复核交接 · GatewayCryptoContext 与当前项目状态](docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md)
+- [原版客户端与本地私服路线评估](docs/research/路线评估与下一步-2026-12-07.md)
 - [首次业务候选连接与同一游戏进程的文件读取顺序](docs/research/STOVE-PC-首次业务连接前的文件读取.md)
 - [userdef.xmb 的设置职责与 Ghidra 核验](docs/research/STOVE-PC-userdef设置职责.md)
 - [首次实机观察 · TUN 网卡与英雄列表](docs/research/STOVE-PC-首次英雄列表观察.md)
