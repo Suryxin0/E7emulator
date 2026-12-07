@@ -7,6 +7,21 @@
 - 遇到平台 SDK、启动器或协议方面的实质阻塞时，需要及时报告具体证据和影响。
 
 ## Research Findings
+- 2026-12-07 对项目目标的对齐：用户将最终目标明确为本机私服，保留兼容版原版客户端与资源，在没有 Steam/STOVE 旧会话并断开外网时创建本地账号、进入大厅、游玩和保存。当前阶段先验收冷离线启动与原版首条本地业务请求。实时联机不在离线验收内，异步竞技需本地 AI/幽灵对手。正式服务端采用 C#/.NET 10 和 SQLite，Python 仅作开发辅助。[需求基线](../../docs/项目需求基线.md)
+- 2026-12-07 对 Steam 样本 SHA-256 `d7032ca58977613b13411e98529ad7da373fb144a5b7be0e9ec52f341d228a62` 的进一步静态核验：`FUN_14045efe0` 通过 `FUN_140458d70` 查询进程内配置映射。未命中时使用默认空字符串。`FUN_1401de030` 对 `stove.environment` 只接受 `sandbox` 或 `live`，并要求 `stove.game_id` 非空。调用者 `FUN_1401e15c0` 在谓词失败分支写入 `Client:stove_config_invalid`。异步回调 `FUN_1401dfde0` 的失败分支写入 `SteamTicket:issue_failed`，成功分支才进入 `FUN_1401dd9b0`。这些是不同的可观测分支，Steam 离线样本实际走哪条仍未验证，回调与 Steamworks 票据结果的直接关系也未确认。[启动分支审查](../../reports/project-status-decision-20261206.md) · [配置映射反编译](../../reports/config-map-lookup-20261207.log) · [回调反编译](../../reports/startup-callers.log)
+- 当前 Steam EXE SHA-256 与报告固定样本一致。常见 PATH、`F:/Software`、`C:/Program Files` 和 `C:/Program Files (x86)` 未发现 x64dbg 或 WinDbg。运行时测试前需定位或准备一个用户可运行的调试器。
+- 用户已准备 64 位 x64dbg，路径为 `F:/Software/x64dbg/release/x64/x64dbg.exe`，可用于下一轮在线/离线成对运行时对照。当前 Steam EXE 哈希仍匹配报告样本，因此 `+0x1e15c0`、`+0x1de030`、`+0x1dfde0`、`+0x1dd9b0` 四个 RVA 仍有效。
+- 已准备 `tools/Attach-EpicSevenWithX64dbg.ps1` 和 `tools/x64dbg/steam_startup_breakpoints.x64dbg`。辅助脚本只轮询游戏进程、调用 x64dbg `-pid` 附加并加载四个软件断点，未写入注册表或修改客户端。
+- 用户截图确认 x64dbg 已附加到 `EpicSeven_Steam.exe`，当前停在 `ntdll.dll` 的系统断点，进程仍有游戏窗口。该状态本身属于正常的初始暂停，尚不能证明四个目标断点已成功加载。
+- 第二次运行的断点列表截图显示四个目标地址均已启用且命中数为 0。当前暂停原因是 `basesdk.dll` 的 TLS 回调，与目标启动断点不同；应继续运行至目标断点再采集分支数据。
+- 新一轮图11显示 x64dbg 已在 Steam 游戏进程入口点暂停，底部原因标注 `入口断点`，游戏界面处于 `轻触画面开始` 标题页。该状态是启动时的自动断点，并非目标命中。
+- 图13显示游戏弹窗 `Already Running : stove_epic7/live`。用户补充该弹窗每次都在启动一段时间后才出现，不是启动瞬间弹出。图14显示 x64dbg 暂停在 `kernelbase.dll` 的首次 C++ 异常 `0xE06D7363`。该异常不能单独证明进程崩溃，重复实例提示的具体检测时点仍未知。
+- 在 Steam EXE 文件偏移 `0x1AAE298` 找到字符串 `Already Running : `，邻近内容包括 `app.id`、`app.writable_id` 和 `app.launch_time` 等应用配置字符串。这说明弹窗文本嵌入游戏客户端，但尚未通过代码交叉引用定位到确切检测逻辑。
+- 弹窗出现时的进程快照曾同时存在 `EpicSeven_Steam.exe` PID 20004 与 PID 6380，后者的父进程是 x64dbg PID 18048。这说明截图时确有进程重叠，并使调试启动链造成实例冲突成为候选原因；由于提示延迟出现，该快照不能证明冲突从启动瞬间已存在，也不能单独证明自动附加流程是根因。自动附加脚本继续暂停使用。
+- 查询 WELLBIA 官方 FAQ，`0xE0191014` 表示游戏执行文件或 XIGNCODE3 进程被检测为重复运行；若未重复运行仍出现，官方建议重启并复测。不要继续用当前流程反复启动。[WELLBIA 中文 FAQ](https://faq.wellbia.com/index_cn.html)
+- 用普通记事本做无害控制测试，x64dbg `-pid <PID> -cf <script>` 命令行确实能附加现存进程，未创建第二个记事本进程。游戏重复实例可能与游戏启动链/反作弊交互有关，不能仅归因于命令行参数拼写。
+- 2026-12-06 Steam 静态跟进，样本 SHA-256 `d7032ca58977613b13411e98529ad7da373fb144a5b7be0e9ec52f341d228a62`：`FUN_1401e15c0` 调用 `FUN_1401de030` 检查本地配置，并在异步路径注册 `FUN_1401dfde0` 作为完成回调。回调成功时将返回的一段 UTF-8 字符串写入上下文后调用 `FUN_1401dd9b0`，由该函数开始 PC 模块初始化。`FUN_1401de030` 读取 `stove.environment`、`stove.game_id`，仅接受 `sandbox` 或 `live` 环境字符串。该证据没有证明回调就是 `GetTicketForWebApi` 的直接结果，也没有证明它是离线停滞根因。[调用者](../../reports/pre-module-callers.log) · [函数反编译](../../reports/callback-functions.log) · [审查决策](../../reports/project-status-decision-20261206.md)
+- 项目决策：继续到两个阶段门（可重复冷离线 PC 模块启动、原版首条请求抵达本地服务），之后再扩大玩法范围。现有 C# 服务仍是 loopback HTTP/JSON；不实现原版 TCP 3333/TLS 协议。本轮 `dotnet build src/E7.Server -c Release --nologo` 通过，0 warning、0 error。
 - 2026-12-06 Steam 三轮对照显示，在线两轮均进入 `Base_InitializeEx`、`Base_GetUser` 和 `Base_SetGameProfile`，离线模式进程停留在标题约 8 分 49 秒，退出前日志仍显示 `BaseSDK is not initialized`，没有记录上述初始化和取用户调用。[启动对照报告](../../docs/research/Steam旧备份与STOVE连接对照.md#离线启动目前能定位到哪一步)
 - 已有报告只能将 Steam 离线启动的范围缩小到标题画面至平台 SDK 初始化之间。SDK 日志未说明标题停留具体等待项，无法仅据 `BaseSDK is not initialized` 判断根因。
 - 当前 Steam appinfo 记录只有经发行加载器启动 `EpicSeven_Steam.exe` 的 Windows 入口。该记录没有提供可直接选择的本地服务启动参数。[启动配置证据](../../docs/research/Steam旧备份与STOVE连接对照.md)
@@ -42,6 +57,14 @@
 - 三次在线进大厅均有游戏专属的 `APIModule_GetVersionCpp` 和 `APIModule_InitializeCpp` 日志，三次离线标题样本均未在同目录找到对应运行日志。21:09 在线的初始化进入时刻为 21:09:52.710，此前版本主机最后一段 TCP 正文在 21:09:52.640，稍后 21:09:55.524 才进入 BaseSDK 初始化。时间顺序不能单独证明前置条件。
 - 独立访问旧包中的 `epic7-sc` 清单 URL，公开 JSON 与 Steam 两份 TFLite 清单逐字节相同，按清单核对六项已安装选禁和战斗模型文件均通过。本轮在线首次记录大厅后才收到该主机 JSON 200，本轮 URI 的路径字段为空。该请求降低优先级。
 - 三份成功日志都记录同一个公开 `ServerDefaultConfig_0.0.0.json` 配置 URL。C# 服务可以用保存的 949 字节提供同路径本机响应。测试走环回 HTTP，原版使用的公开 URL 为 HTTPS。尚无原版离线访问此配置或从本地服务读取账号的证据。[配置复测与限制](../../docs/research/Steam旧备份与STOVE连接对照.md#版本主机和平台配置的实测对照)
-- OpenMFF 的参照记录在同机 `F:/Codex/openmff/work/progress.md` 的第 441 行起。首次关闭 VPN 冷启动时，缺少 `server_info.txt` 产生三个 404，补齐后原版继续预登录、版本检查、登录、同步并显示既有存档。其 MuMu/ADB 路由不可直接用于 Windows 原版。
+- OpenMFF 冷离线成功证据位于 `F:/Codex/openmff/work/progress.md:441-457`，缺少哈希路径 `server_info.txt` 导致三个 404、修复后从 `CheckAccount` 到英雄数据请求的本地链路，以及客户端显示状态均有记录；`work/task_plan.md:271` 记录对应故障和修复。当前仓库的 `findings.md` 仅概述功能，不是这次冷启动的原始依据。
 - [Steam 离线启动对照](../../docs/research/Steam旧备份与STOVE连接对照.md)
 - [项目当前优先事项和本地服务边界](../../README.md)
+
+## OpenMFF 路线复核（2026-12-07）
+
+- 源码核对 `F:/Codex/openmff/server/scripts/connect-mumu.ps1`：MuMu hosts 临时映射游戏主机到环回地址，ADB reverse 转发 TCP 18080/18443，Android iptables 按游戏 UID 将 80/443 转向这两个端口，并为本地 HTTPS 临时挂载 CA。
+- 源码核对 `server/app/server.py`、`server/app/mff_protocol.py` 与 `server/scripts/start-server.ps1`：本地 HTTP/HTTPS 服务处理构建哈希路径的 `server_info.txt`、`/NM/PreLogin` 和 `/NM/FF`。MFF 消息使用自身 AES-CBC 与可选 Snappy 编解码，不能据此推断 E7 的密码学格式。
+- `F:/Codex/openmff/work/progress.md:441-457` 记录首次 VPN-off 冷启动遇到三个 `server_info.txt` 404，修复后本地日志完整出现 CheckAccount、PreLogin、GetVersion、Login、IamAlive、Login2、SyncData、AttendanceInfo 和英雄数据请求，并记录客户端显示正确的本地账号状态。
+- 可迁移的是“路由/传输/协议/业务状态分层”、本地提供启动配置与逐步通过启动登录链，以及以服务日志和客户端状态双重验证的办法。不可迁移的是 MFF 的主机、端口、HTTP 接口、AES/Snappy 算法参数、密钥、Android ADB/iptables 配置与账号数据。
+- E7 是 Windows 原生客户端，首选 STOVE 的 TCP 3333 仍缺少完整有效负载。先以 TUN 下被动全流采样确定实际协议，再实现 C# 兼容入口。平台离线启动依赖与业务协议是两项独立阶段门。

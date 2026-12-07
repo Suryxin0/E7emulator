@@ -1,5 +1,102 @@
 # Progress Log
 
+## Continuation: 2026-12-07 cross-chat review and startup branch audit
+
+### Actions Taken
+- Read the complete visible history of the same-project chat “审查分析1”, including its project audit, Ghidra work, changed planning files, and final diagnostic protocol.
+- Compared that chat’s conclusions with current network/Steam IPC evidence and the project requirements. The live version-host connection contradicts the claim that the offline game made no server contact. Its callback hypothesis remains unproven.
+- Confirmed the Steam EXE hash still matches the analyzed sample.
+- Reused the saved Ghidra project to inspect config lookup helpers. `FUN_14045efe0` asks the in-memory config map for a key and uses an empty default on a miss. `FUN_1401de030` accepts only `sandbox` or `live` for `stove.environment` and requires a nonempty `stove.game_id`.
+- Mapped the distinct static error labels: config predicate failure writes `Client:stove_config_invalid`; callback failure writes `SteamTicket:issue_failed`; the later PC module parameter failure is labeled `Client:stove_init_param_failed`.
+- Checked common application and software paths for x64dbg/WinDbg. No debugger executable was found there. No client or network state was changed.
+- Checked the Steam `config.db` with SQLite and confirmed it is not a SQLite database by its `PLPcK` file signature. Did not modify it.
+
+### Current Decision
+- Treat the final objective as a local private server. Keep the first milestone bounded to cold offline startup and one original-client request accepted by the local service.
+- Replace generic version-host blocking as the next test with the paired runtime comparison already described in the report, expanded to record the actual config keys and distinguish config, Steam readiness, ticket callback, and PC module branches.
+- Static evidence now identifies what the test must distinguish. It does not prove which branch the offline run takes or that the callback is Steamworks’ ticket callback.
+
+### Test Results
+| Test | Result |
+|---|---|
+| Complete visible history of “审查分析1” | Read; its main findings are cross-checked against project artifacts |
+| Steam sample hash | Matches `d7032ca5…d228a62` |
+| Runtime config-map call path | Passed; missing keys use the empty default |
+| SQLite opening of game `config.db` | Failed as expected for PLPcK data; signature identified and no writes performed |
+| Debugger availability in common paths | No x64dbg or WinDbg found |
+| Game/client or network modification | Not performed |
+
+## Continuation: 2026-12-07 x64dbg availability
+
+### Actions Taken
+- Confirmed the user prepared `F:/Software/x64dbg/release/x64/x64dbg.exe`.
+- Confirmed the Steam client remains the hash-pinned sample used by the static analysis: `d7032ca58977613b13411e98529ad7da373fb144a5b7be0e9ec52f341d228a62`.
+
+### Current Decision
+- Proceed with the paired x64dbg runtime comparison described in `reports/project-status-decision-20261206.md`.
+- Use breakpoints only for observation. Do not patch bytes or alter Steam state in this round.
+- Prepared `tools/Attach-EpicSevenWithX64dbg.ps1` plus the breakpoint command file to reduce attach timing loss. PowerShell syntax validation passed.
+
+## Continuation: 2026-12-07 first x64dbg attach
+
+### Actions Taken
+- Reviewed the user's screenshot `F:/Codex/picture/7.PNG`.
+- Confirmed x64dbg attached to `EpicSeven_Steam.exe` PID 18872 and is paused at the initial system breakpoint in `ntdll.dll`. The game window is visible behind the debugger.
+
+### Current Decision
+- Treat the attach as valid so far. The next user action is to confirm the four breakpoint rows, then press F9 once and report the first target address where execution stops.
+
+## Continuation: 2026-12-07 second x64dbg run
+
+### Actions Taken
+- Reviewed screenshots `F:/Codex/picture/9.PNG` and `F:/Codex/picture/10.PNG`.
+- The breakpoint list contains the four enabled `EpicSeven_Steam.exe` breakpoints. Their hit counts are still zero in screenshot 9.
+- Screenshot 10 shows x64dbg paused at a `basesdk.dll` TLS callback, not at one of the four target breakpoints.
+
+### Current Decision
+- The second run has not failed. Continue with F9 through automatic TLS-callback pauses until x64dbg stops at one of the four `EpicSeven_Steam.exe` target breakpoints.
+- Record the exact target RVA shown in the status bar and take a screenshot before stepping.
+- User is unfamiliar with debugger/register terminology. From here, ask for one F9 action at a time and use full-window screenshots to read hit addresses and registers, rather than asking the user to interpret them.
+
+## Continuation: 2026-12-07 duplicate-instance interruption
+
+### Actions Taken
+- Reviewed user screenshots 13 and 14. Screenshot 13 says `Already Running : stove_epic7/live`; screenshot 14 is paused at a first-chance `0xE06D7363` C++ exception in `kernelbase.dll`.
+- User clarified the `Already Running` dialog appears only after a delay in each attempt, rather than immediately at launch.
+- The earlier live process snapshot contained two `EpicSeven_Steam.exe` processes. PID 6380 listed x64dbg PID 18048 as its parent, while PID 20004 was a separate game process. No game or x64dbg process remains running in the latest check.
+- Searched the Steam EXE and found `Already Running : ` at file offset `0x1AAE298`, adjacent to application settings strings. The exact code path and delay source are not yet identified.
+- Looked up `0xE0191014` in WELLBIA's official FAQ. It denotes duplicate execution of the game executable or XIGNCODE3 process.
+- Tested x64dbg `-pid` and `-cf` syntax using Notepad only. It attached to the existing PID and did not create a second Notepad process. This validates the generic command-line syntax but does not resolve the game's launch/anti-cheat behavior.
+
+### Current Decision
+- Treat the game debugging round as invalid because a duplicate-instance condition was reached before collecting the target breakpoint data. The delayed popup means the precise trigger time and causal path remain unknown.
+- Stop using the current auto-attach script and do not ask the user to retry F9 through this state. First determine the Steam launcher/game PID chain and evaluate a single-instance, lower-impact observation method.
+- The `0xE06D7363` first-chance exception may be handled C++ control flow. The explicit `Already Running` message is the actionable startup blocker. Do not describe it as an immediate launch-time conflict without a timestamped process trace.
+- Corrected earlier causal wording: the observed duplicate PIDs establish overlap when sampled, while the user's timing shows the popup is delayed. The current evidence does not establish whether the game creates a second process early, detects one later, or reaches its instance check only after startup initialization.
+
+## Continuation: 2026-12-06 project review and decision
+
+### Actions Taken
+- Re-read the active plan, findings, project requirements, current project review, README, C# server routes, startup evidence and Git state before choosing the next experiment.
+- Reused the saved Steam Ghidra project (`local/ghidra-steam-analysis`) without re-running full analysis. Queried callers/decompilation for `FUN_1401dfde0`, `FUN_1401e15c0`, `FUN_1401de030`, `FUN_1401db870` and related functions. Outputs: `reports/pre-module-callers.log`, `reports/callback-origin.log`, `reports/callback-functions.log`.
+- Confirmed from decompilation that `FUN_1401e15c0` checks config via `FUN_1401de030`, then registers `FUN_1401dfde0` as an asynchronous completion callback. The callback's success path writes converted UTF-8 text into context and calls `FUN_1401dd9b0`; the failure path records an error and terminates that operation.
+- Mapped constants referenced by `FUN_1401de030` to read-only strings in the hash-pinned Steam EXE: `stove.environment`, `stove.game_id`, `sandbox`, `live`. This is static config validation evidence, not proof that missing config causes the offline stall.
+- Rechecked server boundary: `Program.cs` listens only on `127.0.0.1` and maps HTTP/JSON account and hero routes plus optional module-config JSON. It does not currently implement the original client's TCP 3333/TLS business protocol.
+- Ran `dotnet build src/E7.Server -c Release --nologo`: success, 0 warnings, 0 errors.
+- Recorded a conditional go decision and debugger-assisted online/offline test protocol in `reports/project-status-decision-20261206.md`; updated the active plan and findings to defer the lower-information version-host blocking test.
+
+### Current Decision
+- Continue only through two gates: repeatable cold-offline startup into the PC module/lobby, then a first original-client business request reaching and being accepted by the local service.
+- Hold broad gameplay expansion until both gates pass. If either stays blocked after a bounded diagnostic round, reassess Steam versus STOVE versus a standalone client instead of accumulating more passive metadata.
+- User performs game interaction. Current requested user action, if proceeding, is the paired debugger run described in the decision report.
+
+### Test Results
+| Test | Result |
+|---|---|
+| Saved-project Ghidra caller analysis | Passed; callback registration and config precondition recovered. Exact Steam API result linkage remains unproven. |
+| C# release build | Passed; 0 warnings, 0 errors. |
+| Game-client modification / live run | Not performed. Original client file hash unchanged; no runtime test in this continuation. |
+
 ## Session: 2026-12-06
 
 ### Current Status
@@ -47,3 +144,12 @@
 - 对照原始摘要、Valve 的公开文档和 STOVE 启动器退出实验，分别记录已观察到的网络活动、票据调用、原版界面，以及独立 HTTP 客户端请求本地服务的结果。此次仅评估和更新计划，未启动游戏或改动网络与客户端。
 - 下次实机的单变量、有效性检查、恢复验证和分支决策见 task_plan.md 的 Next Step。票据回调的状态若可从受支持的诊断取得，可一同对照。补丁是否必要、适用于哪一版客户端仍待独立启动路径验证。
 - 交接时只读检查确认 Steam 游戏进程已关闭，Meta 网卡未处于 Up 状态，当前 PowerShell 无管理员权限。本轮未执行阻断。已将“PC 模块开始初始化但未进大厅”作为单独结果写入计划。
+
+## 2026-12-07 OpenMFF 对照与 E7 下一步重排
+
+- 核对 OpenMFF 的 `connect-mumu.ps1`、`start-server.ps1`、`server.py`、`mff_protocol.py` 和项目交接记录。确认其本地接入由 MuMu hosts、ADB reverse、按应用 UID 的 Android NAT、临时 CA 信任、本地 HTTP/HTTPS 服务和 MFF 专属协议编解码共同完成。
+- 找到 OpenMFF 冷离线的直接记录 `F:/Codex/openmff/work/progress.md:441-457`。首轮缺少哈希路径 `server_info.txt` 时返回三个 404，加入服务响应后用户在主机 VPN 关闭情况下重新冷启动成功，日志继续到 CheckAccount、PreLogin、GetVersion、Login、IamAlive、Login2、SyncData、AttendanceInfo 与英雄数据请求，客户端可见本地账号状态。
+- 判断 OpenMFF 支持本地路由兼容服务的总体架构，但不能提供 E7 TCP 3333 的协议参数或 Windows 游戏进程路由代码。原计划的下一项 x64dbg 自动附加不再执行，改为优先采集正常 STOVE 大厅期间的 TCP 3333 全双向负载。
+- 检查 `tools/Capture-E7ServerTraffic.ps1` 的 PowerShell AST，语法通过。当前 Meta TUN 网卡未处于 Up 状态，因此本轮没有产生 E7 抓包，也没有修改游戏、网络或本地服务。
+- TShark 依赖存在于脚本配置路径 `F:/Software/Wireshark/tshark.exe`。一次把状态检查、网卡枚举和 Git 忽略查询嵌入 PowerShell 哈希表的汇总命令触发解析错误；拆分后路径检查通过，已有独立 `git check-ignore` 结果确认 PCAP 目录受 `/local/` 忽略规则覆盖。
+- 新增路线评估文档 `docs/research/路线评估与下一步-2026-12-07.md`，记录 OpenMFF/E7 可迁移边界与阶段门，并在本计划将下一步更新为 STOVE TCP 3333 协议采样。
