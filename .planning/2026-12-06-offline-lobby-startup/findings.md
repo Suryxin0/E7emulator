@@ -417,3 +417,29 @@ Lua 构造器签名 `GatewayCryptoContext:new(key_id:string, server_public_key_r
 - Q4 尚未完成：`key_id` 未知，第一次 ServerHello 的完整线缆布局、配置 HTTP 端点及 s86 的第三公钥候选仍待确认。第二轮采集中看到 392 字节 gzip JSON 经解压为 TFLite 模型清单，不能作为网关配置证据。
 - 当前 `src/E7.Server` 仍只有 loopback HTTP/JSON 账号与英雄原型，没有 TCP 3333 listener、握手或网关帧服务。S4 stub、TUN 重定向、S5 首条本地业务消息都未实现或验收。Steam/STOVE 冷离线大厅依然是独立未通过阶段门。
 - 修正前文 .NET 10 密码学判断：本机 Windows 10 build 19045 的 `ChaCha20Poly1305.IsSupported` 实测为 false。当前 PowerShell 为 .NET 11.0.0，临时 curve25519 ECDH 只能证明此 PowerShell 运行环境中的双向共享秘密匹配，不能证明 net10 发布应用的原始公钥互操作。见本节 Q6 记录及 Microsoft 支持表。
+
+## 2026-12-08 深夜会话：HTTP 配置端点排查（P0）
+
+### 阶段 B8：EXE .rdata / pcap / BaseSDK 全面排查
+
+- **EXE .rdata URL 扫描**（`tools/scan_rdata_urls.py`，三正则：gateway 关键词 / http(s) URL / playstove-onstove 主机名）：无任何网关配置 URL 命中。`onstove.com` @0x1a1ec70 为 SDK 内嵌浏览器事件回调 URL 白名单（`onStoveExternalUrl`/`onStoveViewUrl`/`gate8.com`），非网关配置。`http://devpatch:3001/devpatch/` @0x1a460 为 dev-only 补丁环境。
+- **cap2 TShark 全量 TLS SNI 时间线**（50+ 流）：TCP3333 (stream 66, t=25.50s) 之前的 TLS 候选：`api.onstove.com`(34/38), `s-api.onstove.com`(36), `ak-live-version.game.playstove.com`(49, t=23.15s), `epic-down.game.playstove.com`(53, t=23.37s), `static-resource.onstove.com`(55, t=23.53s)。TCP3333 之后：`apis.playstove.com`(88, t=35.58s), `live-e-gate-epic.game.playstove.com`(93, port 5443, t=37.14s) — 后两者为业务流而非配置源。HTTP 明文请求亦无网关路径。
+- **BaseSDK.dll 字符串扫描**（`local/basesdk_strings.txt`）：找到 `ServerConfigService::GetServerConfigSync` 与模板 `{}/application_no/STATIC/pcsdk/pcsdkConfig/ServerDefaultConfig_3.4.1.json`，以及 `/game/v2.2/meta/{}?&ts={}` 等 API 路径。无硬编码域名（全部来自运行时配置）。
+
+### 阶段 B9：ServerDefaultConfig 内容获取与否定（关键节点）
+
+- **URL 确认**（BaseSDK 日志 `C:\Users\Winter\AppData\Local\STOVEPCSDK3\logs\STOVE_EPIC7\BaseSDK_2026_12_07_639322519760960000.log`）：
+  `https://static-resource.onstove.com/live/application_no/STATIC/pcsdk/pcsdkConfig/ServerDefaultConfig_3.4.1.json`（t=14:52:56.117，成功 200）
+- **内容已拉取并解析**：仅含 PCSDK API base URL 表（api/auth/bill/s-api/sdk-page/member/pay/cs/accounts + sentry DSN + 81plug/smilegate 日志地址，vn 镜像组）、debug 日志配置、restApi 重试/超时参数、`WithdrawGame` 路径模板。**无任何** `gateway`/`key_id`/`server_public_key`/`3333` 字段。
+- **BaseSDK 日志全量通读**（181 行）：`GetServerConfigSync` → `GetGameMetaService`（`/game/v2.2/meta/STOVE_EPIC7`，game_no=141）→ `translateLanguage` → IPC → `Base_Initialize` → `Base_SetGameProfile`（world_eu, character_no=164188636）→ bill-store products 查询。**全日志零网关字样**。
+- **StoveLauncher 日志 "gateway" 命中**：均为 NetworkChangeDetector 的 IP/网关路由信息（198.18.0.2），与游戏网关无关。
+
+### B8–B9 结论（P0 状态更新）
+
+**网关 key_id / server_public_key 配置不经 PCSDK SDK 路径下发**。`ServerDefaultConfig` 仅是 PCSDK 自身的 API 路由表。TCP3333 建立时客户端已持有公钥（构造器签名 B5 结论），剩余候选：
+1. `s-api.onstove.com`（stream 36）/ `api.onstove.com`（stream 34/38）TLS 响应体内（pcap 无法解密，需 MITM 才能确认）
+2. `ak-live-version` / `epic-down` 内容链（版本 JSON 或 ssra 补丁配置内）
+3. 硬编码于加密 Lua（`bin64_b01_0.ssrc`，需解包）
+4. 运行时 x64dbg 在 `GatewayCryptoContext.new` 断点读参数（最直接，绕过来源问题）
+
+**行动建议**：x64dbg 断点路线成本最低且不依赖来源定位 — 在 `GatewayCryptoContext:new` Lua 绑定入口下断点，直接读栈上 key_id 与 server_public_key 字符串参数；或断 `createClientHello`（VA `0x140191b10`）读 `[state+0x08]`（key_id）与 `[state+0x70]`（pubkey）。同时保留 MITM `s-api` 路线作为旁证。

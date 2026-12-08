@@ -12,7 +12,7 @@
 - 项目目标框架为 .NET 10；HKDF/ChaCha API 存在，但当前 Windows 10 build 19045 实测不支持 `ChaCha20Poly1305`，密码学后端方案待定
 
 **接手需完成**：
-1. **Q4 收尾**：从 `bin64_b01_0.ssrc`、原始 HTTP/TUN 记录或一轮安全可控的运行时观测确定 `key_id` 与配置端点；重新核实 392B gzip JSON 身份，避免把 TFLite 清单误作网关配置。
+1. **Q4 收尾**：`ServerDefaultConfig` 已确认不含网关配置（B9）。key_id/server_public_key 来源收窄至 s-api TLS 响应体 / ssra 内容链 / 加密 Lua / 运行时内存。最低成本路径：x64dbg 断 `createClientHello`（VA `0x140191b10`）读 `[state+0x08]`（key_id）与 `[state+0x70]`（pubkey），或断 `GatewayCryptoContext:new` Lua 绑定读入参。
 2. **密码学后端可行性**：在 net10 发布目标上验证 X25519 原始公钥互操作和 ChaCha20-Poly1305；当前 Windows 10 build 19045 的后者为 unsupported，比较随包库/本机库实现。
 3. **S4 C# TCP 3333 stub**：Q4 与密码学后端确认后，解析 ClientHello、完成 DH/HKDF、构造 ServerHello 并解密业务帧。
 4. **S5 联调**：本地重定向至 stub，用户实机确认原版收到有效握手及首条明文业务请求。
@@ -77,6 +77,7 @@ Phase 2
 | 先分析游戏本体的 GatewayCryptoContext，再实现本地协议层 | Fable 已记录主要握手、KDF、proof 和 AEAD 帧细节，并完成两轮 TCP 3333 流分析。key_id、首次 ServerHello 外层格式、Lua 调用顺序及 net10 目标系统的 ChaCha 后端仍待确认。 |
 | 按用户要求暂停并交由 Fable 复核 | 2026-12-07 本机验证了网关加密类及方法签名，但 Ghidra 全量分析未完成，脚本和线缆协议仍未知。复核文档已放在 `docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md`。 |
 | S3 完成，Q4 service_public_key 已提取，key_id 仍待确认（2026-12-07~08） | GA（Group A）和 GB（Group B）两把 server_pubkey 已从新采集 ClientHello [27:59]/[18:50] 提取；磁盘全面否定（EXE/ssrc/缓存）；公钥仅存进程内存。key_id 是剩余阻塞：三路径 bin64_b01_0.ssrc/HTTP 端点/x64dbg 均可尝试。 |
+| 排除 PCSDK ServerConfig 作为网关配置来源（2026-12-08 深夜） | ServerDefaultConfig_3.4.1.json 实际拉取并解析，仅含 PCSDK API base URL 表，无 gateway/key_id/server_public_key 字段；BaseSDK 181 行日志零网关字样。网关配置不经 PCSDK 路径。key_id 提取转向 x64dbg 运行时断点（createClientHello 或 GatewayCryptoContext:new）为最低成本路径。 |
 | 排除 .xem/.c0/base ssrc/manifest.json 作为密钥来源（2026-12-08） | .xem=XIGNCODE3 加密；.c0=图片缓存；base ssrc=PNG 图集；manifest.json=TFLite AI 清单。这些路径确认无效，避免后续重复排查。 |
 | 交接所有突破性阶段至 planning-with-files 文档（2026-12-08） | 用户要求换模型继续，B1–B7 完整记录进 findings.md§阶段突破时间线，task_plan.md Next Step 更新为当前精确状态。 |
 | 修正 .NET 10 密码学能力判断（2026-12-08） | 在本机 Windows 10 build 19045 查询 `ChaCha20Poly1305.IsSupported` 得到 false；此前仅依据 API 类型存在推断可用，未核对 OS 后端支持。明确将 crypto backend 设为 S4 前置验证。 |
