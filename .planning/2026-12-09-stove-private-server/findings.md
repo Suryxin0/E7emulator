@@ -143,8 +143,8 @@
 ## Targeted STOVE gateway capture results, 2026-12-10
 
 - Capture directory `local/gateway-capture-0abc7d5c6834416c8d171ef3922e85c2` contains 14 accepted CONNECT streams, zero proxy errors, zero Mihomo errors, and complete per-stream raw half-streams.
-- Two `live-a-gate-epic.game.playstove.com:5443` sessions were captured. They are complete TLS 1.3 exchanges. Both contain the same SNI and wildcard `*.game.playstove.com` certificate chain. Their ClientHello randoms and encrypted application records differ as expected for separate sessions.
-- The two 5443 sessions occur around the server-switch sequence. This proves that switching servers creates a fresh gate session, while the selected region remains encrypted inside the TLS application data.
+- Two `live-a-gate-epic.game.playstove.com:5443` sessions were captured. Both ServerHello messages selected TLS 1.2 and ALPN `http/1.1`. Both contain the same SNI and wildcard `*.game.playstove.com` certificate chain. Their ClientHello randoms and encrypted application records differ across sessions.
+- The two 5443 sessions occur around the server-switch sequence. The region-specific application data remains unidentified.
 - Port 5443 is a TLS control/entry plane. It is separate from the native authenticated record format recovered from the 3333 client binary. The standard TLS ServerHello on 5443 must not be treated as the unresolved `GatewayCryptoContext` ServerHello.
 - The same capture contains 12 `live-a-star-epic.game.playstove.com:3333` streams. Client openings recur in `b289` and `b5c1` families, with one `b865` opening. The largest stream has 207,512 server bytes and is the strongest post-login game-data sample.
 - The targeted capture path is proven. A new broad capture is unnecessary. The remaining wire blocker is narrowed to the 3333 application handshake and the client-side consumption of the 5443 gate result.
@@ -162,3 +162,10 @@
 - A byte scan for RIP-relative C++ references found the registration function at `0x14018aed0`. A fresh read-only decompilation and constant lookup confirmed `su.GatewayCryptoContext` and resolved the registered method names. This accounts for Lua binding references that were absent from the saved Ghidra listing. The Lua code that supplies the constructor and ServerHello arguments remains unidentified.
 - The targeted CONNECT capture has 24 verified TCP/3333 half-streams. The first-sample XOR length relationship predicts the held-out lengths for `b289` (3/3), `b5c1` (6/6), and `b033` (1/1). The check uses complete half-stream sizes representable by the 16-bit length model.
 - A scan of every half-stream offset yielded zero complete records with the native FRAME-V1 length and kind fields. The next wire-side evidence needed is the outer encoder or decoder and its connection to the Lua response parser. Keep the retail TCP adapter pending until the existing samples validate its boundaries.
+
+## Owner capture of Europe → Asia → Europe, 2026-12-10
+
+- The owner supplied a 119.393-second Meta interface capture with 18,826 packets. DNS and SYNs place the first regional 3333 connections at frames 8179 (Europe), 11258 (Asia), and 13081 (Europe). Their corresponding TLS gate connections start at frames 8885, 11812, and 18490.
+- 3333 carries 26 closed connections. In all 25 with bytes in both directions, the last new client byte precedes the first server payload. One Asia request closes with zero server payload bytes. This order leaves no observed separate ClientFinish after a server response on the same 3333 connection.
+- Six C2S repeated-prefix groups give 20/20 held-out whole-stream length matches. Scanning the 51 nonempty reassembled half-streams found zero complete bare FRAME-V1 candidates. The 3333 opening also falls outside the native TCPStream framed-mode receive length range in each of these samples. The Lua method that selected the transport and the flow that carries the application handshake remain open.
+- The three 5443 sessions selected TLS 1.2 with cipher suite `0xc02f` and ALPN `http/1.1`. Rechecking the two prior CONNECT ServerHello records gave the same result. The earlier TLS 1.3 attribution was incorrect. The related plaintext TCP/80 traffic to the `sc` and `qa-sc` hosts uses the previously identified `/manifest/manifest.json` request path.

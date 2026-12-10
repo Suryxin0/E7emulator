@@ -4,7 +4,7 @@
 
 - The owner entered the lobby, switched from the primary Europe server to Asia, entered the lobby again, switched back to Europe, and entered the lobby again while the repaired capture was running.
 - Reviewed `local/gateway-capture-0abc7d5c6834416c8d171ef3922e85c2`. It contains 14 CONNECT streams, 12 TCP/3333 game streams, and two TCP/5443 gate streams. Both error logs are empty.
-- Both 5443 streams are complete TLS 1.3 exchanges with the same SNI and certificate chain, but different ClientHello randoms and encrypted application records. They represent separate gate sessions around the server switch.
+- Both 5443 streams are complete TLS 1.2 exchanges with the same SNI and certificate chain. Their ClientHello randoms and encrypted application records differ across the separate gate sessions around the server switch.
 - The 3333 set includes 12 complete streams, recurring client prefixes `b289` and `b5c1`, one `b865` opening, and a 207,512-byte server response stream.
 - Port 5443 is the TLS gate/control plane. Port 3333 is the encrypted game/application plane. The native `GatewayCryptoContext` evidence must be correlated with 3333, not with the standard TLS ServerHello on 5443.
 - No client binary, anti-cheat component, route, or server source was modified during this analysis.
@@ -282,3 +282,9 @@
 - Checked the latest 12 TCP/3333 connections. The length relation held in the three recurring-prefix groups with size variation (3/3, 6/6, 1/1), and the known native header had zero candidates in all 24 half-streams. The older PCAP reports reproduced their previous results.
 - The nine synthetic GatewayChecks passed. The STOVE wire layout, original client handshake, and first business response are still pending.
 - The GitHub repository API reported visibility `public` during the pre-push check. Keep this checkpoint in the local repository until private visibility is restored and verified.
+
+### Owner-supplied full capture, 2026-12-10
+
+- GitHub repository visibility was restored to private and verified through the repository API. The prior checkpoint `1c36ac0` was pushed and verified on `origin/main`.
+- Reviewed the new pcapng locally with TShark. DNS, SYN, FIN, ServerHello, ALPN, and reassembled TCP sequence coverage support E29 and E30. The raw capture and payloads remain local.
+- The active investigative gap is now the upstream application handshake parser and its transport. The 3333 sample shape is independently reproduced across both regions with zero new C2S bytes after the first response in every bidirectional connection.

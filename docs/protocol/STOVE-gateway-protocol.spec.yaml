@@ -95,7 +95,14 @@ capture_opening:
   repeated_prefix_matches: {capture_1_client_3b65: "10/10", capture_1_server_5b43: "1/1", capture_2_client_a5b4: "5/5"}
   targeted_capture_prefix_matches: {client_b289: "3/3", client_b5c1: "6/6", server_b033: "1/1"}
   limit: repeated-prefix length behavior supports an outer-envelope lead but does not identify the field meaning, the mask for a new prefix, nested message boundaries, or ServerHello fields
-  host_role_observation: live-a-star-epic uses TCP 3333 and live-a-gate-epic uses TLS 5443 in the targeted capture. The content and use of the TLS response are unresolved.
+  host_role_observation: Europe uses live-e-star-epic on TCP 3333 and live-e-gate-epic on TCP 5443. Asia uses the corresponding live-a hosts. The 5443 gate negotiated TLS 1.2 and HTTP/1.1 in the owner capture.
+  owner_capture:
+    evidence: [E29, E30]
+    tcp_3333_connections: 26
+    bidirectional_payload_connections: 25
+    connections_with_new_client_bytes_after_first_reply: 0
+    held_out_c2s_length_matches: "20/20"
+    complete_bare_frame_v1_candidates: 0
 
 client_binding:
   class: su.GatewayCryptoContext
@@ -143,7 +150,7 @@ unresolved:
     need: identify the encoder and decoder for the captured 3333 envelope and verify message boundaries against the saved half-streams
     blocking: true
   - item: ServerHello field encoding
-    need: trace the Lua response parser and correlate the named server_nonce and server_proof fields with a normal-session capture
+    need: trace the Lua response parser to establish which connection delivers server_nonce and server_proof and where the client sends its finish
     blocking: true
   - item: local peer-key injection
     need: make the client use the private server's public key and matching local key_id through the smallest configuration or client-patch path

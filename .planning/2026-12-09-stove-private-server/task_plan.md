@@ -6,7 +6,7 @@ Deliver a reproducible local E7 server for the selected Windows STOVE client, th
 
 ## Next Step
 
-The native registration identifies `su.GatewayCryptoContext` and its Lua methods. The latest TCP/3333 half-streams reproduce the four-byte opening length pattern and have zero complete bare FRAME-V1 header candidates. Locate the upstream Lua script or configuration that supplies the constructor inputs and the serializer that passes the parsed ServerHello to Lua. Validate the encoded field boundaries against existing TCP/3333 samples before implementing the transport adapter. The separate 5443 TLS flow is the gate/control plane.
+The native registration identifies `su.GatewayCryptoContext` and its Lua methods. In the Europe → Asia → Europe capture, all 25 bidirectional TCP/3333 connections have all client payload bytes before the first server response. The regional TCP/5443 gate connections use TLS 1.2 and HTTP/1.1. Locate the Lua logic that supplies the constructor and `acceptServerHello` inputs, then establish which transport carries the application handshake and where ClientFinish is sent. Use the existing captures to validate field boundaries before implementing the retail transport adapter.
 
 ## Current Phase
 
