@@ -13,6 +13,8 @@ foreach (var scenario in Enum.GetValues<Scenario>())
     await CheckAsync(identity, scenario);
     Console.WriteLine($"PASS {scenario}");
 }
+await TcpRequestChecks.RunAsync();
+Console.WriteLine("PASS TcpRequestLoopback");
 
 static async Task CheckAsync(Key identity, Scenario scenario)
 {

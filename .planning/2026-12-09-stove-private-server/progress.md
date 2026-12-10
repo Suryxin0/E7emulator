@@ -288,3 +288,10 @@
 - GitHub repository visibility was restored to private and verified through the repository API. The prior checkpoint `1c36ac0` was pushed and verified on `origin/main`.
 - Reviewed the new pcapng locally with TShark. DNS, SYN, FIN, ServerHello, ALPN, and reassembled TCP sequence coverage support E29 and E30. The raw capture and payloads remain local.
 - The active investigative gap is now the upstream application handshake parser and its transport. The 3333 sample shape is independently reproduced across both regions with zero new C2S bytes after the first response in every bidirectional connection.
+
+### TCPRequest envelope and payload verification, 2026-12-10
+
+- Reused the isolated read-only Ghidra project to compare TCPRequest and TCPRequestV2 workers and verify the common 24-bit length readers. Added hash-pinned native checks to the capture analysis tool.
+- Added optional MessagePack and LZ4 validation to the same tool. It reports format counts. Captured values remain local.
+- The four captures gave 111/111 exact native length matches, 56/56 whole request maps, and 55/55 whole response maps. Synthetic checks covered retransmission overlap, TCP coverage gaps, truncation, an incorrect decompressed size, and MessagePack trailing bytes.
+- Added `TcpRequestCodec` in C# with hash-pinned mask loading, stream reads, and LZ4 response framing. `E7.GatewayChecks` passed the new synthetic TCP loopback scenario and all nine existing gateway scenarios. The production listener and original-client acceptance remain pending.

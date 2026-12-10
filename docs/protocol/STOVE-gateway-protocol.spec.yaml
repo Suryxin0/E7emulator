@@ -1,7 +1,7 @@
 meta:
   project_name: E7Emulator
   protocol: STOVE GatewayCryptoContext
-  spec_version: "0.2"
+  spec_version: "0.3"
   updated_at: "2026-12-10"
 
 project:
@@ -83,9 +83,39 @@ crypto:
   validation: static native data flow and two local independent implementations
 
 serialize:
-  format: unknown
+  format: unknown for the native GatewayCryptoContext handshake
   evidence: [E08, E13]
   confidence: low
+
+tcp_request_business:
+  transport: TCP/3333
+  evidence: [E30, E31, E32]
+  envelope:
+    size: 4
+    fields:
+      - {name: mask_seed, offset: 0, encoding: uint8}
+      - {name: payload_size, offset: 1, size: 3, encoding: uint24_be}
+    mask: For a nonzero seed the native rolling XOR starts at byte 1 and continues across the payload. Seed zero leaves the bytes unchanged.
+    build_reference: Pinned executable E01 and the request-mask reader in tools/check_gateway_lengths.py.
+  client_payload:
+    encoding: MessagePack map
+    observed_keys: [cmd, params, path, cookie]
+    notes: The observed login-related requests omit the cookie field.
+  server_payload:
+    prefix_size: 8
+    fields:
+      - {name: decompressed_size, offset: 0, size: 4, encoding: uint32_le}
+      - {name: compressed_size, offset: 4, size: 4, encoding: uint32_le}
+    body: Raw LZ4 block containing one MessagePack map after decompression.
+  validation:
+    envelope_length_matches: "111/111"
+    request_maps: "56/56"
+    response_maps: "55/55"
+    tcp_request_v2_client_seed_matches: "0/56"
+  implementation:
+    codec: src/E7.Server/Gateway/TcpRequestCodec.cs
+    verification: synthetic TCP loopback in E7.GatewayChecks
+    original_client_acceptance: pending
 
 capture_opening:
   evidence: [E24, E25, E28]
@@ -94,7 +124,7 @@ capture_opening:
   completeness: all 36 TCP/3333 half-streams across both captures have a recorded start, end, and continuous sequence coverage
   repeated_prefix_matches: {capture_1_client_3b65: "10/10", capture_1_server_5b43: "1/1", capture_2_client_a5b4: "5/5"}
   targeted_capture_prefix_matches: {client_b289: "3/3", client_b5c1: "6/6", server_b033: "1/1"}
-  limit: repeated-prefix length behavior supports an outer-envelope lead but does not identify the field meaning, the mask for a new prefix, nested message boundaries, or ServerHello fields
+  limit: The historical prefix grouping is an empirical check. The native 24-bit length model is under tcp_request_business.
   host_role_observation: Europe uses live-e-star-epic on TCP 3333 and live-e-gate-epic on TCP 5443. Asia uses the corresponding live-a hosts. The 5443 gate negotiated TLS 1.2 and HTTP/1.1 in the owner capture.
   owner_capture:
     evidence: [E29, E30]
@@ -109,7 +139,7 @@ client_binding:
   evidence: [E15, E27]
   methods:
     new: {arguments: [key_id, server_public_key_raw]}
-    createClientHello: {}
+    createClientHello: {arguments: [protocol_version, suite]}
     acceptServerHello: {arguments: [protocol_version, suite, key_id, server_nonce, server_proof]}
   calling_script: unknown
 
@@ -146,8 +176,8 @@ state_machine:
 opcodes: []
 
 unresolved:
-  - item: outer TCP frame layout
-    need: identify the encoder and decoder for the captured 3333 envelope and verify message boundaries against the saved half-streams
+  - item: local TCPRequest adapter
+    need: connect the verified codec to an application handler and a loopback listener
     blocking: true
   - item: ServerHello field encoding
     need: trace the Lua response parser to establish which connection delivers server_nonce and server_proof and where the client sends its finish
@@ -156,7 +186,7 @@ unresolved:
     need: make the client use the private server's public key and matching local key_id through the smallest configuration or client-patch path
     blocking: true
   - item: first business request/response
-    need: capture a client-accepted post-handshake request and response
+    need: demonstrate an original client receiving and accepting a local test response through the observed TCPRequest path
     blocking: true
 
 implementation:

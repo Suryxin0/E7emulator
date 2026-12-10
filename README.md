@@ -4,7 +4,7 @@
 
 现有实机研究针对 STOVE 版，已将原版客户端的一条启动连接送达本地 TCP 监听器。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
 
-当前主线是 STOVE 原版业务协议接入与冷离线进入本地大厅两道独立阶段门。已有 `GatewayCryptoContext` 静态分析、两轮 TCP 3333 采样和一次欧服/亚服/欧服切换捕获。客户端本地密钥配置入口、首次 ServerHello 完整格式和本地 TCP 3333 服务仍待完成。[当前 STOVE 专项计划](.planning/2026-12-09-stove-private-server/task_plan.md) · [当前研究发现](.planning/2026-12-09-stove-private-server/findings.md) · [最新交接文档](docs/research/交接文档-2026-12-10.md)
+当前主线是 STOVE 原版业务协议接入与冷离线进入本地大厅。TCP 3333 的 `TCPRequest` 封装及 MessagePack/LZ4 业务格式已通过四份抓包验证，C# 编解码器已通过合成报文环回测试。原版客户端仍待接入本地监听器。`GatewayCryptoContext` 的实际调用链和握手承载连接仍待定位。[当前 STOVE 专项计划](.planning/2026-12-09-stove-private-server/task_plan.md) · [当前研究发现](.planning/2026-12-09-stove-private-server/findings.md) · [最新交接文档](docs/research/交接文档-2026-12-10.md)
 
 已从大号 STOVE 设置库的旧记录重建冒险 7-1 的战斗快照，用两份构建 23 资源核对了三波敌人与经验，并在隔离的历史 Lua 恢复函数中读回四名英雄的战斗状态。当前 Windows 客户端的续战、通关与发奖仍待验证。[天空追击者之路的战斗记录](docs/research/STOVE-PC-冒险7-1战斗恢复.md)
 

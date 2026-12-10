@@ -6,7 +6,7 @@ Deliver a reproducible local E7 server for the selected Windows STOVE client, th
 
 ## Next Step
 
-The native registration identifies `su.GatewayCryptoContext` and its Lua methods. In the Europe → Asia → Europe capture, all 25 bidirectional TCP/3333 connections have all client payload bytes before the first server response. The regional TCP/5443 gate connections use TLS 1.2 and HTTP/1.1. Locate the Lua logic that supplies the constructor and `acceptServerHello` inputs, then establish which transport carries the application handshake and where ClientFinish is sent. Use the existing captures to validate field boundaries before implementing the retail transport adapter.
+Match the earliest observed business request to its response schema, then connect the tested TCPRequest codec to a loopback listener for a local business response. The envelope, MessagePack requests, and LZ4-compressed MessagePack responses passed capture checks and the codec passed a synthetic loopback exchange. The GatewayCryptoContext caller and transport remain open.
 
 ## Current Phase
 
@@ -31,14 +31,16 @@ Phase 2: STOVE gateway and first local business response
 - [x] Establish the semantic names `server_nonce` (32 bytes) and `server_proof` (16 bytes) from the binary's Lua binding signatures and native checks.
 - [x] Recover the native authenticated record layout, kind values, sequence field, and tag placement from the paired parser/writer.
 - [x] Verify the Lua binding registration and compare the native record layout with the latest saved TCP/3333 half-streams.
-- [ ] Map `server_nonce` and `server_proof` to their encoded positions in the ServerHello TCP response.
+- [x] Validate the observed TCPRequest envelope and business payload formats against four saved captures.
+- [x] Implement the TCPRequest codec and verify request and response handling with synthetic fixtures.
+- [ ] Connect the codec to the local listener and verify one original-client business response.
+- [ ] Identify the application ServerHello transport and map the encoded nonce and proof fields.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.
 - [x] Establish initial directional sequence values from crypto-state initialization. Both counters start at 1.
 - [x] Validate the STOVE handshake and frame model with executable protocol tests on the target Windows environment.
 - [ ] Implement the client injection method for a private-server keypair and matching local `key_id`.
-- [ ] Implement the smallest local TCP gateway handshake and frame decoder.
-- [ ] Redirect the STOVE business connection to the local gateway and record one real decoded request and a client-accepted response.
+- [ ] Establish where the native GatewayCryptoContext handshake is used before integrating the existing handshake and frame model with a transport.
 - **Status:** in_progress
 
 ### Targeted capture checkpoint
