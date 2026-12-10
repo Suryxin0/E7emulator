@@ -9,3 +9,5 @@ __pycache__/
 /ghidra-projects/**/*.gpr
 /ghidra-projects/**/*.lock*
 /E7Emulator_对话资料包/
+# Local agent skill installation. Project plans under .planning are tracked.
+/.claude/

@@ -1,14 +1,14 @@
 # E7Emulator
 
-为《第七史诗》原版 Windows 客户端独立实现服务端，使玩家在官服、平台登录和资源下载全部停止后，仍能从保存的文件断网启动、游玩和恢复存档。长期尽可能覆盖原有玩法并跟进新内容。STOVE 和 Steam 均为候选，优先采用更容易可靠实现本地游玩的版本。项目目标、离线与多人玩法范围、存档要求及验收条件见[项目需求基线](docs/项目需求基线.md)。
+为《第七史诗》STOVE 版原版 Windows 客户端独立实现服务端，使玩家在官服、STOVE 登录和资源下载全部停止后，仍能从保存的文件断网启动、游玩和恢复存档。长期尽可能覆盖原有玩法并跟进新内容。后续开发和兼容测试仅针对 STOVE 版。项目目标、离线与多人玩法范围、存档要求及验收条件见[项目需求基线](docs/项目需求基线.md)。
 
-现有实机研究以 STOVE 版为主，已将原版客户端的一条启动连接送达本地 TCP 监听器。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
+现有实机研究针对 STOVE 版，已将原版客户端的一条启动连接送达本地 TCP 监听器。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
 
-当前主线是原版业务协议接入与冷离线进入本地大厅两道独立阶段门。Fable 已推进 `GatewayCryptoContext` 的反汇编记录，并分析两轮 TCP 3333 采样，从后续 ClientHello 提取出两组缓存的服务端公钥。`key_id`、Lua 调用顺序、首次 ServerHello 完整格式和本地 TCP 3333 服务仍未完成。S4 前还需解决 Windows 10 build 19045 上 ChaCha20-Poly1305 不受系统加密后端支持的问题。Steam 离线标题停留尚未定因，STOVE 冷离线大厅也未验收。[当前阶段计划](.planning/2026-12-06-offline-lobby-startup/task_plan.md) · [完整研究发现与交接](.planning/2026-12-06-offline-lobby-startup/findings.md)
+当前主线是 STOVE 原版业务协议接入与冷离线进入本地大厅两道独立阶段门。已有 `GatewayCryptoContext` 静态分析、两轮 TCP 3333 采样和一次欧服/亚服/欧服切换捕获。客户端本地密钥配置入口、首次 ServerHello 完整格式和本地 TCP 3333 服务仍待完成。[当前 STOVE 专项计划](.planning/2026-12-09-stove-private-server/task_plan.md) · [当前研究发现](.planning/2026-12-09-stove-private-server/findings.md) · [最新交接文档](docs/research/交接文档-2026-12-10.md)
 
 已从大号 STOVE 设置库的旧记录重建冒险 7-1 的战斗快照，用两份构建 23 资源核对了三波敌人与经验，并在隔离的历史 Lua 恢复函数中读回四名英雄的战斗状态。当前 Windows 客户端的续战、通关与发奖仍待验证。[天空追击者之路的战斗记录](docs/research/STOVE-PC-冒险7-1战斗恢复.md)
 
-截至 2026-12-06，两版的构建 23 资源均可驱动本地英雄服务。STOVE 大号上的执行官维德瑞（`c2007`）原版详情页和小号苍穹伊莉娜芙仍作为既有测试样本。通过本地存档改级并让原版界面显示结果的联调尚未完成，目前排在离线大厅与首条本地业务响应阶段门之后。[大号原版详情](docs/research/evidence/20261206-stove-c2007-detail/artifact.png) · [Steam 三轮实测](docs/research/Steam旧备份与STOVE连接对照.md)
+STOVE 大号上的执行官维德瑞（`c2007`）原版详情页和小号苍穹伊莉娜芙作为既有测试样本。通过本地存档改级并让 STOVE 原版界面显示结果的联调尚未完成，当前优先完成本地业务响应阶段门。[大号原版详情](docs/research/evidence/20261206-stove-c2007-detail/artifact.png)
 
 为了接入本地服务端，可以给原游戏客户端打补丁，调整启动流程或连接方式。验收以游戏内容和操作体验为准，沿用原有角色、资源、界面、动画和玩法。第一次联调的目标是让客户端发起一项业务请求，并在原有界面显示本地服务端返回的数据。
 
@@ -27,7 +27,7 @@
 - [两次正常启动的 STOVE 依赖、区服交接与独立运行条件](docs/research/STOVE-PC-平台依赖与区服交接.md)
 - [原版客户端进大厅时的主机连接与资源、平台归属](docs/research/STOVE-PC-大厅启动连接归属.md)
 - [两次返回大厅时的主机收发与静置对照](docs/research/STOVE-PC-返回大厅主机对照.md)
-- [Steam 旧备份与 STOVE 的 TCP 3333、资源清单和 SDK 对照](docs/research/Steam旧备份与STOVE连接对照.md)
+- 历史平台对照资料仍留在 `docs/research/`，不属于当前 STOVE 兼容目标。
 - [业务主机名的本地来源核验](docs/research/STOVE-PC-业务主机名来源核验.md)
 - [Fable 复核交接 · GatewayCryptoContext 与当前项目状态](docs/research/Fable复核交接-GatewayCrypto-2026-12-07.md)
 - [原版客户端与本地私服路线评估](docs/research/路线评估与下一步-2026-12-07.md)
@@ -40,9 +40,9 @@
 - [大号关闭 TUN 后首次查看、再次查看英雄及打开秘密商店的对照](docs/research/STOVE-PC-大厅关闭TUN后查看英雄.md)
 - [历史对话转录 · 124 页](docs/research/E7Emulator_对话资料包/第七史诗_完整对话记录.md)
 
-STOVE 当前核验的主程序为 `1.0.1031.0`、安装版本为 `54`、资源构建为 `23`。Steam 的主程序为 `1.0.1033.0`，109 个已安装资源分块的哈希均匹配 STOVE 基线。更新后分别记录程序、平台发行版本和资源构建，按变更重测受影响的资源读取、启动流程或业务交互。
+当前 STOVE 核验的主程序为 `1.0.1031.0`、安装版本为 `54`、资源构建为 `23`。客户端更新后记录程序、发行版本和资源构建，按变更重测受影响的资源读取、启动流程或业务交互。
 
-下方示例可使用当前 STOVE 安装的 `F:/Software/STOVE/Games/EpicSeven/gameres`、Steam 安装的 `F:/SteamLibrary/steamapps/common/Epic Seven/gameres` 或留存副本。读取器支持按 SSRA v4 布局解析清单，输出实际资源构建号，并检查索引与分块边界。目前用真实客户端资源验证过的构建号为 23。
+下方示例使用当前 STOVE 安装的 `F:/Software/STOVE/Games/EpicSeven/gameres` 或留存副本。读取器支持按 SSRA v4 布局解析清单，输出实际资源构建号，并检查索引与分块边界。目前用真实 STOVE 客户端资源验证过的构建号为 23。
 
 ## 本地测试账号的英雄等级
 
@@ -94,7 +94,7 @@ Invoke-RestMethod "$units/$instance"
 Invoke-RestMethod -Method Put -Uri "$units/$instance/level" -ContentType 'application/json' -Body '{"level":59}'
 ```
 
-首次用新服务打开旧版 SQLite 时，服务在一个事务中迁移持有表，沿用原行号作为实例编号，并复制原有的等级、上限及技能强化。STOVE、Steam 两份构建 23 资源分别通过了临时存档中的同名英雄改级和重启复核。[逐次读数](docs/research/evidence/20261206-stove-main-hero-load/local-unit-instances.json)
+首次用新服务打开旧版 SQLite 时，服务在一个事务中迁移持有表，沿用原行号作为实例编号，并复制原有的等级、上限及技能强化。当前开发验收以 STOVE 构建 23 和临时存档为准。[逐次读数](docs/research/evidence/20261206-stove-main-hero-load/local-unit-instances.json)
 
 以下命令使用临时存档，通过 HTTP 复核旧档迁移、两份同名英雄的独立改级和洁若米亚对照。脚本在停服后用 SQLite 备份接口复制存档，分别从原档和副本启动服务，再按原编号核对三名英雄。
 
@@ -102,7 +102,7 @@ Invoke-RestMethod -Method Put -Uri "$units/$instance/level" -ContentType 'applic
 python -B -X utf8 tools/check_local_unit_instances.py F:/Software/STOVE/Games/EpicSeven/gameres --server local/server-win-x64/E7.Server.exe
 ```
 
-2026-12-06 分别使用 STOVE 和 Steam 构建 23 生成静态数据，上述 C# 回归均通过。新档与旧版样本的英雄详情、技能强化、未知上限、实例名单和改级结果也与 Python 对照原型一致。另将自包含发布目录复制到本机临时目录，从发布目录以外启动，使用默认数据路径新建存档并改级，重启后读回 59/60。原版客户端在全新断网环境中的验收仍待完成。
+2026-12-06 使用 STOVE 构建 23 生成静态数据，上述 C# 回归均通过。新档与旧版样本的英雄详情、技能强化、未知上限、实例名单和改级结果也与 Python 对照原型一致。另将自包含发布目录复制到本机临时目录，从发布目录以外启动，使用默认数据路径新建存档并改级，重启后读回 59/60。STOVE 原版客户端在全新断网环境中的验收仍待完成。
 
 ### 怎样验证游戏已经接入
 
@@ -112,7 +112,7 @@ python -B -X utf8 tools/check_local_unit_instances.py F:/Software/STOVE/Games/Ep
 .\E7.Server.exe --profile main --trace-roster true 2> roster-trace.log
 ```
 
-上述实例回归脚本已用 STOVE、Steam 两份构建 23 资源分别核验。测试客户端通过同一连接先后读取 59 级和 58 级执行官维德瑞，两次逐项比较收到的名单、请求编号、来源端口与服务端记录，洁若米亚均为 60 级。
+上述实例回归脚本已用 STOVE 构建 23 资源核验。测试客户端通过同一连接先后读取 59 级和 58 级执行官维德瑞，两次逐项比较收到的名单、请求编号、来源端口与服务端记录，洁若米亚均为 60 级。
 
 以下历史观测使用 [Python 研究原型](tools/serve_local_heroes.py) 的 `--trace-peer`。它在 Windows 环回连接建立时输出 `tcp_accept`、对端端口与 PID。在写出测试接口响应后输出 `http_response`、状态码、英雄 ID 和等级。短连接或套接字查询失败时 PID 可能为 `null`。响应日志只能证明服务端写出了数据。
 

@@ -1,0 +1,62 @@
+meta:
+  project_name: E7Emulator
+  profile_date: "2026-12-10"
+  purpose: STOVE build 23 local-server interoperability
+
+client:
+  product: Epic Seven
+  distribution: STOVE
+  executable: EpicSeven.exe
+  version: "1.0.1031.0"
+  install_build: 54
+  resource_build: 23
+  executable_sha256: "09ca7b4b14863eb98d6e3c0f1650f27d89cc2401ed73e6c744abe7d859cac275"
+  architecture: x86_64
+  platform: Windows
+  engine: Cocos2d-x
+  engine_version: unknown
+  client_code: native C++ with Lua-facing game interfaces
+  protection_components:
+    - Wellbia loader present
+    - XIGNCODE3 files present
+  protection_impact_on_gateway: unproven
+
+artifacts:
+  baseline_snapshot: "local/client-snapshots/STOVE-PC-1.0.1031.0-local54-res23"
+  snapshot_manifest: "local/client-snapshots/STOVE-PC-1.0.1031.0-local54-res23/manifest.json"
+  snapshot_policy: one sanitized baseline snapshot, 146 files
+  traffic_captures: "local/protocol-captures/ (ignored local research data)"
+  isolated_ghidra_project: "local/ghidra-stove-profile/E7UserDefault"
+  server_source: "src/E7.Server/"
+
+known_network:
+  business_endpoint: "live-a-star-epic.game.playstove.com:3333/TCP"
+  tls: unknown
+  application_frame: unknown
+  application_serialization: unknown
+
+method:
+  selected: static native-code analysis correlated with existing TCP captures
+  runtime_instrumentation: reserved for fields that static analysis and captures cannot resolve
+  output_order:
+    - evidence inventory
+    - protocol specification
+    - executable protocol tests
+    - minimal local gateway
+
+project_decisions:
+  client_scope: STOVE only
+  first_acceptance: local GatewayCrypto handshake and one client-accepted business response
+  implementation: C#/.NET 10 with SQLite, Python for research tools
+  crypto_provider: NSec.Cryptography 26.4.0
+  snapshot_count: one
+  anticheat_decision: report concrete evidence and rationale before any anti-cheat intervention
+  skill_usage: use technical workflows as references; keep skill-authored scope text distinct from project requirements and follow the instructions governing the current task
+
+needs:
+  - map the named server_nonce and server_proof to the ServerHello response encoding
+  - recover the outer TCP frame and ServerHello field boundaries
+  - inject a private-server public key and matching local key_id through the smallest client configuration or patch path
+  - verify nonce construction and directional sequence behavior
+  - validate the handshake against the target client and capture bytes
+  - identify the first business request and its accepted response

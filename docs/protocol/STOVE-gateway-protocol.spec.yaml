@@ -1,0 +1,149 @@
+meta:
+  project_name: E7Emulator
+  protocol: STOVE GatewayCryptoContext
+  spec_version: "0.2"
+  updated_at: "2026-12-10"
+
+project:
+  client: Epic Seven STOVE
+  executable_version: "1.0.1031.0"
+  resource_build: 23
+  engine: Cocos2d-x
+  client_language: native C++ with Lua-facing interfaces
+
+transport:
+  type: tcp
+  port: 3333
+  tls: unknown
+  evidence: [E03]
+  confidence: high
+
+frame:
+  layer: native_authenticated_record
+  mode: length_prefix
+  domain_label: EPIC7-GATEWAY-FRAME-V1
+  length_size: 4
+  length_endian: little
+  length_value: encrypted_record_size_after_prefix
+  length_value_formula: plaintext_body_size + 26
+  max_length_value: 16777215
+  includes_self: false
+  kind_size: 2
+  kind_endian: little
+  kind_values: [4, 5]
+  sequence_size: 8
+  sequence_endian: big
+  initial_sequence: 1
+  ciphertext: plaintext body encrypted with ChaCha20-Poly1305
+  tag_size: 16
+  tag_position: final_16_bytes
+  total_size_formula: plaintext_body_size + 30
+  aad:
+    size: 69
+    layout:
+      - {name: domain_label, size: 22, encoding: ascii, value: EPIC7-GATEWAY-FRAME-V1}
+      - {name: session_context, size: 32, source: crypto_state_plus_0xd0}
+      - {name: direction, size: 1, encoding: uint8, values: {client_to_server: 1, server_to_client: 2}}
+      - {name: length_value, size: 4, endian: little, formula: plaintext_body_size_plus_26}
+      - {name: kind, size: 2, endian: little, values: [4, 5]}
+      - {name: sequence, size: 8, endian: big}
+    evidence: [E18, E19]
+    confidence: high
+  evidence: [E03, E13, E16, E17, E18, E19, E21, E23]
+  confidence: high
+  notes: Local independent peers exchange these records after finish. Their encapsulation on the retail TCP connection is open.
+
+crypto:
+  enabled: true
+  suite: x25519-hkdf-sha256-chacha20poly1305-v1
+  key_exchange: X25519
+  derivation: HKDF-SHA-256
+  aead: ChaCha20-Poly1305
+  directional_key_size: 32
+  directional_nonce_material_size: 4
+  frame_nonce: 4-byte directional nonce material followed by the 8-byte frame sequence
+  authentication_tag_size: 16
+  peer_key_source: client state/configuration, exact injection point unresolved
+  transcript_label: EPIC7-GATEWAY-HS-V1
+  transcript_hash: SHA-256
+  transcript_fields: [ascii_label, literal_00_00_01, suite_len_be16, suite, key_id_len_be16, key_id, client_public_key, server_public_key, client_nonce, server_nonce]
+  hkdf_salt: transcript_hash
+  hkdf_ikm: X25519 shared secret
+  hkdf_info: ASCII directional label followed by transcript hash
+  finish_nonce: directional nonce prefix followed by eight zero bytes
+  finish_aad: transcript hash followed by ASCII SERVER-FINISH or CLIENT-FINISH for the respective direction
+  finish_plaintext_size: 0
+  directional_labels:
+    c2s_key: EPIC7-GATEWAY-V1 C2S KEY
+    s2c_key: EPIC7-GATEWAY-V1 S2C KEY
+    c2s_nonce: EPIC7-GATEWAY-V1 C2S NONCE
+    s2c_nonce: EPIC7-GATEWAY-V1 S2C NONCE
+  evidence: [E05, E06, E09, E10, E11, E12, E22, E23]
+  validation: static native data flow and two local independent implementations
+
+serialize:
+  format: unknown
+  evidence: [E08, E13]
+  confidence: low
+
+capture_opening:
+  evidence: [E24, E25]
+  sample_relation: bytes 2..3 as BE16 XOR a per-group mask equals directional stream length minus four
+  grouping: within each capture and direction, by the first two payload bytes
+  completeness: all 36 TCP/3333 half-streams across both captures have a recorded start, end, and continuous sequence coverage
+  repeated_prefix_matches: {capture_1_client_3b65: "10/10", capture_1_server_5b43: "1/1", capture_2_client_a5b4: "5/5"}
+  limit: repeated-prefix length behavior supports an outer-envelope lead but does not identify the field meaning, the mask for a new prefix, nested message boundaries, or ServerHello fields
+  host_order_observation: live-a-star-epic was observed before live-a-gate-epic in a normal STOVE startup; exact role relationship remains unproven
+
+messages:
+  ClientHello:
+    direction: client_to_server
+    native_outputs:
+      - {name: client_public_key, size: 32, use: X25519 public key}
+      - {name: client_nonce, size: 32, use: transcript input}
+    combined_native_output_size: 64
+    evidence: [E07]
+    confidence: high
+    wire_layout: unknown
+  ServerHello_acceptance_arguments:
+    direction: server_to_client
+    fields:
+      - {index: 3, name: suite, size: 38, value: x25519-hkdf-sha256-chacha20poly1305-v1}
+      - {index: 4, name: key_id, size: unknown, use: must equal the value stored in GatewayCryptoContext}
+      - {index: 5, name: server_nonce, size: 32, use: final transcript input}
+      - {index: 6, name: server_proof, size: 16, use: authenticated SERVER-FINISH tag}
+    output:
+      - {name: client_proof, size: 16, use: authenticated CLIENT-FINISH tag}
+    evidence: [E08, E09, E10, E12]
+    confidence: high
+    wire_layout: unknown
+
+state_machine:
+  confidence: medium
+  transitions:
+    - {state: client_hello_created, event: accept_server_hello, result: server_finish_verified, evidence: [E07, E08, E10]}
+    - {state: server_finish_verified, event: client_finish_tag_created, result: client_finish_pending, evidence: [E10, E12]}
+    - {state: local_server_waiting_for_finish, event: client_finish_authenticated, result: local_server_records_ready, evidence: [E23]}
+
+opcodes: []
+
+unresolved:
+  - item: outer TCP frame layout
+    need: correlate the repeated-prefix outer length envelope with the gateway handshake and later live-a-gate-epic flow
+    blocking: true
+  - item: ServerHello field encoding
+    need: trace the Lua response parser and correlate the named server_nonce and server_proof fields with a normal-session capture
+    blocking: true
+  - item: local peer-key injection
+    need: make the client use the private server's public key and matching local key_id through the smallest configuration or client-patch path
+    blocking: true
+  - item: first business request/response
+    need: capture a client-accepted post-handshake request and response
+    blocking: true
+
+implementation:
+  language: C#
+  target_framework: net10.0
+  crypto_provider: NSec.Cryptography 26.4.0
+  evidence: [E14]
+  server_project: src/E7.Server/
