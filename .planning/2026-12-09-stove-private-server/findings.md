@@ -177,3 +177,8 @@
 - Verified all 56 requests as whole MessagePack maps. The top-level keys in the owner capture are `cmd`, `params`, `path` and an optional `cookie`. Verified all 55 responses as an 8-byte size header plus a raw LZ4 block decompressing to one MessagePack map of the declared size.
 - In the old Lua reference, `encrypt_info` feeds a resource database update. Four lobby responses in the owner capture have the same field and member names. This is a lead for resource processing with historical Lua evidence. The GatewayCryptoContext caller and application handshake remain unidentified.
 - The first local business adapter can now be verified against synthetic TCPRequest fixtures. Original client acceptance remains the next experimental milestone.
+
+## First local diagnostic response
+
+- Paired the first request and response in five startup sequences across three PCAPs. All use `/api/stove_req_get_character`. The response schema has three top-level fields, `res`, `server_time` and `response`. The `response` map contains the character lookup result.
+- The historical Lua handler in `game/18.lua` passes a response containing a nonzero `return_code` and a `return_message` to the STOVE error dialog. The probe uses a synthetic error to verify that the client can consume the business response. Confirmation requires the local message to appear in the build-23 client.

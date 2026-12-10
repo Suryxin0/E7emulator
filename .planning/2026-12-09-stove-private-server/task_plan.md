@@ -6,7 +6,7 @@ Deliver a reproducible local E7 server for the selected Windows STOVE client, th
 
 ## Next Step
 
-Match the earliest observed business request to its response schema, then connect the tested TCPRequest codec to a loopback listener for a local business response. The envelope, MessagePack requests, and LZ4-compressed MessagePack responses passed capture checks and the codec passed a synthetic loopback exchange. The GatewayCryptoContext caller and transport remain open.
+Run the build-23 client with the local TCPRequest probe. The probe recognizes the first observed startup command, `stove_req_get_character`, and returns a synthetic application error. Its local listener and CONNECT relay pass synthetic tests. A client dialog displaying the local message will establish that the client consumed the response. The GatewayCryptoContext caller and transport remain open.
 
 ## Current Phase
 
@@ -33,13 +33,15 @@ Phase 2: STOVE gateway and first local business response
 - [x] Verify the Lua binding registration and compare the native record layout with the latest saved TCP/3333 half-streams.
 - [x] Validate the observed TCPRequest envelope and business payload formats against four saved captures.
 - [x] Implement the TCPRequest codec and verify request and response handling with synthetic fixtures.
-- [ ] Connect the codec to the local listener and verify one original-client business response.
+- [x] Connect the codec to a loopback listener and verify the synthetic character lookup response and CONNECT relay.
+- [ ] Verify the original client displays the local character lookup diagnostic.
 - [ ] Identify the application ServerHello transport and map the encoded nonce and proof fields.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.
 - [x] Establish initial directional sequence values from crypto-state initialization. Both counters start at 1.
 - [x] Validate the STOVE handshake and frame model with executable protocol tests on the target Windows environment.
-- [ ] Implement the client injection method for a private-server keypair and matching local `key_id`.
+- [ ] Locate the Lua caller and its source of `key_id` and service public key inputs.
+- [ ] Generate a local X25519 keypair and matching `key_id`, then verify the client can adopt them for the local handshake if needed.
 - [ ] Establish where the native GatewayCryptoContext handshake is used before integrating the existing handshake and frame model with a transport.
 - **Status:** in_progress
 

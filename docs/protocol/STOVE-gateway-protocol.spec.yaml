@@ -114,8 +114,17 @@ tcp_request_business:
     tcp_request_v2_client_seed_matches: "0/56"
   implementation:
     codec: src/E7.Server/Gateway/TcpRequestCodec.cs
-    verification: synthetic TCP loopback in E7.GatewayChecks
+    local_probe: src/E7.Server/Gateway/StoveProbe.cs
+    verification: synthetic TCP loopback in E7.GatewayChecks and independent synthetic MessagePack/LZ4 exchange through the probe and CONNECT relay
     original_client_acceptance: pending
+  character_lookup:
+    evidence: [E33]
+    command: stove_req_get_character
+    path: /api/stove_req_get_character
+    request_fields: {cmd: string, path: string, params: map}
+    observed_response_fields: {res: string, server_time: integer, response: map}
+    observed_result_fields: [character_info_list, id, nickname_no, password, return_code, return_message, world_id]
+    test_response: Nested return_code -2 and the local probe message exercise the application error branch.
 
 capture_opening:
   evidence: [E24, E25, E28]
@@ -176,9 +185,6 @@ state_machine:
 opcodes: []
 
 unresolved:
-  - item: local TCPRequest adapter
-    need: connect the verified codec to an application handler and a loopback listener
-    blocking: true
   - item: ServerHello field encoding
     need: trace the Lua response parser to establish which connection delivers server_nonce and server_proof and where the client sends its finish
     blocking: true

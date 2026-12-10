@@ -1,7 +1,20 @@
 using System.Net;
 using System.Text.Json;
 using E7.Server;
+using E7.Server.Gateway;
 using Microsoft.Data.Sqlite;
+
+if (args is ["--stove-probe", string executablePath])
+{
+    using var shutdown = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, signal) =>
+    {
+        signal.Cancel = true;
+        shutdown.Cancel();
+    };
+    await StoveProbe.RunAsync(TcpRequestCodec.FromClientExecutable(executablePath), shutdown.Token);
+    return;
+}
 
 var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
 var config = builder.Configuration;

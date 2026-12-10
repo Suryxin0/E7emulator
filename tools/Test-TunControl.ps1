@@ -1,15 +1,26 @@
 <# Check a second Windows TUN. -GameProbe observes one new game TCP connection. #>
 [CmdletBinding()]
-param([switch]$CheckConfig, [switch]$GameProbe)
+param(
+    [switch]$CheckConfig,
+    [switch]$GameProbe,
+    [switch]$StoveProbe,
+    [ValidateSet('Asia', 'Europe')][string]$Region = 'Asia'
+)
 
 $ErrorActionPreference = 'Stop'
+if ($StoveProbe) {
+    $GameProbe = $true
+    if (Get-Process -Name EpicSeven -ErrorAction SilentlyContinue) {
+        throw 'Close Epic Seven before starting the local response test.'
+    }
+}
 $core = 'F:\Software\maoxiong-vpn\data\flutter_assets\assets\mihomo\current\mihomo-windows-amd64-v1.exe'
 $runId = [Guid]::NewGuid().ToString('N')
 $adapter = 'E7Route' + $runId.Substring(0, 8)
 $subnet = '192.0.2.0/30'
 $controlAddress = '192.0.2.2'
 $target = $controlAddress
-$targetName = 'live-a-star-epic.game.playstove.com'
+$targetName = if ($Region -eq 'Europe') { 'live-e-star-epic.game.playstove.com' } else { 'live-a-star-epic.game.playstove.com' }
 $hostRoute = $null
 $listen = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
 $client = $null
@@ -29,6 +40,38 @@ function Get-GameTarget {
         throw 'Current DNS and the verified VPN fake-IP mapping do not agree on a single test address.'
     }
     return $confirmed
+}
+
+function Invoke-StoveProbeRelay($proxyPeer, $expectedIp, $expectedName) {
+    $proxyPeer.ReceiveTimeout = 5000
+    $proxyStream = $proxyPeer.GetStream()
+    $header = [Text.StringBuilder]::new()
+    do {
+        $next = $proxyStream.ReadByte()
+        if ($next -lt 0 -or $header.Length -ge 8192) { throw 'Invalid proxy CONNECT header.' }
+        $null = $header.Append([char]$next)
+    } until ($header.ToString().EndsWith("`r`n`r`n", [StringComparison]::Ordinal))
+    $requestLine = $header.ToString().Split("`r")[0]
+    $destinations = [regex]::Escape($expectedIp) + '|' + [regex]::Escape($expectedName)
+    if ($requestLine -notmatch "^CONNECT ($destinations):3333 HTTP/1\.[01]$") {
+        throw 'The proxy CONNECT request did not target the selected STOVE game port.'
+    }
+
+    $localClient = [Net.Sockets.TcpClient]::new()
+    $deadline = [Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds(10))
+    try {
+        $localClient.Connect([Net.IPAddress]::Loopback, 3333)
+        $localStream = $localClient.GetStream()
+        $ok = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 Connection Established`r`n`r`n")
+        $proxyStream.Write($ok, 0, $ok.Length)
+        $upload = $proxyStream.CopyToAsync($localStream, 8192, $deadline.Token)
+        $localStream.CopyToAsync($proxyStream, 8192, $deadline.Token).GetAwaiter().GetResult()
+        if ($upload.IsFaulted) { $upload.GetAwaiter().GetResult() }
+    } finally {
+        $deadline.Cancel()
+        $localClient.Dispose()
+        $deadline.Dispose()
+    }
 }
 
 try {
@@ -55,6 +98,7 @@ try {
         $image = 'EpicSeven.exe'
     }
     $config = Join-Path $logs 'control.yaml'
+    $portRule = if ($StoveProbe) { ',(DST-PORT,3333)' } else { '' }
     @"
 mode: rule
 log-level: info
@@ -76,7 +120,7 @@ proxies:
   - {name: $ruleName, type: http, server: 127.0.0.1, port: $listenerPort}
 $extraProxy
 rules:
-  - AND,((NETWORK,TCP),(PROCESS-NAME,$image),(IP-CIDR,$target/32,no-resolve)),$ruleName
+  - AND,((NETWORK,TCP),(PROCESS-NAME,$image),(IP-CIDR,$target/32,no-resolve)$portRule),$ruleName
   - MATCH,$fallback
 "@ | Set-Content -LiteralPath $config -Encoding ascii
     & $core -t -d $logs -f $config
@@ -149,8 +193,12 @@ rules:
         if (-not $listen.Pending()) { throw 'The local probe did not receive the control connection.' }
     }
     $peer = $listen.AcceptTcpClient()
-    $ok = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 Connection Established`r`n`r`n")
-    $peer.GetStream().Write($ok, 0, $ok.Length)
+    if ($StoveProbe) {
+        Invoke-StoveProbeRelay $peer $target $targetName
+    } else {
+        $ok = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 Connection Established`r`n`r`n")
+        $peer.GetStream().Write($ok, 0, $ok.Length)
+    }
     $pattern = '\[TCP\].*\(' + [regex]::Escape($image) + '\).* --> ' + [regex]::Escape($target) + ':\d+ .*using ' + $ruleName + '\b'
     $deadline = [DateTime]::UtcNow.AddSeconds(3)
     do {
