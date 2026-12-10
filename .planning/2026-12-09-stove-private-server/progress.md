@@ -300,3 +300,8 @@
 
 - Added the opt-in `--stove-probe` mode and a one-connection option in the existing temporary TUN script. The independent Python peer decoded the local diagnostic directly and through the PowerShell CONNECT relay. The listener accepted a valid request after malformed and unsupported requests. Mihomo validated the generated rule syntax.
 - The ten gateway and TCPRequest scenarios passed. This terminal has no administrator token, so the live route and original-client dialog test require the owner's elevated PowerShell and normal STOVE launch.
+
+### Original-client validation
+
+- The owner ran the Europe test. The local server answered `stove_req_get_character` with 118 bytes. The client displayed the diagnostic message and code `-2`. The temporary route was removed. The screenshot and Mihomo log were retained under the ignored run directory and summarized as E34.
+- The PowerShell CONNECT relay emitted `VoidTaskResult` when the copy finished. Discarded that return value so the transfer status has a clear console output.

@@ -116,9 +116,13 @@ tcp_request_business:
     codec: src/E7.Server/Gateway/TcpRequestCodec.cs
     local_probe: src/E7.Server/Gateway/StoveProbe.cs
     verification: synthetic TCP loopback in E7.GatewayChecks and independent synthetic MessagePack/LZ4 exchange through the probe and CONNECT relay
-    original_client_acceptance: pending
+    original_client_acceptance:
+      status: verified_character_lookup_diagnostic
+      client_app_version: "1.0.1053"
+      region: Europe
+      evidence: [E34]
   character_lookup:
-    evidence: [E33]
+    evidence: [E33, E34]
     command: stove_req_get_character
     path: /api/stove_req_get_character
     request_fields: {cmd: string, path: string, params: map}
@@ -191,8 +195,8 @@ unresolved:
   - item: local peer-key injection
     need: make the client use the private server's public key and matching local key_id through the smallest configuration or client-patch path
     blocking: true
-  - item: first business request/response
-    need: demonstrate an original client receiving and accepting a local test response through the observed TCPRequest path
+  - item: successful local character lookup
+    need: validate the local character lookup success response and observe the client's following request
     blocking: true
 
 implementation:

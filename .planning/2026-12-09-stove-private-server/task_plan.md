@@ -6,7 +6,7 @@ Deliver a reproducible local E7 server for the selected Windows STOVE client, th
 
 ## Next Step
 
-Run the build-23 client with the local TCPRequest probe. The probe recognizes the first observed startup command, `stove_req_get_character`, and returns a synthetic application error. Its local listener and CONNECT relay pass synthetic tests. A client dialog displaying the local message will establish that the client consumed the response. The GatewayCryptoContext caller and transport remain open.
+The original STOVE Europe client displaying App 1.0.1053 consumed the local `stove_req_get_character` diagnostic (E34). Verify the success response and observe the next client request using a local test character. The GatewayCryptoContext caller and transport remain open.
 
 ## Current Phase
 
@@ -34,7 +34,8 @@ Phase 2: STOVE gateway and first local business response
 - [x] Validate the observed TCPRequest envelope and business payload formats against four saved captures.
 - [x] Implement the TCPRequest codec and verify request and response handling with synthetic fixtures.
 - [x] Connect the codec to a loopback listener and verify the synthetic character lookup response and CONNECT relay.
-- [ ] Verify the original client displays the local character lookup diagnostic.
+- [x] Verify the original client displays the local character lookup diagnostic.
+- [ ] Verify a local character lookup success response and observe the next client request.
 - [ ] Identify the application ServerHello transport and map the encoded nonce and proof fields.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.

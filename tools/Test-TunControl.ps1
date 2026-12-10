@@ -65,8 +65,8 @@ function Invoke-StoveProbeRelay($proxyPeer, $expectedIp, $expectedName) {
         $ok = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 Connection Established`r`n`r`n")
         $proxyStream.Write($ok, 0, $ok.Length)
         $upload = $proxyStream.CopyToAsync($localStream, 8192, $deadline.Token)
-        $localStream.CopyToAsync($proxyStream, 8192, $deadline.Token).GetAwaiter().GetResult()
-        if ($upload.IsFaulted) { $upload.GetAwaiter().GetResult() }
+        [void]$localStream.CopyToAsync($proxyStream, 8192, $deadline.Token).GetAwaiter().GetResult()
+        if ($upload.IsFaulted) { [void]$upload.GetAwaiter().GetResult() }
     } finally {
         $deadline.Cancel()
         $localClient.Dispose()

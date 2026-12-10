@@ -182,3 +182,8 @@
 
 - Paired the first request and response in five startup sequences across three PCAPs. All use `/api/stove_req_get_character`. The response schema has three top-level fields, `res`, `server_time` and `response`. The `response` map contains the character lookup result.
 - The historical Lua handler in `game/18.lua` passes a response containing a nonzero `return_code` and a `return_message` to the STOVE error dialog. The probe uses a synthetic error to verify that the client can consume the business response. Confirmation requires the local message to appear in the build-23 client.
+
+### Original client accepted the diagnostic
+
+- E34 records the Europe connection on 2026-12-10. The client displayed the exact local diagnostic and code `-2`, and the server reported sending 118 bytes for `stove_req_get_character`. The TUN run reported restoring the temporary route, and follow-up inspection found neither the temporary adapter nor the `/32` route.
+- The diagnostic screenshot displays App `1.0.1053`. The current installed executable reports file version `1.0.1053.0`. The server still obtained the framing mask from the pinned `1.0.1031.0` snapshot. This verifies interoperability for the tested request and response only.
