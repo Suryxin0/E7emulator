@@ -305,3 +305,28 @@
 
 - The owner ran the Europe test. The local server answered `stove_req_get_character` with 118 bytes. The client displayed the diagnostic message and code `-2`. The temporary route was removed. The screenshot and Mihomo log were retained under the ignored run directory and summarized as E34.
 - The PowerShell CONNECT relay emitted `VoidTaskResult` when the copy finished. Discarded that return value so the transfer status has a clear console output.
+- Added `--stove-preflight`, which returns success-shaped MessagePack data without `world_id` or `add_character`. An independent peer verified the decoded fields using the pinned resource mask. The active 1.0.1053 local-validation path is not verified. Do not send a complete success response until the local guard and subsequent platform callback behavior are observed.
+
+### Preflight source check and test validation, 2026-12-11
+
+- `dotnet run --project src/E7.GatewayChecks -c Release --nologo` passed all 10 scenarios, including the new MessagePack preflight shape check. `dotnet build src/E7.Server/E7.Server.csproj -c Release --nologo` passed with 0 warnings and 0 errors.
+- The active planning file passed `check-complete.ps1 -Validate` with all 7 phase markers. The updated protocol YAML parsed with `js-yaml`. `git diff --check` passed, with only Git's existing LF-to-CRLF notices.
+- A direct `node require('js-yaml')` attempt failed because the package is not globally installed. Re-ran the parser using npm's task-local cache under ignored `local/npm-cache`, and parsing succeeded without adding project dependencies.
+- Verified the active installed client is `1.0.1053.0` and resources are build 28. The historical 2023 Lua source returns locally on missing `world_id` before its `StoveAPI.setGameProfile` call, but it is not version-matched. The current resource index exposes no standalone Lua file, and the extracted build-28 `bin64/game.bin` contains no matching plaintext handler strings.
+- At this checkpoint, the `--stove-preflight` Europe launch was still pending. Its result is recorded in the following continuation section.
+- A broad temporary-directory filename scan encountered an access-denied entry under `LiveUpdateAPI`; the targeted audit directory was readable and sufficient.
+
+### Original-client missing-world preflight, 2026-12-11
+
+- The owner ran `--stove-preflight` through `Test-TunControl.ps1 -StoveProbe -Region Europe`. The probe sent a 91-byte response, and the attached screenshot shows `invalid world id`, `Cmd:STOVE_SET_GAME_PROFILE`, code `-1` in client App `1.0.1053`.
+- Inspected the current-session BaseSDK log `BaseSDK_2026_12_10_639325176472600000.log`. Calls include startup and `Base_GetUser`, with no `Base_SetGameProfile` during the 00:40:47–00:41:24 session. The matching TUN proxy log records the client connection to local 3333 at 00:40:50.456, and the test reports the temporary route absent afterward.
+- This verifies the current client's missing-`world_id` local guard and that this test did not invoke the platform profile setter. Added E35 to the gateway evidence inventory and marked the corresponding plan item complete.
+- Implemented `--stove-character-preflight`, returning `world_id: world_eu` while omitting `nickname_no`, and extended MessagePack shape checks for both preflight stages. `dotnet run --project src/E7.GatewayChecks -c Release --nologo` passed all 10 scenarios after the change. The new mode still needs original-client verification.
+- Smoke-started `--stove-character-preflight` with the pinned executable mask. It bound to `127.0.0.1:3333` as expected and was stopped with Ctrl+C before accepting a client request. No live client response has been sent in this mode.
+
+### Original-client missing-character preflight, 2026-12-11
+
+- The owner ran `--stove-character-preflight`. The 109-byte response included `world_id: world_eu` and omitted `nickname_no`. The App `1.0.1053` screenshot shows `invalid character no`, `Cmd:STOVE_SET_GAME_PROFILE`, code `-1`.
+- Inspected current-session BaseSDK log `BaseSDK_2026_12_10_639325183701230000.log`, covering 00:52:50–00:53:23. It records no `Base_SetGameProfile` call. The matching TUN proxy log records the local TCP/3333 request at 00:52:51.893.
+- Marked both local profile guards verified for client `1.0.1053` / resource build 28 and added E36 to the evidence inventory.
+- The remaining character success response needs a numeric `nickname_no`. The historical handler then invokes `StoveAPI.setGameProfile`, followed by `fetchPushSetting` and `SYNC_TIME`. Wait for the owner's decision before testing a value that may alter the active STOVE profile.

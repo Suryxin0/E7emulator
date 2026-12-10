@@ -7,10 +7,17 @@ namespace E7.Server.Gateway;
 
 internal static class StoveProbe
 {
+    internal enum ResponseMode
+    {
+        Diagnostic,
+        MissingWorldId,
+        MissingCharacterNumber
+    }
+
     private const string CharacterCommand = "stove_req_get_character";
     private const string CharacterPath = "/api/" + CharacterCommand;
 
-    public static async Task RunAsync(TcpRequestCodec codec, CancellationToken stoppingToken)
+    public static async Task RunAsync(TcpRequestCodec codec, ResponseMode responseMode, CancellationToken stoppingToken)
     {
         using var listener = new TcpListener(IPAddress.Loopback, 3333);
         listener.Start();
@@ -32,9 +39,16 @@ internal static class StoveProbe
                         continue;
                     }
 
-                    var response = codec.EncodeResponse(BuildDiagnostic());
+                    var (payload, modeName) = responseMode switch
+                    {
+                        ResponseMode.Diagnostic => (BuildDiagnostic(), "diagnostic"),
+                        ResponseMode.MissingWorldId => (BuildSuccessPreflight(), "success preflight"),
+                        ResponseMode.MissingCharacterNumber => (BuildCharacterPreflight(), "character preflight"),
+                        _ => throw new ArgumentOutOfRangeException(nameof(responseMode), responseMode, null)
+                    };
+                    var response = codec.EncodeResponse(payload);
                     await stream.WriteAsync(response, deadline.Token);
-                    Console.WriteLine($"STOVE probe answered {CharacterCommand} with {response.Length} bytes.");
+                    Console.WriteLine($"STOVE probe sent the {modeName} for {CharacterCommand} ({response.Length} bytes).");
                 }
                 catch (Exception error) when (error is IOException or SocketException or MessagePackSerializationException)
                 {
@@ -95,6 +109,44 @@ internal static class StoveProbe
         writer.Write(-2);
         writer.Write("return_message");
         writer.Write("E7Emulator local TCPRequest probe received");
+        writer.Flush();
+        return output.WrittenSpan.ToArray();
+    }
+
+    internal static byte[] BuildSuccessPreflight()
+    {
+        // Client 1.0.1053 reports its local world_id error before a profile setter call.
+        return BuildSuccessPreflight(null);
+    }
+
+    internal static byte[] BuildCharacterPreflight()
+    {
+        // Include a valid Europe world ID while leaving nickname_no absent for the next local check.
+        return BuildSuccessPreflight("world_eu");
+    }
+
+    private static byte[] BuildSuccessPreflight(string? worldId)
+    {
+        var output = new ArrayBufferWriter<byte>();
+        var writer = new MessagePackWriter(output);
+        writer.WriteMapHeader(3);
+        writer.Write("res");
+        writer.Write("ok");
+        writer.Write("server_time");
+        writer.Write(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        writer.Write("response");
+        writer.WriteMapHeader(worldId is null ? 3 : 4);
+        writer.Write("return_code");
+        writer.Write(0);
+        writer.Write("id");
+        writer.Write(1);
+        writer.Write("password");
+        writer.Write("local-preflight");
+        if (worldId is not null)
+        {
+            writer.Write("world_id");
+            writer.Write(worldId);
+        }
         writer.Flush();
         return output.WrittenSpan.ToArray();
     }

@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using E7.Server.Gateway;
 using K4os.Compression.LZ4;
+using MessagePack;
 
 internal static class TcpRequestChecks
 {
@@ -11,6 +12,7 @@ internal static class TcpRequestChecks
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var token = timeout.Token;
         var codec = new TcpRequestCodec(Enumerable.Range(0, 256).Select(index => (byte)index).ToArray());
+        CheckSuccessPreflight();
         // MessagePack {"x": 1} with seed 254. The mask wraps just before the last length byte.
         byte[] originalRequest = [0x81, 0xa1, 0x78, 0x01];
         byte[] maskedRequest = [254, 254, 255, 4, 0x80, 0xa3, 0x7b, 0x05];
@@ -58,5 +60,76 @@ internal static class TcpRequestChecks
         {
             // The request ends before the advertised payload length.
         }
+    }
+
+    private static void CheckSuccessPreflight()
+    {
+        CheckPreflightResponse(StoveProbe.BuildSuccessPreflight(), null);
+        CheckPreflightResponse(StoveProbe.BuildCharacterPreflight(), "world_eu");
+    }
+
+    private static void CheckPreflightResponse(byte[] payload, string? expectedWorldId)
+    {
+        var reader = new MessagePackReader(payload);
+        int outerFields = reader.ReadMapHeader();
+        bool responseOk = false;
+        bool sawResponse = false;
+
+        for (int index = 0; index < outerFields; index++)
+        {
+            string key = reader.ReadString()!;
+            switch (key)
+            {
+                case "res":
+                    responseOk = reader.ReadString() == "ok";
+                    break;
+                case "server_time":
+                    if (reader.NextMessagePackType != MessagePackType.Integer)
+                        throw new InvalidDataException("Preflight server_time must be an integer.");
+                    reader.Skip();
+                    break;
+                case "response":
+                    sawResponse = true;
+                    int fields = reader.ReadMapHeader();
+                    if (fields != (expectedWorldId is null ? 3 : 4))
+                        throw new InvalidDataException("Preflight response has the wrong field count.");
+                    bool successfulReturnCode = false;
+                    bool hasLocalId = false;
+                    bool hasLocalPassword = false;
+                    bool hasExpectedWorldId = false;
+                    for (int field = 0; field < fields; field++)
+                    {
+                        switch (reader.ReadString())
+                        {
+                            case "return_code":
+                                successfulReturnCode = reader.ReadInt32() == 0;
+                                break;
+                            case "id":
+                                hasLocalId = reader.ReadInt32() == 1;
+                                break;
+                            case "password":
+                                hasLocalPassword = reader.ReadString() == "local-preflight";
+                                break;
+                            case "world_id":
+                                if (expectedWorldId is null)
+                                    throw new InvalidDataException("Missing-world preflight unexpectedly includes world_id.");
+                                hasExpectedWorldId = reader.ReadString() == expectedWorldId;
+                                break;
+                            default:
+                                throw new InvalidDataException("Unexpected field in preflight response.");
+                        }
+                    }
+
+                    if (!successfulReturnCode || !hasLocalId || !hasLocalPassword ||
+                        (expectedWorldId is not null && !hasExpectedWorldId))
+                        throw new InvalidDataException("Preflight response fields do not match the selected local validation stage.");
+                    break;
+                default:
+                    throw new InvalidDataException("Unexpected top-level preflight field.");
+            }
+        }
+
+        if (!reader.End || !responseOk || !sawResponse)
+            throw new InvalidDataException("Incomplete success-preflight response.");
     }
 }

@@ -6,7 +6,7 @@ Deliver a reproducible local E7 server for the selected Windows STOVE client, th
 
 ## Next Step
 
-The original STOVE Europe client displaying App 1.0.1053 consumed the local `stove_req_get_character` diagnostic (E34). Verify the success response and observe the next client request using a local test character. The GatewayCryptoContext caller and transport remain open.
+E35 and E36 confirm the 1.0.1053 / resource-build-28 client stops locally on missing `world_id` and missing `nickname_no`, before `Base_SetGameProfile`. A complete response with numeric `nickname_no` advances into the STOVE profile setter in the historical handler. Confirm whether to test that response against the active STOVE account before proceeding. The GatewayCryptoContext caller and transport remain open.
 
 ## Current Phase
 
@@ -35,7 +35,10 @@ Phase 2: STOVE gateway and first local business response
 - [x] Implement the TCPRequest codec and verify request and response handling with synthetic fixtures.
 - [x] Connect the codec to a loopback listener and verify the synthetic character lookup response and CONNECT relay.
 - [x] Verify the original client displays the local character lookup diagnostic.
-- [ ] Verify a local character lookup success response and observe the next client request.
+- [x] Implement and decode a success-branch preflight response with no account-add flag or `world_id`.
+- [x] Verify the original client stops at local `world_id` validation without calling the platform profile API.
+- [x] Verify the original client stops at local character-number validation when `world_id` is present and `nickname_no` is absent.
+- [ ] After the preflight check, verify a complete character lookup success response and observe the next business request.
 - [ ] Identify the application ServerHello transport and map the encoded nonce and proof fields.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.

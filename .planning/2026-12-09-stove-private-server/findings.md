@@ -187,3 +187,18 @@
 
 - E34 records the Europe connection on 2026-12-10. The client displayed the exact local diagnostic and code `-2`, and the server reported sending 118 bytes for `stove_req_get_character`. The TUN run reported restoring the temporary route, and follow-up inspection found neither the temporary adapter nor the `/32` route.
 - The diagnostic screenshot displays App `1.0.1053`. The current installed executable reports file version `1.0.1053.0`. The server still obtained the framing mask from the pinned `1.0.1031.0` snapshot. This verifies interoperability for the tested request and response only.
+
+## Missing-world preflight version check, 2026-12-11
+
+- The installed executable is `1.0.1053.0` (`epicseven@stove_epic7live-1.0.1053`). Its installed SSRA resources are build 28 (`pack-28-r4292`). The preserved research snapshot remains client `1.0.1031.0` with resource build 23. The earlier E34 diagnostic crossed this version/resource difference successfully for the tested TCPRequest envelope.
+- The historical decoded Lua reference at `%TEMP%/e7-private-server-reference-audit/Epic_Seven_LuaJit/luajit-decoded/game/18.lua` handles `return_code == 0` by transitioning to `STOVE_SET_GAME_PROFILE` with `response.world_id`. That state's `onEnter` checks for a missing or empty `world_id`, displays `invalid world id`, and returns before calling `call_stove_platform(StoveAPI.setGameProfile, ...)`.
+- That Lua dump is from a 2023 reference and is not matched to client `1.0.1053.0`. The current build-28 SSRA index has no standalone `.lua` path. Extracted `bin64/game.bin` (19,120,758 bytes, method 0) has no plaintext matches for `world_id`, `invalid world id`, `stove_req_get_character`, `STOVE_SET_GAME_PROFILE`, `gameProfile`, `add_character`, or `STOVE_SERVER_GET_GAME_ACCOUNT_ID`. The current executable contains the strings `world_id` and `Base_SetGameProfile`, but their existence alone does not establish this response path's ordering.
+- E35: on 2026-12-11 at about 00:40:50 China Standard Time, client `1.0.1053.0` with resource build 28 received the 91-byte local success preflight and displayed `invalid world id`, `Cmd:STOVE_SET_GAME_PROFILE`, code `-1`. The current-session BaseSDK log `BaseSDK_2026_12_10_639325176472600000.log` covers 00:40:47–00:41:24 and contains no `Base_SetGameProfile` invocation. The TUN log records the local TCP/3333 connection at 00:40:50.456 and route cleanup. This confirms the missing-world guard returns before the STOVE profile API in the tested client.
+- Added `--stove-character-preflight`, which includes `world_id: world_eu` but omits `nickname_no`. Its purpose is to observe the next local character-number validation before testing a complete profile response.
+
+## Missing-character-number preflight, 2026-12-11
+
+- E36: at about 00:52:51 China Standard Time, App `1.0.1053` / resource build 28 received the 109-byte character preflight through the Europe TCP/3333 route. The owner screenshot shows `invalid character no`, `STOVE_SET_GAME_PROFILE`, code `-1`.
+- The current-session BaseSDK log `BaseSDK_2026_12_10_639325183701230000.log` spans 00:52:50–00:53:23. It records `Base_GetUser` and shutdown, with no `Base_SetGameProfile` call. The matching TUN capture log records the local 3333 connection at 00:52:51.893.
+- This confirms that the 1.0.1053 client checks `nickname_no` locally after accepting `world_id`, and exits before the profile setter when the number is absent or non-numeric.
+- The next response requires a numeric `nickname_no`. The historical Lua success path then calls `StoveAPI.setGameProfile`, followed by `fetchPushSetting` and the game `SYNC_TIME` request. Testing it may change the active STOVE profile, so confirm before sending that response.

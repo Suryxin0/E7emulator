@@ -121,6 +121,19 @@ tcp_request_business:
       client_app_version: "1.0.1053"
       region: Europe
       evidence: [E34]
+    success_branch_preflight:
+      status: original_client_local_guards_verified
+      response: {return_code: 0, id: 1, password: local-preflight}
+      omitted_fields: [world_id, add_character]
+      purpose: exercise local profile-field validation before a complete platform-profile response is considered
+      original_client_result: "invalid world id; STOVE_SET_GAME_PROFILE; code -1"
+      evidence: [E35]
+      character_number_preflight:
+        response: {return_code: 0, id: 1, password: local-preflight, world_id: world_eu}
+        omitted_fields: [nickname_no, add_character]
+        original_client_result: "invalid character no; STOVE_SET_GAME_PROFILE; code -1"
+        evidence: [E36]
+      complete_success_response: pending
   character_lookup:
     evidence: [E33, E34]
     command: stove_req_get_character
