@@ -260,3 +260,25 @@
 - Ran `dotnet build src/E7.Server/E7.Server.csproj -c Release --nologo`. Build passed with 0 warnings and 0 errors.
 - Ran `node --check src/E7.GatewayChecks/peer.mjs`. Syntax check passed.
 - Updated `task_plan.md`, `findings.md`, and `docs/research/STOVE-gateway-evidence-inventory.md`. No client, network route, anti-cheat component, or TCP listener was changed.
+
+### Session continuation: gateway call-path recovery, 2026-12-10
+
+- Restored the active `2026-12-09-stove-private-server` plan and confirmed the worktree was clean before analysis.
+- Read the game-client reverse workflow and selected the existing build-23 resource and native Lua-binding path before considering a client patch.
+- Reused the isolated Ghidra project with `-readOnly -noanalysis` and ran `CallersByAddress.java` against the constructor wrapper, ServerHello wrapper/core, and related registration function. The query produced no code-caller records for those targets.
+- Decompiled wrapper `0x14018c4e0` from the existing read-only analysis log. It validates Lua string arguments 2 and 3 and forwards them in order to `0x140193010`; the registration signature identifies `key_id` and `server_public_key_raw`.
+- Searched existing local and project Lua/JSON/JS/text artifacts for the constructor and ServerHello names. No decoded game-script call site was found. Resource chunks have not yet been decoded for this question.
+- No client process was running. The checked runtime debugger commands were not present on PATH. No client, network route, server listener, or anti-cheat component was modified.
+- Current result narrows the next action to native binding registration plus build-23 `bin64` resource inspection. If those do not expose the call site, request one bounded client launch observation with precise log points.
+- Errors encountered: the optional `field-journal/precedent-reverse.md` and top-level `tool-index.md` referenced by the protocol-reverse skill were absent from the installed skill tree. This did not affect repository evidence or Ghidra analysis. An attempted query against an obsolete `local/gateway-crypto-xrefs.log` path also failed because the current file is under `local/ghidra-stove-profile/`.
+- Extracted `bin64/game.bin` and `bin64/game64_bin.txt` from SSRA build 23. The game bundle is 18,742,218 bytes and has no plaintext matches for the GatewayCrypto names. The symbol index decodes to `BattleLogic`/`UNIT` hashes and provides no gateway call site.
+- The snapshot does not contain `game/pre/bin64/init.bin`; an initial header comparison using that path failed. Prior research identifies `init.bin` as an executable-embedded startup resource, so locate or extract it from the PE resource table before comparing further.
+- x64dbg is installed at `F:/Software/x64dbg/release/64/x64dbg.exe`; the game client was not running. Frida is not installed in the active Python environment. No dynamic attachment or client modification was attempted.
+
+### Gateway registration and capture cross-check, 2026-12-10
+
+- Queried the constructor and hello wrappers with `FindGatewayRipStringRefs.java` in the pinned read-only Ghidra project. The resulting code references led to the registration function, which was decompiled and checked against the original method name strings. The three query logs are under `local/gateway-registration-*.log`.
+- Extended `tools/check_gateway_lengths.py` to read existing CONNECT capture directories alongside PCAPs. It verifies the raw half-streams against the event bytes and reports complete contiguous FRAME-V1 candidates by direction.
+- Checked the latest 12 TCP/3333 connections. The length relation held in the three recurring-prefix groups with size variation (3/3, 6/6, 1/1), and the known native header had zero candidates in all 24 half-streams. The older PCAP reports reproduced their previous results.
+- The nine synthetic GatewayChecks passed. The STOVE wire layout, original client handshake, and first business response are still pending.
+- The GitHub repository API reported visibility `public` during the pre-push check. Keep this checkpoint in the local repository until private visibility is restored and verified.

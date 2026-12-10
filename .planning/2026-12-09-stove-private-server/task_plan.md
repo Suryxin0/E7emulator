@@ -6,7 +6,7 @@ Deliver a reproducible local E7 server for the selected Windows STOVE client, th
 
 ## Next Step
 
-The local C# and Node peers now pass handshake and encrypted-frame tests. The targeted capture has correlated two fresh `live-a-gate-epic:5443` TLS sessions with the server-switch sequence and twelve `live-a-star-epic:3333` game streams. Do not repeat general capture. Treat 5443 as the TLS gate/control plane and continue mapping the native handshake and outer envelope on 3333. Then choose the smallest client-side injection path for a local keypair and matching local `key_id`.
+The native registration identifies `su.GatewayCryptoContext` and its Lua methods. The latest TCP/3333 half-streams reproduce the four-byte opening length pattern and have zero complete bare FRAME-V1 header candidates. Locate the upstream Lua script or configuration that supplies the constructor inputs and the serializer that passes the parsed ServerHello to Lua. Validate the encoded field boundaries against existing TCP/3333 samples before implementing the transport adapter. The separate 5443 TLS flow is the gate/control plane.
 
 ## Current Phase
 
@@ -29,7 +29,8 @@ Phase 2: STOVE gateway and first local business response
 - [x] Create the STOVE client profile, evidence inventory, and language-independent gateway protocol specification.
 - [x] Establish that the 16-byte ServerHello input is the server-finish authentication tag and that the client emits a 16-byte client-finish tag.
 - [x] Establish the semantic names `server_nonce` (32 bytes) and `server_proof` (16 bytes) from the binary's Lua binding signatures and native checks.
-- [x] Recover the static outer frame layout, record-kind values, sequence field, and tag placement from the paired frame parser/writer.
+- [x] Recover the native authenticated record layout, kind values, sequence field, and tag placement from the paired parser/writer.
+- [x] Verify the Lua binding registration and compare the native record layout with the latest saved TCP/3333 half-streams.
 - [ ] Map `server_nonce` and `server_proof` to their encoded positions in the ServerHello TCP response.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.

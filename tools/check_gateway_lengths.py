@@ -1,10 +1,16 @@
-"""Check a candidate four-byte envelope against complete TCP/3333 half-streams."""
+"""Check TCP/3333 framing against saved PCAPs or CONNECT capture directories."""
 
 import argparse
+import base64
+import json
 import subprocess
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from struct import Struct
+
+
+FRAME_V1_HEADER = Struct("<IH")
 
 
 @dataclass
@@ -66,6 +72,10 @@ def report(tshark, capture):
 
     complete = sum(map(len, groups.values()))
     print(f"{capture.name}: {complete}/{len(flows)} complete half-streams with a four-byte opening")
+    report_length_groups(groups)
+
+
+def report_length_groups(groups):
     for (direction, prefix), samples in sorted(groups.items()):
         if len({size for _, _, size in samples}) < 2:
             continue
@@ -77,10 +87,58 @@ def report(tshark, capture):
               f"held-out={matches}/{len(held_out)}")
 
 
+def has_complete_frame_v1_candidate(data):
+    for offset in range(len(data) - 29):
+        size, kind = FRAME_V1_HEADER.unpack_from(data, offset)
+        if kind in (4, 5) and 26 <= size <= min(0xFFFFFF, len(data) - offset - 4):
+            return True
+    return False
+
+
+def report_connect_capture(directory):
+    groups = defaultdict(list)
+    verified = defaultdict(int)
+    candidates = defaultdict(int)
+    for log_path in sorted(directory.glob("stream*.jsonl")):
+        events = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+        connection = next((event for event in events if event["event"] == "connected"), None)
+        if connection is None or connection["port"] != 3333:
+            continue
+        if events[-1]["event"] != "closed" or any(event["event"] == "pump_error" for event in events):
+            print(f"  {log_path.stem}: skipped incomplete connection")
+            continue
+
+        for direction in ("c2s", "s2c"):
+            data = log_path.with_suffix(f".{direction}.bin").read_bytes()
+            logged_data = b"".join(
+                base64.b64decode(event["data_b64"], validate=True)
+                for event in events
+                if event["event"] == "data" and event["direction"] == direction
+            )
+            if data != logged_data:
+                raise ValueError(f"{log_path.stem}: {direction} data disagrees with the event log")
+
+            verified[direction] += 1
+            candidates[direction] += has_complete_frame_v1_candidate(data)
+            if 4 <= len(data) <= 4 + 0xFFFF:
+                groups[(direction.upper(), data[:2])].append(
+                    (log_path.stem, int.from_bytes(data[2:4], "big"), len(data))
+                )
+
+    print(f"{directory.name}: {sum(verified.values())} verified TCP/3333 half-streams")
+    for direction in ("c2s", "s2c"):
+        print(f"  {direction.upper()} complete bare FRAME-V1 header/length candidates (any offset): "
+              f"{candidates[direction]}/{verified[direction]} half-streams")
+    report_length_groups(groups)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tshark", default="tshark")
-    parser.add_argument("captures", type=Path, nargs="+")
+    parser.add_argument("captures", type=Path, nargs="+", help="PCAP files or CONNECT capture directories")
     args = parser.parse_args()
     for capture in args.captures:
-        report(args.tshark, capture)
+        if capture.is_dir():
+            report_connect_capture(capture)
+        else:
+            report(args.tshark, capture)

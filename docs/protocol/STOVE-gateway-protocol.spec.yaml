@@ -51,7 +51,8 @@ frame:
     confidence: high
   evidence: [E03, E13, E16, E17, E18, E19, E21, E23]
   confidence: high
-  notes: Local independent peers exchange these records after finish. Their encapsulation on the retail TCP connection is open.
+  notes: Local independent peers exchange these records after finish. The latest CONNECT capture contains zero complete bare FRAME-V1 header and length candidates at any offset. On-wire encapsulation remains unresolved.
+  capture_check: E28
 
 crypto:
   enabled: true
@@ -63,7 +64,7 @@ crypto:
   directional_nonce_material_size: 4
   frame_nonce: 4-byte directional nonce material followed by the 8-byte frame sequence
   authentication_tag_size: 16
-  peer_key_source: client state/configuration, exact injection point unresolved
+  peer_key_source: Lua constructor arguments, upstream source unresolved
   transcript_label: EPIC7-GATEWAY-HS-V1
   transcript_hash: SHA-256
   transcript_fields: [ascii_label, literal_00_00_01, suite_len_be16, suite, key_id_len_be16, key_id, client_public_key, server_public_key, client_nonce, server_nonce]
@@ -87,13 +88,23 @@ serialize:
   confidence: low
 
 capture_opening:
-  evidence: [E24, E25]
+  evidence: [E24, E25, E28]
   sample_relation: bytes 2..3 as BE16 XOR a per-group mask equals directional stream length minus four
   grouping: within each capture and direction, by the first two payload bytes
   completeness: all 36 TCP/3333 half-streams across both captures have a recorded start, end, and continuous sequence coverage
   repeated_prefix_matches: {capture_1_client_3b65: "10/10", capture_1_server_5b43: "1/1", capture_2_client_a5b4: "5/5"}
+  targeted_capture_prefix_matches: {client_b289: "3/3", client_b5c1: "6/6", server_b033: "1/1"}
   limit: repeated-prefix length behavior supports an outer-envelope lead but does not identify the field meaning, the mask for a new prefix, nested message boundaries, or ServerHello fields
-  host_order_observation: live-a-star-epic was observed before live-a-gate-epic in a normal STOVE startup; exact role relationship remains unproven
+  host_role_observation: live-a-star-epic uses TCP 3333 and live-a-gate-epic uses TLS 5443 in the targeted capture. The content and use of the TLS response are unresolved.
+
+client_binding:
+  class: su.GatewayCryptoContext
+  evidence: [E15, E27]
+  methods:
+    new: {arguments: [key_id, server_public_key_raw]}
+    createClientHello: {}
+    acceptServerHello: {arguments: [protocol_version, suite, key_id, server_nonce, server_proof]}
+  calling_script: unknown
 
 messages:
   ClientHello:
@@ -129,7 +140,7 @@ opcodes: []
 
 unresolved:
   - item: outer TCP frame layout
-    need: correlate the repeated-prefix outer length envelope with the gateway handshake and later live-a-gate-epic flow
+    need: identify the encoder and decoder for the captured 3333 envelope and verify message boundaries against the saved half-streams
     blocking: true
   - item: ServerHello field encoding
     need: trace the Lua response parser and correlate the named server_nonce and server_proof fields with a normal-session capture
