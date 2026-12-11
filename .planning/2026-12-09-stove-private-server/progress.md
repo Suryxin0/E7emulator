@@ -349,3 +349,4 @@
 - Updated protocol status, evidence E37, task plan, findings, and handover. The original-client result is still pending.
 - Runtime check found this shell is not elevated and the `Meta` TUN adapter is absent. The owner must run the existing administrator TUN test to observe `Base_SetGameProfile` and any subsequent request.
 - The local test did not launch the game or call the STOVE profile API.
+- A later background-launch attempt saw `STOVE probe listening on 127.0.0.1:3333`, but its readiness check incorrectly required the listener owner PID to equal the `dotnet run` wrapper PID and timed out. Stopped the process session without connecting the game. A follow-up check found no TCP/3333 listener. Use the foreground command below for the owner-run test.
