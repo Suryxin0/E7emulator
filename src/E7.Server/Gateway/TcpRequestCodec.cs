@@ -11,8 +11,6 @@ public sealed class TcpRequestCodec
     private const int ResponseHeaderSize = 8;
     private const int MaxPayloadSize = 0xFF_FFFF;
     private const int MaskSize = 256;
-    private const long MaskFileOffset = 0x20A8600;
-    private const string ClientSha256 = "09CA7B4B14863EB98D6E3C0F1650F27D89CC2401ED73E6C744ABE7D859CAC275";
     private readonly byte[] mask;
 
     public TcpRequestCodec(ReadOnlySpan<byte> mask)
@@ -26,10 +24,12 @@ public sealed class TcpRequestCodec
     public static TcpRequestCodec FromClientExecutable(string path)
     {
         using var input = File.OpenRead(path);
-        if (Convert.ToHexString(SHA256.HashData(input)) != ClientSha256)
-            throw new InvalidDataException("Expected the pinned STOVE 1.0.1031.0 executable.");
-
-        input.Position = MaskFileOffset;
+        input.Position = Convert.ToHexString(SHA256.HashData(input)) switch
+        {
+            "09CA7B4B14863EB98D6E3C0F1650F27D89CC2401ED73E6C744ABE7D859CAC275" => 0x20A8600, // 1.0.1031.0
+            "A44A49539A79F0EF05586D6FBC0EAC166FF3F8CFF8A223464C57A5FF8353FB98" => 0x20C4C00, // 1.0.1053.0
+            _ => throw new InvalidDataException("Expected a verified STOVE 1.0.1031.0 or 1.0.1053.0 executable.")
+        };
         Span<byte> mask = stackalloc byte[MaskSize];
         input.ReadExactly(mask);
         return new TcpRequestCodec(mask);

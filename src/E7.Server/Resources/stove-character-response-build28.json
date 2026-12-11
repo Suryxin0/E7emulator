@@ -1,0 +1,19 @@
+{
+  "return_code": 0,
+  "return_message": "",
+  "character_info_list": [
+    {
+      "nickname": "",
+      "nickname_no": 0,
+      "game_id": "",
+      "world_id": "",
+      "channel_id": "",
+      "profile_img_url": "",
+      "level": ""
+    }
+  ],
+  "id": 0,
+  "password": "",
+  "world_id": "",
+  "nickname_no": 0
+}

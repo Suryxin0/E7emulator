@@ -5,7 +5,7 @@ using E7.Server.Gateway;
 using Microsoft.Data.Sqlite;
 
 if (args.Length == 2 && args[0] is ("--stove-probe" or "--stove-preflight" or
-    "--stove-character-preflight" or "--stove-profile-preflight"))
+    "--stove-character-preflight" or "--stove-profile-preflight" or "--stove-login-preflight"))
 {
     using var shutdown = new CancellationTokenSource();
     Console.CancelKeyPress += (_, signal) =>
@@ -18,7 +18,8 @@ if (args.Length == 2 && args[0] is ("--stove-probe" or "--stove-preflight" or
         "--stove-probe" => StoveProbe.ResponseMode.Diagnostic,
         "--stove-preflight" => StoveProbe.ResponseMode.MissingWorldId,
         "--stove-character-preflight" => StoveProbe.ResponseMode.MissingCharacterNumber,
-        _ => StoveProbe.ResponseMode.ProfileSetter
+        "--stove-profile-preflight" => StoveProbe.ResponseMode.ProfileSetter,
+        _ => StoveProbe.ResponseMode.LoginChain
     };
     await StoveProbe.RunAsync(TcpRequestCodec.FromClientExecutable(args[1]),
         responseMode, shutdown.Token);

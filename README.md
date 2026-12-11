@@ -2,9 +2,9 @@
 
 E7Emulator 的最终目标是做出可实际游玩的《第七史诗》私服，逐步由自建服务端承接账号、游戏业务、战斗结算和进度保存，为本地离线游玩及玩家自建联机提供服务。首个兼容路线使用 STOVE 版原版 Windows 客户端，让玩家在官方服务、STOVE 登录和资源下载停止后仍可用预先保存的文件启动、游玩并恢复存档。项目目标、玩法范围、存档要求及阶段验收条件见[项目需求基线](docs/项目需求基线.md)。
 
-STOVE 欧服原版客户端已成功显示本地 3333 服务返回的角色查询诊断。本地英雄服务可保存等级，游戏界面读取本地存档仍待联调。
+STOVE 欧服原版客户端已通过本地服务发出两段 `login_t1` 和 `stove_gs`。最新本地 TUN 实测仍然黑屏，监听器没有收到 `lobby_update`。x64dbg 无法打开游戏或 Wellbia loader 进程。Elysium 外挂在官方 STOVE 战斗中成功注入并记录了 Lua 引擎状态，但这还没有复现本地网关路径。当前下一步是在本地 TUN 黑屏时用 Elysium 注入，同时捕获它临时加载的 `WinMem.sys` 驱动。[最新交接文档](docs/research/交接文档-2026-12-12.md) · [驱动捕获器](tools/Capture-ElysiumKernelDriver.ps1)
 
-当前主线是 STOVE 原版业务协议接入与冷离线进入本地大厅。TCP 3333 的 `TCPRequest` 封装及 MessagePack/LZ4 业务格式已通过四份抓包验证。角色查询诊断，以及缺少 `world_id` 和 `nickname_no` 时的本地校验，都已在 App `1.0.1053` 实测。完整角色成功响应和后续请求仍待联调。`GatewayCryptoContext` 的实际调用链和握手承载连接仍待定位。[当前 STOVE 专项计划](.planning/2026-12-09-stove-private-server/task_plan.md) · [当前研究发现](.planning/2026-12-09-stove-private-server/findings.md) · [最新交接文档](docs/research/交接文档-2026-12-10.md)
+当前主线是定位 build-28 客户端收到本地 `stove_gs` 后的初始化失败。服务端已覆盖成功登录、选服、大厅和已观察的启动响应，自动测试通过，原版客户端对合成账号/大厅链的接受仍未验证。7-1 战斗与奖励是后续产品阶段，不是当前故障的替代分支。[当前 STOVE 专项计划](.planning/2026-12-09-stove-private-server/task_plan.md) · [当前研究发现](.planning/2026-12-09-stove-private-server/findings.md) · [证据清单](docs/research/STOVE-gateway-evidence-inventory.md)
 
 已从大号 STOVE 设置库的旧记录重建冒险 7-1 的战斗快照，用两份构建 23 资源核对了三波敌人与经验，并在隔离的历史 Lua 恢复函数中读回四名英雄的战斗状态。当前 Windows 客户端的续战、通关与发奖仍待验证。[天空追击者之路的战斗记录](docs/research/STOVE-PC-冒险7-1战斗恢复.md)
 
@@ -40,7 +40,7 @@ STOVE 大号上的执行官维德瑞（`c2007`）原版详情页和小号苍穹�
 - [大号关闭 TUN 后首次查看、再次查看英雄及打开秘密商店的对照](docs/research/STOVE-PC-大厅关闭TUN后查看英雄.md)
 - [历史对话转录 · 124 页](docs/research/E7Emulator_对话资料包/第七史诗_完整对话记录.md)
 
-当前 STOVE 核验的主程序为 `1.0.1031.0`、安装版本为 `54`、资源构建为 `23`。客户端更新后记录程序、发行版本和资源构建，按变更重测受影响的资源读取、启动流程或业务交互。
+资源研究基线为 STOVE `1.0.1031.0`、安装版本 `54`、资源构建 `23`。业务探针实机测试使用当前安装的 `1.0.1053.0` 与资源构建 `28`。已验证两版的 TCPRequest 掩码一致。
 
 下方示例使用当前 STOVE 安装的 `F:/Software/STOVE/Games/EpicSeven/gameres` 或留存副本。读取器支持按 SSRA v4 布局解析清单，输出实际资源构建号，并检查索引与分块边界。目前用真实 STOVE 客户端资源验证过的构建号为 23。
 

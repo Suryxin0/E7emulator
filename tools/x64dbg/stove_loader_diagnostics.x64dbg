@@ -1,0 +1,18 @@
+// Target: STOVE Epic Seven Wellbia loader 2026.9.22.469
+// Capture the loader's child-process creation arguments without changing them.
+
+log "E7 Wellbia loader diagnostics loaded"
+
+bp kernelbase.dll:CreateProcessW
+SetBreakpointName kernelbase.dll:CreateProcessW, "E7 loader CreateProcessW"
+SetBreakpointLog kernelbase.dll:CreateProcessW, "E7_CHILD_CREATE_W app={utf16@rcx} command_line={utf16@rdx} flags={x:[rsp+0x30]} return={a:[rsp]}"
+SetBreakpointCondition kernelbase.dll:CreateProcessW, 0
+SetBreakpointSilent kernelbase.dll:CreateProcessW, 1
+
+bp kernelbase.dll:CreateProcessInternalW
+SetBreakpointName kernelbase.dll:CreateProcessInternalW, "E7 loader CreateProcessInternalW"
+SetBreakpointLog kernelbase.dll:CreateProcessInternalW, "E7_CHILD_CREATE_INTERNAL_W app={utf16@rdx} command_line={utf16@r8} flags={x:[rsp+0x38]} return={a:[rsp]}"
+SetBreakpointCondition kernelbase.dll:CreateProcessInternalW, 0
+SetBreakpointSilent kernelbase.dll:CreateProcessInternalW, 1
+
+log "E7 loader process-creation breakpoints armed"

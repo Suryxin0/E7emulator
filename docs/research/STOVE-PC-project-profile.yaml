@@ -36,8 +36,8 @@ known_network:
   application_serialization: unknown
 
 method:
-  selected: static native-code analysis correlated with existing TCP captures
-  runtime_instrumentation: reserved for fields that static analysis and captures cannot resolve
+  selected: static native-code analysis and capture correlation followed by targeted build-28 runtime instrumentation
+  runtime_instrumentation: x64dbg standard attach failed for the game and Wellbia loader; use the Elysium injection path on the local-TUN black screen and capture its transient WinMem.sys driver plus payload diagnostics
   output_order:
     - evidence inventory
     - protocol specification
@@ -50,7 +50,7 @@ project_decisions:
   implementation: C#/.NET 10 with SQLite, Python for research tools
   crypto_provider: NSec.Cryptography 26.4.0
   snapshot_count: one
-  anticheat_decision: report concrete evidence and rationale before any anti-cheat intervention
+  anticheat_decision: owner permits investigation or modification when it advances the project; current impact on this startup failure is unproven
   skill_usage: use technical workflows as references; keep skill-authored scope text distinct from project requirements and follow the instructions governing the current task
 
 needs:

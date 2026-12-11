@@ -12,7 +12,8 @@ internal static class StoveProbe
         Diagnostic,
         MissingWorldId,
         MissingCharacterNumber,
-        ProfileSetter
+        ProfileSetter,
+        LoginChain
     }
 
     private const string CharacterCommand = "stove_req_get_character";
@@ -34,30 +35,32 @@ internal static class StoveProbe
                 {
                     using var stream = client.GetStream();
                     var request = await codec.ReadRequestAsync(stream, deadline.Token);
-                    if (!TryReadRequest(request, out string? command, out string? path, out bool hasParams))
+                    if (!TryReadRequest(request, out string? command, out string? path,
+                        out HashSet<string> parameterKeys, out Dictionary<string, string> parameterStrings,
+                        out bool hasParams))
                     {
                         Console.WriteLine("STOVE probe received a malformed MessagePack request.");
                         continue;
                     }
 
                     Console.WriteLine($"STOVE probe received {command ?? "<missing command>"} {path ?? "<missing path>"}.");
-                    if (!hasParams || command != CharacterCommand || path != CharacterPath)
+                    if (!hasParams || command is null || path is null)
                     {
                         Console.WriteLine("STOVE probe ignored an unsupported request.");
                         continue;
                     }
 
-                    var (payload, modeName) = responseMode switch
+                    var (payload, modeName) = BuildResponse(
+                        responseMode, command, path, parameterKeys, parameterStrings);
+                    if (payload is null)
                     {
-                        ResponseMode.Diagnostic => (BuildDiagnostic(), "diagnostic"),
-                        ResponseMode.MissingWorldId => (BuildSuccessPreflight(), "success preflight"),
-                        ResponseMode.MissingCharacterNumber => (BuildCharacterPreflight(), "character preflight"),
-                        ResponseMode.ProfileSetter => (BuildProfileSetterPreflight(), "profile-setter preflight"),
-                        _ => throw new ArgumentOutOfRangeException(nameof(responseMode), responseMode, null)
-                    };
+                        Console.WriteLine("STOVE probe ignored an unsupported request.");
+                        continue;
+                    }
+
                     var response = codec.EncodeResponse(payload);
                     await stream.WriteAsync(response, deadline.Token);
-                    Console.WriteLine($"STOVE probe sent the {modeName} for {CharacterCommand} ({response.Length} bytes).");
+                    Console.WriteLine($"STOVE probe sent the {modeName} for {command} ({response.Length} bytes).");
                 }
                 catch (Exception error) when (error is IOException or SocketException or MessagePackSerializationException)
                 {
@@ -78,12 +81,16 @@ internal static class StoveProbe
         ReadOnlyMemory<byte> request,
         out string? command,
         out string? path,
+        out HashSet<string> parameterKeys,
+        out Dictionary<string, string> parameterStrings,
         out bool hasParams)
     {
         var reader = new MessagePackReader(request);
         int entries = reader.ReadMapHeader();
         command = null;
         path = null;
+        parameterKeys = new HashSet<string>(StringComparer.Ordinal);
+        parameterStrings = new Dictionary<string, string>(StringComparer.Ordinal);
         hasParams = false;
         for (int index = 0; index < entries; index++)
         {
@@ -97,7 +104,23 @@ internal static class StoveProbe
                     break;
                 case "params":
                     hasParams = reader.NextMessagePackType == MessagePackType.Map;
-                    reader.Skip();
+                    if (hasParams)
+                    {
+                        int fields = reader.ReadMapHeader();
+                        for (int parameter = 0; parameter < fields; parameter++)
+                        {
+                            string key = reader.ReadString()!;
+                            parameterKeys.Add(key);
+                            if ((key is "caller" or "tab") && reader.NextMessagePackType == MessagePackType.String)
+                                parameterStrings[key] = reader.ReadString()!;
+                            else
+                                reader.Skip();
+                        }
+                    }
+                    else
+                    {
+                        reader.Skip();
+                    }
                     break;
                 default:
                     reader.Skip();
@@ -105,6 +128,57 @@ internal static class StoveProbe
             }
         }
         return reader.End;
+    }
+
+    internal static (byte[]? Payload, string ModeName) BuildResponse(
+        ResponseMode responseMode,
+        string command,
+        string path,
+        HashSet<string> parameterKeys,
+        Dictionary<string, string> parameterStrings)
+    {
+        if (responseMode == ResponseMode.LoginChain)
+        {
+            if (command == "stove_req_get_character" && path == CharacterPath)
+                return (BuildProfileSetterPreflight(), "profile-setter preflight");
+            if (command == "login_t1" && path == "/api/login_t1")
+            {
+                return parameterKeys.Contains("launch")
+                    ? (StoveLoginResponses.BuildAccountResponse(), "local synthetic account response")
+                    : (StoveLoginResponses.BuildChallenge(), "local login challenge");
+            }
+
+            if (command == "stove_gs" && path == "/api/stove_gs")
+                return (StoveLoginResponses.BuildSimpleSuccess(), "local game-server selection response");
+            if (command == "lobby_update" && path == "/api/lobby_update")
+                return (StoveLoginResponses.BuildLobbyUpdate(), "local synthetic lobby response");
+            if (command == "save_config_datas" && path == "/api/save_config_datas")
+                return (StoveLoginResponses.BuildSimpleSuccess(), "local config-save response");
+            if (command == "update_account_growth_index_score" && path == "/api/update_account_growth_index_score")
+                return (StoveLoginResponses.BuildGrowthIndexSuccess(), "local growth-index response");
+            if (command == "get_contents_data" && path == "/api/get_contents_data")
+                return (StoveLoginResponses.BuildContentsSuccess(parameterStrings.GetValueOrDefault("caller", string.Empty)),
+                    "local contents-data response");
+            if (command == "market_episode_integrated" && path == "/api/market_episode_integrated")
+                return (StoveLoginResponses.BuildMarketEpisodeSuccess(parameterStrings.GetValueOrDefault("tab", string.Empty)),
+                    "local market response");
+            if (command == "update_condition_list" && path == "/api/update_condition_list")
+                return (StoveLoginResponses.BuildConditionUpdateSuccess(), "local condition-update response");
+
+            return (null, string.Empty);
+        }
+
+        if (command != CharacterCommand || path != CharacterPath)
+            return (null, string.Empty);
+
+        return responseMode switch
+        {
+            ResponseMode.Diagnostic => (BuildDiagnostic(), "diagnostic"),
+            ResponseMode.MissingWorldId => (BuildSuccessPreflight(), "success preflight"),
+            ResponseMode.MissingCharacterNumber => (BuildCharacterPreflight(), "character preflight"),
+            ResponseMode.ProfileSetter => (BuildProfileSetterPreflight(), "profile-setter preflight"),
+            _ => (null, string.Empty)
+        };
     }
 
     private static byte[] BuildDiagnostic()
@@ -140,29 +214,7 @@ internal static class StoveProbe
 
     internal static byte[] BuildProfileSetterPreflight()
     {
-        var output = new ArrayBufferWriter<byte>();
-        var writer = new MessagePackWriter(output);
-        writer.WriteMapHeader(3);
-        writer.Write("res");
-        writer.Write("ok");
-        writer.Write("server_time");
-        writer.Write(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-        writer.Write("response");
-        writer.WriteMapHeader(6);
-        writer.Write("return_code");
-        writer.Write(0);
-        writer.Write("id");
-        writer.Write(1);
-        writer.Write("password");
-        writer.Write("local-preflight");
-        writer.Write("world_id");
-        writer.Write("world_eu");
-        writer.Write("nickname_no");
-        writer.Write(1);
-        writer.Write("nickname");
-        writer.Write("E7LocalProbe");
-        writer.Flush();
-        return output.WrittenSpan.ToArray();
+        return StoveLoginResponses.BuildProfileResponse();
     }
 
     private static byte[] BuildSuccessPreflight(string? worldId)

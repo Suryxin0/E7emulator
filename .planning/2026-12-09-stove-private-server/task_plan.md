@@ -6,11 +6,11 @@ Build a playable E7 private server. Develop and validate it in stages, starting 
 
 ## Next Step
 
-E38 confirms the 1.0.1053 client consumed the profile-setter preflight and called `Base_SetGameProfile(world_eu, 1)`. The BaseSDK log then reported `stove_error_not_supported_country`. The screenshot shows `login_t1 / no_user`, but the one-shot TUN route captured only the first connection, so that later request is not attributed to the local service. Next use `-StoveSessionProbe` to keep the temporary route through subsequent TCP/3333 connections and record each command/path. The GatewayCryptoContext caller and transport remain open.
+The 21:56 local-TUN run received the 1827-byte account response and stopped after `stove_gs`; the listener saw no `lobby_update`. The owner cancelled the 7-1/PVE branch as a diversion from this blocker. x64dbg could not open either the game or Wellbia loader PID. Elysium injected successfully during a later official-STOVE battle. A Service Control Manager event identifies its transient kernel driver as `WinMem.sys`, but the file was deleted after the run. Next use one local-TUN startup with the Elysium driver-capture watcher, inject at the black screen, and compare the payload log with the official-session baseline. This will reveal whether the proprietary driver exposes a reusable path for a custom tracer. Do not press F9 after an attach error because it can launch a separate game from a prior database.
 
 ## Current Phase
 
-Phase 2: STOVE gateway and first local business response
+Phase 2: STOVE gateway and first local business response. The next implementation increment is targeted runtime diagnosis of the build-28 startup failure.
 
 ## Phases
 
@@ -39,7 +39,24 @@ Phase 2: STOVE gateway and first local business response
 - [x] Verify the original client stops at local `world_id` validation without calling the platform profile API.
 - [x] Verify the original client stops at local character-number validation when `world_id` is present and `nickname_no` is absent.
 - [x] Verify the profile-setter preflight reaches `Base_SetGameProfile` in the original client.
-- [ ] Keep the local route active for follow-up TCP/3333 connections and identify the request behind `login_t1 / no_user`.
+- [x] Keep the local route active for follow-up TCP/3333 connections and identify repeated `login_t1` requests after the profile-setter preflight.
+- [x] Export value-free build-28 templates for the captured successful `login_t1` account response and lobby response.
+- [x] Implement the observed login challenge, local account, server selection, lobby update, and startup response routes in the optional STOVE probe.
+- [x] Validate the full 10-request response sequence against the compiled listener over TCP/3333.
+- [x] Verify the original client advances through both `login_t1` responses and requests `stove_gs` from the local probe.
+- [x] Compare the local `stove_gs` response against successful capture; both contain only `res: ok`, followed by the observed `lobby_update` in the captured session.
+- [x] Match the profile-setter response to the captured seven-field schema, including `return_message` and `character_info_list`.
+- [x] Retest the corrected profile response. The black screen reproduced without a local `lobby_update` request.
+- [x] Populate the synthetic account clock and one-unit team using the observed schema, and verify both against the compiled probe.
+- [x] Retest the account clock and team in the original client. Both runs reached `stove_gs`, with a fatal exit in one run and persistent black screen in the other.
+- [x] Verify the historical introduction/lobby branch using empty and completed tutorial state and update the synthetic lobby account.
+- [x] Retest the completed-introduction fixture. The original client reproduced the black screen and exposed `report`, with no local `lobby_update`.
+- [x] Verify that the local Windows recorder identifies and sanitizes a synthetic Lua debug message.
+- [x] Run the Windows debug observer against the installed client. This session yielded zero matching messages.
+- [x] Verify identical TCPRequest masks in the snapshot and the installed build, and check both executable inputs.
+- [x] Preserve account initialization fields used by the historical condition and pet state readers. Verify template regeneration and compiled TCP output.
+- [x] Retest the revised synthetic account in the installed build and record the last local request. The 1827-byte fixture still stopped at `stove_gs` before the lobby rendered.
+- [ ] Identify the build-28 initialization failure that precedes the missing local `lobby_update`.
 - [ ] Identify the application ServerHello transport and map the encoded nonce and proof fields.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.
@@ -74,6 +91,7 @@ Phase 2: STOVE gateway and first local business response
 
 ### Phase 5: First persistent PVE loop
 
+- [ ] Establish the backend vertical slice on the existing .NET/SQLite service. Exercise one deterministic encounter, settlement, reward claim and restart through a local test client.
 - [ ] Prepare and complete one PVE encounter through the selected STOVE client.
 - [ ] Apply battle results and claim the reward through server-side state transitions.
 - [ ] Restart the client and verify both stage progress and reward state persisted.
@@ -112,12 +130,16 @@ Phase 2: STOVE gateway and first local business response
 | Use a local key pair and local identifier when the client injection point permits | The local server needs a corresponding private key. Production key recovery is not a requirement. |
 | Defer use of the purchased cheat until a concrete game-state or gameplay question needs it | Existing data and ordinary STOVE play suffice for the first gateway integration milestone. |
 | Continue using C#/.NET 10, SQLite, and Python research tooling | These are confirmed project decisions for the staged implementation of the full private server. |
+| Keep the build-28 `stove_gs` startup failure as the next task; defer the backend-only 7-1 branch | The owner explicitly cancelled that proposed detour and directed work back to the current original-client blocker. Phase 5 remains a product milestone. |
 | Use NSec.Cryptography 26.4.0 for the initial gateway primitives | A .NET 10 probe passed on the target Windows 10 host. |
 | Generate a private-server X25519 keypair and local `key_id`; do not recover official private key material | The captured official public-key candidates are reference evidence only and cannot authenticate a server without their matching private keys. |
 | Use skill files as method references and keep their author-written scope/use statements separate from project requirements | Select useful evidence-gathering and implementation workflows based on this project's facts and the owner's decisions, while following the instructions that govern the current task. |
 | Keep the client profile, evidence inventory, and protocol specification in project documentation | These artifacts can drive protocol tests and future implementation independently of planning notes. |
 | Treat the full playable E7 private server as the product goal | Local client, offline, lobby, and PVE milestones are staged validation points toward the broader game-server scope. |
 | Proceed with the character lookup success-path test | The owner replied “继续” to the explicit question about testing a response that may call the active STOVE profile setter. |
+| Batch work within each protocol stage | Finish all currently evidence-backed request handlers, sanitized templates, automated checks, and progress documents before asking the owner for one consolidated client run. Keep original-client acceptance as a separate evidence gate. |
+| Prioritize the observed TCPRequest login-to-lobby path over speculative gateway-crypto integration | The captured business requests and local probe use the validated TCPRequest envelope. Keep the native `GatewayCryptoContext` question open, but do not let it interrupt measurable progress on the observed startup path unless client evidence makes it a dependency. |
+| Separate platform callback failures from game-server response failures | A local TCPRequest can succeed while `Base_SetGameProfile` reports a platform-country error. Compare the captured and local business messages independently, then resolve the callback path only if it still prevents the lobby transition. |
 
 ## Errors Encountered
 
@@ -144,6 +166,18 @@ Phase 2: STOVE gateway and first local business response
 | GitHub web navigation could not open repository tree and API endpoints | 1 | Retrieved the public GitHub tree with `Invoke-RestMethod` and inspected raw source files. |
 | The first e7codex SSRA inventory run lacked the `xxhash` and `zstandard` Python modules | 1 | Created a temporary virtual environment outside the project and installed only those two dependencies. |
 | A planning patch used a stale progress-file anchor | 1 | Re-read the current section and will append the new session record against the actual file ending. |
+| A parallel `dotnet build` collided with `dotnet run` while both wrote the server assembly | 1 | Re-ran build and integration checks sequentially after both processes exited. |
+| The system Python did not have `lz4` installed globally | 1 | The new test runner uses the repository's existing `local/analysis-tools/site-packages` fallback, without adding a dependency. |
+| The current Sentry event file was initially treated as UTF-8 text | 1 | Identified its MessagePack encoding and reported only sanitized event, dialog, and breadcrumb fields. |
+| A profile-response test patch used a stale method label | 1 | Re-read the exact test method and applied the schema assertion to the current source. |
+| A second probe launch failed with socket error 10048 on TCP/3333 | 1 | Confirmed PID 3120 is the existing `E7.Server.exe --stove-login-preflight` listener for the pinned client. Reuse it and avoid launching a duplicate process. |
+| Capture summary assumed standard team keys `1` and `2` and raised KeyError | 1 | Inspected the actual key set and matched team `12` to an owned unit in the one-unit reference account. |
+| The 21:09 client run ended before the lobby | 1 | Found a fresh minidump with `STATUS_FATAL_APP_EXIT` in the Sentry thread. The dump did not yield the initiating error. |
+| A scene observation file could not be found for the 21:10 run | 1 | Checked the workspace and common launch directories, then summarized the retained Sentry event. The updated handover starts the observer in the same administrator window as the route command and prints the file path. |
+| The recovery check initially used a different historical Lua source directory | 1 | The script's hash check rejected the input. Re-ran against the pinned files already retained in `local/battle-checkpoints/historical-game`. |
+| First PE section summary treated section records as tuples | 1 | Read the parser's dictionary-shaped section records and used the named raw/virtual offsets. |
+| The read-only Ghidra project had no function bodies at the requested traceback addresses under `-noanalysis` | 1 | Kept the project read-only and resolved the exact build-28 RIP-relative xrefs and function boundaries from the PE image and exception table with Capstone. |
+| A Bash heredoc was entered in PowerShell while checking installed modules | 1 | Re-ran the check using a PowerShell here-string piped to Python. |
 
 ## Notes
 

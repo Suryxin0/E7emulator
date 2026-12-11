@@ -12,8 +12,10 @@ from struct import Struct
 
 
 FRAME_V1_HEADER = Struct("<IH")
-STOVE_EXECUTABLE_SHA256 = "09ca7b4b14863eb98d6e3c0f1650f27d89cc2401ed73e6c744abe7d859cac275"
-REQUEST_MASK_FILE_OFFSET = 0x20A8600
+STOVE_MASK_OFFSETS = {
+    "09ca7b4b14863eb98d6e3c0f1650f27d89cc2401ed73e6c744abe7d859cac275": 0x20A8600,  # 1.0.1031.0
+    "a44a49539a79f0ef05586d6fbc0eac166ff3f8cff8a223464c57a5ff8353fb98": 0x20C4C00,  # 1.0.1053.0
+}
 REQUEST_MASK_SIZE = 256
 RESPONSE_HEADER = Struct("<II")
 MAX_DECOMPRESSED_RESPONSE = 64 * 1024 * 1024
@@ -108,9 +110,10 @@ def report_length_groups(groups):
 
 def read_request_mask(executable):
     with executable.open("rb") as handle:
-        if file_digest(handle, "sha256").hexdigest() != STOVE_EXECUTABLE_SHA256:
-            raise ValueError("Expected the pinned STOVE 1.0.1031.0 executable")
-        handle.seek(REQUEST_MASK_FILE_OFFSET)
+        offset = STOVE_MASK_OFFSETS.get(file_digest(handle, "sha256").hexdigest())
+        if offset is None:
+            raise ValueError("Expected a verified STOVE 1.0.1031.0 or 1.0.1053.0 executable")
+        handle.seek(offset)
         return handle.read(REQUEST_MASK_SIZE)
 
 
@@ -238,7 +241,7 @@ def report_connect_capture(directory, request_mask=None, check_payload_shape=Fal
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tshark", default="tshark")
-    parser.add_argument("--stove-executable", type=Path, help="Verify native envelope lengths using the pinned client")
+    parser.add_argument("--stove-executable", type=Path, help="Verify native envelope lengths using a verified STOVE build")
     parser.add_argument("--payload-shape", action="store_true", help="Count decoded MessagePack maps (requires lz4 and msgpack)")
     parser.add_argument("captures", type=Path, nargs="+", help="PCAP files or CONNECT capture directories")
     args = parser.parse_args()

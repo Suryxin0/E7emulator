@@ -1,0 +1,43 @@
+// Target: STOVE EpicSeven.exe 1.0.1053.0, SHA-256 a44a49539a79f0ef05586d6fbc0eac166ff3f8cff8a223464c57a5ff8353fb98
+// Static analysis places the Lua traceback formatter at RVA 0x1017ee0.
+// Every breakpoint below logs and continues without changing client state.
+
+log "E7 startup diagnostics loaded for EpicSeven.exe 1.0.1053.0"
+
+bp EpicSeven.exe+0x1017ee0
+SetBreakpointName EpicSeven.exe+0x1017ee0, "E7 Lua traceback formatter"
+SetBreakpointLog EpicSeven.exe+0x1017ee0, "E7_TRACE rcx={p:rcx} rdx={p:rdx} r8={p:r8} r9={x:r9} return={a:[rsp]}"
+SetBreakpointCondition EpicSeven.exe+0x1017ee0, 0
+SetBreakpointSilent EpicSeven.exe+0x1017ee0, 1
+
+bp EpicSeven.exe+0x1044230
+SetBreakpointName EpicSeven.exe+0x1044230, "E7 Lua traceback callback"
+SetBreakpointLog EpicSeven.exe+0x1044230, "E7_TRACE_CALLBACK rcx={p:rcx} rdx={p:rdx} r8={p:r8} r9={x:r9} return={a:[rsp]}"
+SetBreakpointCondition EpicSeven.exe+0x1044230, 0
+SetBreakpointSilent EpicSeven.exe+0x1044230, 1
+
+bp user32.dll:MessageBoxW
+SetBreakpointName user32.dll:MessageBoxW, "E7 MessageBoxW"
+SetBreakpointLog user32.dll:MessageBoxW, "E7_MESSAGEBOX_W text={utf16@rdx} caption={utf16@r8} flags={x:r9} return={a:[rsp]}"
+SetBreakpointCondition user32.dll:MessageBoxW, 0
+SetBreakpointSilent user32.dll:MessageBoxW, 1
+
+bp user32.dll:MessageBoxA
+SetBreakpointName user32.dll:MessageBoxA, "E7 MessageBoxA"
+SetBreakpointLog user32.dll:MessageBoxA, "E7_MESSAGEBOX_A text={ansi@rdx} caption={ansi@r8} flags={x:r9} return={a:[rsp]}"
+SetBreakpointCondition user32.dll:MessageBoxA, 0
+SetBreakpointSilent user32.dll:MessageBoxA, 1
+
+bp ws2_32.dll:connect
+SetBreakpointName ws2_32.dll:connect, "E7 socket connect"
+SetBreakpointLog ws2_32.dll:connect, "E7_CONNECT sockaddr={mem;10@rdx} length={x:r8} return={a:[rsp]}"
+SetBreakpointCondition ws2_32.dll:connect, 0
+SetBreakpointSilent ws2_32.dll:connect, 1
+
+bp ws2_32.dll:WSAConnect
+SetBreakpointName ws2_32.dll:WSAConnect, "E7 WSAConnect"
+SetBreakpointLog ws2_32.dll:WSAConnect, "E7_WSACONNECT sockaddr={mem;10@rdx} length={x:r8} return={a:[rsp]}"
+SetBreakpointCondition ws2_32.dll:WSAConnect, 0
+SetBreakpointSilent ws2_32.dll:WSAConnect, 1
+
+log "E7 breakpoints armed. Use Log view -> Redirect Log to preserve this run."

@@ -359,3 +359,119 @@
 - The TUN proxy log has only one local TCP/3333 connection. Because the one-shot script removed the route after that connection, the later login error is not yet attributable to the local server.
 - Added `-StoveSessionProbe` to keep the temporary route through follow-up TCP/3333 connections for up to 180 seconds, with a 60-second idle cutoff to allow the user to click through the observed error and trigger a retry. Each observed connection is relayed to the local listener. The probe records command/path only, omits parameters and cookies, and closes unsupported requests so they appear in the console without pretending to handle them.
 - PowerShell AST parsing passed. C# gateway checks passed all 10 scenarios, the server Release build passed with 0 warnings/errors, protocol YAML parsing passed, active plan validation passed, and `git diff --check` passed.
+
+### Login-to-lobby response batch and TCP integration, 2026-12-11
+
+- The owner supplied retained-route output showing multiple local TCP/3333 connections. The local server logged repeated `login_t1 /api/login_t1` requests and ignored them because the profile-setter-only probe did not yet have login-chain handlers. This resolves which local request produced the repeated retry screen.
+- Added `tools/export_stove_probe_defaults.py` to create value-free build-28 response templates from the successful captured login and lobby responses. The generated templates contain 134 account fields and 29 lobby fields, with captured identifiers, cookies, and session values replaced by empty/type-compatible defaults.
+- Added opt-in `--stove-login-preflight` response routing for both `login_t1` phases and the observed server-selection, lobby, configuration, growth-index, content, market, and condition-update requests. Existing profile-setter preflight remains available in the same mode.
+- Added routing checks to `TcpRequestChecks` and `tools/test_stove_login_probe.py`, which runs the compiled server and sends 10 separate TCP/3333 requests through the actual TCPRequest envelope and LZ4 response decoder. It passed the challenge, 134-field account, server selection, 29-field lobby, profile response, and all other observed startup replies.
+- `dotnet run --project src/E7.GatewayChecks -c Release --nologo` passed all 10 scenarios. `dotnet build src/E7.Server/E7.Server.csproj -c Release --nologo` passed with 0 warnings and 0 errors. `python -B tools/test_stove_login_probe.py` passed all 10 live local TCP requests.
+- A build initially collided with the test runner while both wrote `E7.Server.dll`. Re-running build after the test process exited passed. The host Python has no global `lz4` module, so the new test runner uses the existing ignored local analysis package directory.
+- Original-client account and lobby acceptance remains unverified. Next use one retained TUN session with `--stove-login-preflight`, start from STOVE, and continue until lobby entry or a request outside the current route table.
+
+### Black-screen report and profile response correction, 2026-12-11
+
+- The owner ran the login-chain probe through the retained Europe route. The local server replied to `stove_req_get_character`, both `login_t1` phases, and `stove_gs`. The TUN evidence records four local TCP/3333 connections. The client window remained black, and no `lobby_update` request reached the server.
+- Post-run inspection confirmed the temporary `E7Routeaa4007ac` adapter, the `198.18.0.135/32` test route, and the `EpicSeven.exe` process are all absent.
+- Decoded the successful reference capture by shape only. `stove_gs` returns just `res: ok`, matching the local 21-byte response, and the next captured request is `lobby_update`. This branch is not missing an evidenced `stove_gs` field.
+- Reviewed the SDK and Sentry records. `Base_SetGameProfile(world_eu, 1)` at 19:57:23.591 was followed by `stove_error_not_supported_country` at 19:57:23.954. The owner later confirmed that Sentry's 19:58:48.902 Yes-button event and exit came from manually closing the window. The persistent `last_crash` marker is from 2026-12-10.
+- Compared the captured successful profile response and found the synthetic local response omitted `return_message` and `character_info_list` and added an unobserved top-level `nickname`. Extended the value-free exporter to emit `stove-character-response-build28.json` and changed the local response to the captured seven-field shape with one synthetic character entry.
+- Updated `TcpRequestChecks` and the compiled-listener integration check to verify the profile fields and character-entry map. All 10 gateway scenarios passed. The server built with 0 warnings and 0 errors. `python -B tools/test_stove_login_probe.py` passed all 10 TCP requests, including a 224-byte corrected profile response.
+- A fresh original-client run is needed to test this profile correction. If it again stops before `lobby_update`, investigate the platform profile callback and any non-3333 startup dependency. The current retained route only redirects the selected regional TCP/3333 endpoint.
+
+### Duplicate probe launch, 2026-12-11
+
+- The owner received `SocketException (10048)` while starting a second `--stove-login-preflight` probe.
+- `Get-NetTCPConnection` confirmed PID 3120 owned `127.0.0.1:3333`. Its command line was `E7.Server.exe --stove-login-preflight` with the pinned client executable, so the conflict came from a duplicate launch.
+- A subsequent inspection found no TCP/3333 listener, no E7.Server process, and no temporary `E7Routeaa4007ac` adapter. Port 3333 is free now. Start exactly one probe instance, then run the administrator TUN command.
+
+### Black-screen reproduction with the corrected profile, 2026-12-11
+
+- The owner confirmed that the window close button responded and that they manually confirmed exit. The earlier Sentry `Dialog.msgbox`, Yes click and exit record describe that action. The earlier interpretation of those events as evidence of a platform error dialog is withdrawn.
+- At 20:33 China time, the corrected 224-byte profile response and both `login_t1` responses were sent. The regional relay forwarded exactly four TCP/3333 connections, ending with `stove_gs` at 20:33:06.241. No `lobby_update` reached this listener. The script reported test route removal.
+- BaseSDK logged `stove_error_not_supported_country` at 20:33:06.124 and `Base_UnInitialize` at 20:33:52.400. The SDK message alone cannot establish the cause of the black screen.
+- Compared the successful account data with the synthetic response and the historical lobby initialization. Restored a seven-field local server clock, team capacities, and a one-unit team matching the account roster. Applied the same team to the local lobby update.
+- Gateway checks, Release build, and the ten-request TCP/3333 test passed. The TCP test now asserts time consistency and the same owned-unit reference in both replies. The account response was approximately 1,805 bytes in that loopback.
+- The in-session observer can collect scene and query labels where the client exposes them. The revised account response still needs an original-client run.
+
+### Account-clock retests and introduction state, 2026-12-11
+
+- Both original-client runs received the 1806-byte synthetic account and ended their local traffic at `stove_gs`, at 21:09:11.145 and 21:10:16.640 China time. Both SDK sessions logged the country message before that final connection.
+- The first run produced a new minidump at 21:09:12.865. The exception stream reports `0x40000015` in `sentry.dll`. The second session recorded SDK shutdown at 21:13:19.441 and no newer minidump. The retained Sentry event has no scene label. No matching scene observer JSONL was found in the workspace or common launch directories.
+- Executed the historical startup and tutorial-check functions with local stubs. The empty tutorial map goes to the introduction. The map with `init=7` goes to the lobby. Two successful Europe account responses carry this value. The one-unit Asia reference omits it and still reaches `lobby_update`.
+- Seeded `tutorial_list.init=7` only in the synthetic lobby account reply. The ten-request loopback includes a regression assertion and observed an approximately 1814-byte account reply. Release build and all ten gateway checks passed.
+
+### Completed-introduction retest and exception reporting, 2026-12-11
+
+- The client received the 1814-byte synthetic account at 21:23 and reproduced the black screen. The four local connections ended with `stove_gs` at 21:23:07.806. The resource patch reported completion at 21:23:08 with zero downloads.
+- The scene observer captured the run at 21:23:04.738, then published `net.last_query_cmd=report` at 21:23:11.473 with no scene label. The session recorded user exit breadcrumbs and SDK cleanup and generated no new minidump.
+- Compared this with the December 6 successful startup scope, where the published scene and command were `lobby` and `lobby_update`. Historical Lua `game/29.lua` connects `report` to its exception handler. The installed executable contains `__G__TRACKBACK__` and the documented scope field names. The precise current error and report destination remain unknown.
+- Added `tools/observe_stove_lua_errors.py` for Windows user-mode debug output. The synthetic smoke test sent a real `OutputDebugStringA` message and verified the captured filename, line, operation, and removal of surrounding text. No original-client debug output sample has been collected.
+
+### Installed client and snapshot comparison, 2026-12-11
+
+- The 21:34 run again recorded four local connections ending in `stove_gs`. The Sentry scope identifies `F:/Software/STOVE/Games/EpicSeven/EpicSeven.exe`, release 1.0.1053, as the live game. The installed manifest names resource build 28. The Windows observer finished after 150 seconds with zero matching records.
+- Compared the 256-byte snapshot mask with the unique identical byte sequence in the installed executable. The offsets are `0x20A8600` in 1.0.1031.0 and `0x20C4C00` in 1.0.1053.0.
+- Added the SHA-256-verified installed build to the C# codec and Python parser. The analysis tool decoded 26 of 26 requests and 25 of 25 responses with the installed executable. Release build and ten gateway checks passed. The compiled probe passed ten local TCP requests with each executable input.
+- The real-game blackout remains open. The build selection supplies the same framing bytes for both inputs.
+
+### Preserve nested account defaults, 2026-12-11
+
+- Compared all three successful build-28 account replies and found two required nested types flattened by the original exporter. The exporter now preserves the names and empty values of `conditions.groups` and `pet_slots.gacha_free`. It discards captured progress and counters as before.
+- Confirmed the two historical Lua readers accept the revised fixture in isolation. The regenerated character, account, and lobby resources match the workspace exactly. Gateway checks, Release build, and all ten compiled loopback requests passed. The updated account reply measured 1827 bytes in that run.
+- The prior successful build-28 session recorded the same SDK country message. The revised fixture still needs original-client validation. The handover provides one standard game run and uses the appearance of `lobby_update` and the visible lobby as the result.
+
+### Route review after the 21:56 retest, 2026-12-11
+
+- The owner retested the 1827-byte fixture on the installed client. The relay recorded four local connections. The last was `stove_gs` at 21:56:06.673 China time. The window remained black and no local `lobby_update` followed.
+- Rebuilt the current C# service and reran `check_local_unit_instances.py` using build-23 resources and temporary saves. Migration, separate same-code hero instances, restart, backup restore and roster response trace all passed.
+- Reran `check_battle_checkpoint.py` against the retained 7-1 checkpoint and the pinned historical Lua files. It confirmed three waves, 8460 experience, and that the isolated restore routine consumed the supplied C# roster experience when applied to the resume state. This verification covers data and restoration.
+- Recorded the proposed development order in the handover. The next server-side milestone is one deterministic 7-1 encounter, reward settlement and restart via the existing local API. The separate original-client investigation needs a discriminating observation before another owner retest. No gameplay implementation was added in this route review.
+
+### Owner redirected work back to the client blocker, 2026-12-11
+
+- The owner cancelled the proposed 7-1/PVE branch as the next increment because it bypassed the current client failure. Phase 2 remains the immediate priority.
+- Read the submitted `local/tun-control-603d05a1e1064075a254289f0916db88/proxy.log`. It records four `EpicSeven.exe` connections to `198.18.0.147:3333`, ending at 21:56:06.673. The owner reports the screen remained black. The Sentry run directory `f1971992-40ee-4235-7013-4348c7a5512c.run` contains `net.last_query_cmd=report` and a Yes-button event at 21:56:24.496, but no exception object or scene label.
+- Found the matching BaseSDK log and parsed only call names, region label, selected error marker, and timestamps. `Base_SetGameProfile(world_eu)` started and ended at 21:56:06.078; `stove_error_not_supported_country` appeared at 21:56:06.410; `Base_UnInitialize` occurred at 21:56:24.720. The log contains no literal `302` or `no_user`. A successful build-28 session had the same country marker, so this signal does not explain the failure on its own.
+- Checked the installed build-28 executable SHA-256 `a44a49539a79f0ef05586d6fbc0eac166ff3f8cff8a223464c57a5ff8353fb98`. A targeted x64 RIP-relative string-reference scan and PE exception-table decode locate its traceback formatter at RVA `0x1017ee0`, called from RVA `0x1044230`. This is a static-analysis lead, not a runtime failure trace.
+- Added a version-locked x64dbg breakpoint script for the Lua traceback formatter/callback, `MessageBoxA/W`, and Winsock `connect`/`WSAConnect`. Added a PowerShell observer that checks the executable hash before attaching. Neither has been run against the game yet.
+- Validation: PowerShell AST parsing passed, `Observe-StoveStartupWithX64dbg.ps1 -DryRun` verified the installed EXE SHA-256 and resolved tool paths, the active planning file passed `check-complete.ps1 -Validate`, and `git diff --check` passed. The x64dbg script has been checked against the official command/format syntax, but its execution and live debugger attachment have not been tested.
+
+### x64dbg observer launch diagnosis, 2026-12-11
+
+- Final recheck finds no `E7.Server`, `EpicSeven`, or x64dbg process, no TCP/3333 listener, and no temporary TUN adapter. Start one probe for the next test.
+
+- The owner reported no x64dbg window. Process inspection found the STOVE `EpicSeven.exe` still running and an elevated PowerShell observer still active, but no x64dbg process. The latest TUN log contains the four expected local TCP/3333 flows.
+- The original observer required WMI to expose an exact `ExecutablePath`. This shell cannot read that field for the game process, so the strict match is the likely wait-loop failure. No status JSONL existed to prove which branch the elevated observer saw.
+- Updated `Observe-StoveStartupWithX64dbg.ps1` to select a sole `EpicSeven.exe` by name when WMI hides the path, while preserving the pinned installed-EXE SHA-256 check. Multiple unmatched candidates remain unselected. The observer now writes state changes and attach-launch errors to a timestamped `local/stove-x64dbg-observer-*.jsonl` file.
+- A later state check found `E7.Server.exe --stove-login-preflight` PID 2216 still listening on TCP/3333, `EpicSeven.exe` PID 3888 still open, and no temporary TUN adapter or host route. Reuse that server listener, close the current game, then create a fresh route and arm the updated observer.
+- PowerShell AST parsing and a dry run passed against the exact installed hash; the dry run wrote a valid status JSONL event. The live path fallback and x64dbg launch remain untested. The owner can stop only the old observer with Ctrl+C and rerun the updated script against the still-running game, then send the status JSONL and x64dbg window result. If the game has exited, arm the observer before starting STOVE again.
+
+### Correct x64dbg attach-script order, 2026-12-11
+
+- The owner supplied the x64dbg output for PID 7284. `-pid 7284 -cf ...` reported `C0000022` during attach, then ran the script without a debuggee, producing the “only while debugging” breakpoint errors. The `.dd64` database loaded, confirming the debugger itself opened.
+- Confirmed from x64dbg documentation that `-cf` executes its script as soon as the debugger starts and that `attach PID` waits for the attach system breakpoint. The observer now starts x64dbg with a generated script whose first command is `attach PID`, verifies `$pid`, and only then loads diagnostic breakpoints. A PID mismatch logs `E7_ATTACH_FAILED` and returns before breakpoint commands.
+- Removed the post-launch process polling window. The observer exits after starting x64dbg so the owner can test immediately.
+- PowerShell AST parsing, the pinned installed-EXE SHA-256 dry run, and `git diff --check` passed. Live attach, breakpoint resolution, and the existing x64dbg log-redirection error remain unverified. The x64dbg Log view currently appears configured to redirect to the installation directory, which is not a file path.
+
+### Attach denied with both processes elevated, 2026-12-11
+
+- The owner ran the revised observer. It selected EpicSeven PID 6720 and launched x64dbg PID 19388. x64dbg reported “Unable to open process 6720.” The status JSONL confirms the selected PID and launcher path. A later process snapshot still found both PIDs alive, ruling out an exited-process race.
+- Queried token elevation for EpicSeven PID 6720, x64dbg PID 19388, and its PowerShell parent PID 19364. All three were elevated. `xhunter2` was a running kernel driver, and `C:\Windows\xhunter2.sys` had a valid Wellbia.com signature and file version 2026.9.16.465. This makes Wellbia process-handle filtering the leading explanation, though the driver callback has not been directly observed.
+- Added a version-pinned loader observer for Wellbia loader 2026.9.22.469, SHA-256 `42495a94a35a8744d62eb9ab520ed9bcfa4b244a3cf25fd5bd2fb20ac6a544c2`. Its x64dbg script logs `CreateProcessW` and `CreateProcessInternalW` arguments. PowerShell parsing and the loader-hash dry run passed. Live loader attachment remains untested.
+
+### Elysium runtime logs, 2026-12-12
+
+- Read the user's `D:\Cheats\elysium\loader_debug.log` and `C:\E7Cheat\payload.log`. The loader reports a live driver, manual mapping, APC queue/arming, `userFired=0xAC2BEEF0`, and `VERDICT: INIT COMPLETE`. The payload log reports the Lua engine getter at RVA `0xC5BD20`, a resolved Lua chain, a ready render menu, battle unit counts, and active stat/enval writes. This proves the Elysium payload initialized and observed battle state; it does not prove the local STOVE gateway path was used.
+- The loader PE is x64 and has `.vmp0`/`.vmp1` sections with high entropy, a sparse import table, and runtime-loading/crypto imports. Static strings do not expose its payload or a conventional `OpenProcess`/`WriteProcessMemory` chain. The evidence suggests packing/virtualization, not specifically that the activation key decrypts the payload.
+- The owner confirmed this battle used official STOVE. The latest workspace TUN log ended at 23:58 on Dec 11, before the payload log ended at 00:09 on Dec 12. The Elysium run therefore provides an official-session baseline, not evidence that the local gateway passed the black screen.
+- The pasted x64dbg output showed `Unable to open process 9676`, followed by a direct `EpicSeven.exe` launch after F9. A process snapshot identified separate game PIDs: the STOVE game was a child of loader PID 9676, while another game process was a child of x64dbg PID 6080. Updated both observers to use a per-run `-userdir` so a failed attach cannot reuse the old database/profile. This change passed static PowerShell parsing and dry-run validation.
+- Queried the System log and found Service Control Manager event 7045 at 00:06:35 for a demand-start kernel driver `WinMem.sys` in `%LOCALAPPDATA%\Temp`. The service and file were removed after the run, so the binary and its device interface are not available for static inspection. Added `tools/Capture-ElysiumKernelDriver.ps1` to copy and hash the transient driver during one test. Its syntax and loader-hash dry run passed.
+
+### GitHub handoff refresh, 2026-12-12
+
+- Added `docs/research/交接文档-2026-12-12.md` as the current single entry point. Updated README, the project profile and evidence rows E55/E56. Marked the Dec 10 handoff as historical because it contains obsolete x64dbg/F9 instructions.
+- The next owner test is now explicit: inject Elysium during the local-TUN black screen while `Capture-ElysiumKernelDriver.ps1` waits for the transient driver. The previously completed Elysium battle is recorded only as an official-STOVE baseline.
+- Validation passed: GatewayChecks, .NET Release build with zero warnings/errors, all 10 compiled TCP/3333 integration requests, Python syntax, PowerShell AST parsing, driver/observer dry runs, active-plan format validation, local Markdown links, secret-pattern scan, and `git diff --check`.
+- `origin/main` matched local `main` before this update. The repository changes are ready to commit and push; no live `WinMem.sys` capture or local-client acceptance is claimed.
