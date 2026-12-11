@@ -208,4 +208,12 @@
 - E36: at about 00:52:51 China Standard Time, App `1.0.1053` / resource build 28 received the 109-byte character preflight through the Europe TCP/3333 route. The owner screenshot shows `invalid character no`, `STOVE_SET_GAME_PROFILE`, code `-1`.
 - The current-session BaseSDK log `BaseSDK_2026_12_10_639325183701230000.log` spans 00:52:50–00:53:23. It records `Base_GetUser` and shutdown, with no `Base_SetGameProfile` call. The matching TUN capture log records the local 3333 connection at 00:52:51.893.
 - This confirms that the 1.0.1053 client checks `nickname_no` locally after accepting `world_id`, and exits before the profile setter when the number is absent or non-numeric.
-- The next response requires a numeric `nickname_no`. The historical Lua success path then calls `StoveAPI.setGameProfile`, followed by `fetchPushSetting` and the game `SYNC_TIME` request. Testing it may change the active STOVE profile, so confirm before sending that response.
+- The next response requires a numeric `nickname_no`. The historical Lua success path then calls `StoveAPI.setGameProfile`, followed by `fetchPushSetting` and the game `SYNC_TIME` request. The owner authorized the profile-setter preflight on 2026-12-11. Its original-client result remains pending.
+
+### Profile-setter preflight implementation, 2026-12-11
+
+- Added `--stove-profile-preflight`, which returns a synthetic success response with `world_id: world_eu`, numeric `nickname_no: 1`, and `add_character` omitted so the historical default branch reaches `STOVE_SET_GAME_PROFILE`.
+- `TcpRequestChecks` verifies all six nested fields and the integer type of `nickname_no`. All 10 gateway scenarios pass, and the Release server build has 0 warnings and 0 errors.
+- Ran the actual CLI against a synthetic TCPRequest loopback. The probe received `/api/stove_req_get_character` and sent a 144-byte response with a 130-byte MessagePack body and 132-byte LZ4 block.
+- E37 records this local implementation check. It does not establish client acceptance or the result of the STOVE profile callback.
+- The current shell is not elevated and the `Meta` adapter is absent, so the existing administrator TUN route cannot be run here. The owner will need to launch the original-client test using the documented command.

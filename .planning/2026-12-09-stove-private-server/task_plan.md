@@ -6,7 +6,7 @@ Build a playable E7 private server. Develop and validate it in stages, starting 
 
 ## Next Step
 
-E35 and E36 confirm the 1.0.1053 / resource-build-28 client stops locally on missing `world_id` and missing `nickname_no`, before `Base_SetGameProfile`. The owner replied “继续” after being asked whether to proceed with a complete character response, authorizing the success-path test. Implement a clearly identified numeric `nickname_no` response, run local codec checks, then observe the client and BaseSDK logs because the response can invoke `Base_SetGameProfile`. The GatewayCryptoContext caller and transport remain open.
+E35 and E36 confirm the 1.0.1053 / resource-build-28 client stops locally on missing `world_id` and missing `nickname_no`, before `Base_SetGameProfile`. The `--stove-profile-preflight` response with `world_id: world_eu` and numeric `nickname_no: 1` now passes local MessagePack and CLI loopback checks. The owner authorized the success-path test. Next run the original client through the existing Europe TUN route and record the UI, subsequent 3333 request, and BaseSDK calls. The GatewayCryptoContext caller and transport remain open.
 
 ## Current Phase
 
@@ -38,7 +38,7 @@ Phase 2: STOVE gateway and first local business response
 - [x] Implement and decode a success-branch preflight response with no account-add flag or `world_id`.
 - [x] Verify the original client stops at local `world_id` validation without calling the platform profile API.
 - [x] Verify the original client stops at local character-number validation when `world_id` is present and `nickname_no` is absent.
-- [ ] After the preflight check, verify a complete character lookup success response and observe the next business request.
+- [ ] Verify the profile-setter preflight in the original client and observe the next business request.
 - [ ] Identify the application ServerHello transport and map the encoded nonce and proof fields.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.

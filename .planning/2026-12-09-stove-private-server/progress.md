@@ -338,3 +338,14 @@
 - The owner explicitly supports anti-cheat investigation or modification when it improves project efficiency, with no separate approval or report requirement. Current evidence still does not show an anti-cheat blocker in the gateway path.
 - After being asked whether to test a complete `stove_req_get_character` response that may call `Base_SetGameProfile`, the owner replied “继续。需要我协助或决策告诉我”. The success-path test is authorized. The next step is to add and validate the full response shape, then record client behavior and BaseSDK calls.
 - Updated `README.md`, `docs/项目需求基线.md`, the active `task_plan.md` and `findings.md`, and this handover. No implementation code or live client state was changed in this documentation update.
+
+### Profile-setter preflight implementation, 2026-12-11
+
+- Added the opt-in `--stove-profile-preflight` mode. It returns `return_code: 0`, local probe credentials, `world_id: world_eu`, numeric `nickname_no: 1`, and `nickname: E7LocalProbe`, while omitting `add_character` to follow the direct profile-setter path.
+- Extended `TcpRequestChecks` to validate the full six-field nested MessagePack map, including the integer type for `nickname_no`.
+- `dotnet run --project src/E7.GatewayChecks -c Release --nologo` passed all 10 gateway scenarios. `dotnet build src/E7.Server/E7.Server.csproj -c Release --nologo` passed with 0 warnings and 0 errors.
+- Ran the actual CLI in a synthetic loopback. It received `/api/stove_req_get_character` and returned 144 bytes with a 130-byte MessagePack body and 132-byte LZ4 block. The local CLI logged the expected command, path, and profile-setter preflight response.
+- Parsed `STOVE-gateway-protocol.spec.yaml` with the task-local `js-yaml` package, validated the active planning file with `check-complete.ps1 -Validate`, and passed `git diff --check`.
+- Updated protocol status, evidence E37, task plan, findings, and handover. The original-client result is still pending.
+- Runtime check found this shell is not elevated and the `Meta` TUN adapter is absent. The owner must run the existing administrator TUN test to observe `Base_SetGameProfile` and any subsequent request.
+- The local test did not launch the game or call the STOVE profile API.

@@ -13,6 +13,7 @@ internal static class TcpRequestChecks
         var token = timeout.Token;
         var codec = new TcpRequestCodec(Enumerable.Range(0, 256).Select(index => (byte)index).ToArray());
         CheckSuccessPreflight();
+        CheckProfileSetterPreflight();
         // MessagePack {"x": 1} with seed 254. The mask wraps just before the last length byte.
         byte[] originalRequest = [0x81, 0xa1, 0x78, 0x01];
         byte[] maskedRequest = [254, 254, 255, 4, 0x80, 0xa3, 0x7b, 0x05];
@@ -66,6 +67,78 @@ internal static class TcpRequestChecks
     {
         CheckPreflightResponse(StoveProbe.BuildSuccessPreflight(), null);
         CheckPreflightResponse(StoveProbe.BuildCharacterPreflight(), "world_eu");
+    }
+
+    private static void CheckProfileSetterPreflight()
+    {
+        var reader = new MessagePackReader(StoveProbe.BuildProfileSetterPreflight());
+        int outerFields = reader.ReadMapHeader();
+        bool responseOk = false;
+        bool sawResponse = false;
+        bool hasProfileFields = false;
+
+        for (int index = 0; index < outerFields; index++)
+        {
+            switch (reader.ReadString())
+            {
+                case "res":
+                    responseOk = reader.ReadString() == "ok";
+                    break;
+                case "server_time":
+                    if (reader.NextMessagePackType != MessagePackType.Integer)
+                        throw new InvalidDataException("Profile preflight server_time must be an integer.");
+                    reader.Skip();
+                    break;
+                case "response":
+                    sawResponse = true;
+                    int fields = reader.ReadMapHeader();
+                    if (fields != 6)
+                        throw new InvalidDataException("Profile preflight response has the wrong field count.");
+
+                    bool successfulReturnCode = false;
+                    bool hasLocalId = false;
+                    bool hasLocalPassword = false;
+                    bool hasExpectedWorldId = false;
+                    bool hasNumericNicknameNumber = false;
+                    bool hasNickname = false;
+                    for (int field = 0; field < fields; field++)
+                    {
+                        switch (reader.ReadString())
+                        {
+                            case "return_code":
+                                successfulReturnCode = reader.ReadInt32() == 0;
+                                break;
+                            case "id":
+                                hasLocalId = reader.ReadInt32() == 1;
+                                break;
+                            case "password":
+                                hasLocalPassword = reader.ReadString() == "local-preflight";
+                                break;
+                            case "world_id":
+                                hasExpectedWorldId = reader.ReadString() == "world_eu";
+                                break;
+                            case "nickname_no":
+                                hasNumericNicknameNumber = reader.NextMessagePackType == MessagePackType.Integer &&
+                                    reader.ReadInt32() == 1;
+                                break;
+                            case "nickname":
+                                hasNickname = reader.ReadString() == "E7LocalProbe";
+                                break;
+                            default:
+                                throw new InvalidDataException("Unexpected field in profile preflight response.");
+                        }
+                    }
+
+                    hasProfileFields = successfulReturnCode && hasLocalId && hasLocalPassword &&
+                        hasExpectedWorldId && hasNumericNicknameNumber && hasNickname;
+                    break;
+                default:
+                    throw new InvalidDataException("Unexpected top-level profile preflight field.");
+            }
+        }
+
+        if (!reader.End || !responseOk || !sawResponse || !hasProfileFields)
+            throw new InvalidDataException("Incomplete profile-setter preflight response.");
     }
 
     private static void CheckPreflightResponse(byte[] payload, string? expectedWorldId)

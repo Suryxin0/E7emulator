@@ -133,6 +133,15 @@ tcp_request_business:
         omitted_fields: [nickname_no, add_character]
         original_client_result: "invalid character no; STOVE_SET_GAME_PROFILE; code -1"
         evidence: [E36]
+      profile_setter_preflight:
+        status: implemented_and_local_loopback_verified
+        response: {return_code: 0, id: 1, password: local-preflight, world_id: world_eu, nickname_no: 1, nickname: E7LocalProbe}
+        omitted_fields: [add_character]
+        purpose: route the observed success response through STOVE_SET_GAME_PROFILE without entering the add-character branch
+        implementation: "--stove-profile-preflight"
+        expected_platform_call: Base_SetGameProfile
+        original_client_acceptance: pending
+        evidence: [E33, E37]
       complete_success_response: pending
   character_lookup:
     evidence: [E33, E34]
