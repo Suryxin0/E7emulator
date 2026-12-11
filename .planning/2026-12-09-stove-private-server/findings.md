@@ -3,14 +3,15 @@
 ## Requirements
 
 - The project owner is the decision-maker and tester. Codex leads technical implementation, proposes technical direction, and reports material tradeoffs and required user actions.
+- The final product goal is a playable E7 private server. The current STOVE client, cold-offline, lobby, first-PVE, and persistence checks are staged milestones toward the broader account, gameplay, progression, content, version-support, and multiplayer scope.
 - Target only the Windows STOVE client. The first compatibility target is `EpicSeven.exe` `1.0.1031.0`, STOVE install manifest `54`, resource build `23`, SHA-256 `09CA7B4B14863EB98D6E3C0F1650F27D89CC2401ED73E6C744ABE7D859CAC275`.
 - Keep one verified baseline snapshot. Do not create a fresh full client copy for each experiment. Use the existing installation as the mutable test installation and the snapshot as the restore source.
-- Client modifications are allowed to enable local launch and service routing. If evidence shows XIGNCODE3 or another anti-cheat boundary must be examined or bypassed, report the specific evidence and reason and wait for the owner's explicit go-ahead before that work.
+- Client modifications are allowed to enable local launch and service routing. The owner explicitly supports anti-cheat investigation or modification when it improves project efficiency and does not require a separate approval or report. Current evidence does not show anti-cheat blocks gateway work.
 - The near-term UI acceptance remains the same STOVE hero detail page showing local levels 59/60 and then 58/60, with matching request, response, and save records.
 - The first offline-play acceptance remains local account creation, lobby entry, a completed PVE encounter, reward claim, and persistence after restart with no old platform session and no external network.
-- Long-term scope includes the main single-player systems and content, offline asynchronous-PvP opponents, and later friend-hosted multiplayer. The final supported game version and release distribution decision remain open and are not blockers for the first vertical slice.
+- Long-term scope is the playable E7 private server, including the main single-player systems and content, offline asynchronous-PvP opponents, and friend-hosted multiplayer. The final supported game version and product release distribution decision remain open and are not blockers for the first vertical slice.
 - The user has allowed a purchased cheat tool as a possible source of gameplay observations. It is not on the initial integration critical path. Use it only when a concrete gameplay question cannot be answered by existing data or ordinary play. Any test requiring user action must specify the exact observation and expected result.
-- Use planning-with-files for the full project. The current GitHub repository has been changed to private by the owner.
+- Use planning-with-files for the full project. Repository visibility may be public or private. The owner permits commits and pushes in either state.
 
 ## Research Findings
 
@@ -32,7 +33,7 @@
 - `ServerDefaultConfig_3.4.1.json` is a PCSDK API routing table and contains no gateway key configuration. The actual gateway bootstrap endpoint remains unconfirmed. Avoid treating the PCSDK config path as the game gateway source.
 - STOVE startup uses a Wellbia loader and the install includes XIGNCODE3 `.xem` components. Existing evidence does not establish that anti-cheat handles TCP 3333 or blocks local routing. No anti-cheat intervention is currently justified.
 - The STOVE launch chain has failed at BaseSDK IPC when launched after exiting STOVE. Cold offline startup remains unverified. First prove local protocol behavior with a normal STOVE launch, then isolate the offline launcher dependency.
-- The GitHub repository page was public at the time of the previous check, while the owner reports having changed it to private. Treat the owner's confirmation as current. Check visibility before any remote push.
+- Historical repository check: GitHub showed the project as public before the owner changed it to private. The owner later clarified that either visibility is acceptable and does not need to be checked before a push.
 - An untracked `.claude/` directory exists in the worktree. Preserve it and do not include it in project changes.
 - The installed .NET SDK/runtime is 10.0.405 / 10.0.16 on Windows 10 build 19045. The repository's current server project builds Release with zero warnings and errors. Microsoft's built-in `ChaCha20Poly1305` support starts at Windows 10 build 20142, matching the prior runtime probe that reported unsupported here.
 - A temporary ignored .NET 10 probe using NSec.Cryptography 26.4.0 passed on the target host. It generated and re-imported raw 32-byte X25519 public keys, derived matching secrets and 32-byte HKDF-SHA-256 output, then round-tripped ChaCha20-Poly1305 with a 12-byte nonce and 16-byte tag. NSec documents these primitives and Windows x64 support. The probe is isolated under `local/` and has not been added to the service project.
@@ -80,11 +81,11 @@
 | Maintain one baseline copy and reuse the existing install as the mutable test target | This satisfies version reproducibility while avoiding repeated multi-gigabyte copies. |
 | Prove local Gateway handshake and first business response before cold-offline launcher work | Separating protocol and platform startup failures makes each result diagnosable. Offline startup remains a required later gate. |
 | Use a controlled local key pair and local `key_id` if the client injection point permits it | The local server needs a matching private key. Recovering production private material is unnecessary. Verify client acceptance before relying on an arbitrary identifier. |
-| Keep the server a C#/.NET 10 modular monolith with SQLite for the single-player prototype, and Python for resource/research tools | This matches the confirmed project baseline and avoids premature service decomposition. Validate Windows crypto support with executable tests. |
+| Keep the server a C#/.NET 10 modular monolith with SQLite, and Python for resource/research tools | This matches the confirmed project baseline and supports staged delivery from local offline play toward the full private-server scope. Validate Windows crypto support with executable tests. |
 | Use NSec.Cryptography 26.4.0 as the initial gateway primitive provider | The local net10 probe on Windows 10 build 19045 passed raw X25519 import/agreement, HKDF-SHA-256, and ChaCha20-Poly1305. |
 | Verify the preserved reverse-engineering record and new-session capture framing before implementing wire parsing | The new-session capture's length and group assumptions do not survive direct byte/payload checks, and ServerHello field boundaries remain unknown. |
 | Treat the purchased cheat as an optional gameplay observation tool | Current protocol and resource evidence is enough for the first transport milestone. Defer cheat inspection or user-operated cheat tests until a specific data/behavior question requires them. |
-| Pause anti-cheat work at a user decision gate | Components are present, but no evidence currently makes bypass necessary. The user requested a report and explicit decision before such work. |
+| Use anti-cheat work when a concrete technical path makes it useful | The owner explicitly supports it when it improves efficiency, with no separate approval or report requirement. Existing evidence does not currently make it a gateway blocker. |
 | Use a new STOVE-only project plan and preserve old plans as historical records | The current active plan contains Steam tasks and is stale for the new direction. Completed plans remain available without being archived. |
 | Apply the game-client and protocol-reverse skill workflow to Phase 2 | The repo already has static client analysis, captures, and runnable client access. Use static analysis plus capture correlation first, record unresolved fields in a language-independent protocol spec, and defer runtime instrumentation unless the existing evidence cannot settle a field. |
 | Treat skills as method references, not project requirements | Use relevant evidence, protocol, and validation workflows. Keep skill-authored usage/scope text separate from owner decisions and the instructions governing this task. |
@@ -113,7 +114,13 @@
 
 ## Visual/Browser Findings
 
-- GitHub displayed the repository as public before the owner changed its visibility. The owner has now confirmed the private setting.
+- Historical checkpoint: GitHub displayed the repository as public before the owner changed its visibility. The owner later clarified that public or private visibility is acceptable and does not restrict commits or pushes.
+
+## Owner decisions consolidated from “起始” and “2”, 2026-12-11
+
+- The owner replied “继续。需要我协助或决策告诉我” after being asked whether to proceed with a complete `stove_req_get_character` response that may call `Base_SetGameProfile`. Treat the success-path test as authorized. Record the response values, client behavior, and BaseSDK calls.
+- The final project goal is a playable E7 private server. Current local-client and offline milestones are steps toward this goal rather than the complete product scope.
+- Repository visibility does not constrain commits or pushes. The owner supports anti-cheat work if it materially improves project efficiency and does not require separate approval or a report.
 
 ## Owner-provided repository audit (2026-12-10)
 

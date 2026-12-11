@@ -2,11 +2,11 @@
 
 ## Goal
 
-Deliver a reproducible local E7 server for the selected Windows STOVE client, then grow it toward the confirmed offline single-player acceptance and long-term feature scope.
+Build a playable E7 private server. Develop and validate it in stages, starting with the pinned Windows STOVE client, then expand the service-side game systems, offline play, persistence, version support, and planned friend-hosted multiplayer.
 
 ## Next Step
 
-E35 and E36 confirm the 1.0.1053 / resource-build-28 client stops locally on missing `world_id` and missing `nickname_no`, before `Base_SetGameProfile`. A complete response with numeric `nickname_no` advances into the STOVE profile setter in the historical handler. Confirm whether to test that response against the active STOVE account before proceeding. The GatewayCryptoContext caller and transport remain open.
+E35 and E36 confirm the 1.0.1053 / resource-build-28 client stops locally on missing `world_id` and missing `nickname_no`, before `Base_SetGameProfile`. The owner replied “继续” after being asked whether to proceed with a complete character response, authorizing the success-path test. Implement a clearly identified numeric `nickname_no` response, run local codec checks, then observe the client and BaseSDK logs because the response can invoke `Base_SetGameProfile`. The GatewayCryptoContext caller and transport remain open.
 
 ## Current Phase
 
@@ -17,7 +17,7 @@ Phase 2: STOVE gateway and first local business response
 ### Phase 1: Requirements and build baseline
 
 - [x] Confirm STOVE-only target and client build `1.0.1031.0` / resource build 23.
-- [x] Confirm one-snapshot limit, anti-cheat decision gate, and private repository status.
+- [x] Confirm one-snapshot limit, client-modification stance, and that repository visibility does not restrict commits.
 - [x] Review the active and completed planning files and capture current implementation state.
 - [x] Create one sanitized snapshot from the selected install and verify it against a generated manifest.
 - [x] Update project entry documents to remove Steam from the active target scope and point to this plan.
@@ -96,7 +96,6 @@ Phase 2: STOVE gateway and first local business response
 
 1. Final supported STOVE version at the time of game shutdown remains open. It does not block the build-23 vertical slice.
 2. Public release and multiplayer deployment details remain open until distribution planning.
-3. Anti-cheat work is gated on concrete blocking evidence and the owner's explicit decision.
 
 ## Decisions Made
 
@@ -106,16 +105,18 @@ Phase 2: STOVE gateway and first local business response
 | First compatibility build is STOVE `1.0.1031.0`, install 54, resource build 23 | This installed version matches the known executable hash and has the strongest reproducible research. |
 | Create one baseline snapshot only and use the existing install as the mutable test copy | The owner explicitly rejected repeated full copies. A single restore source is sufficient for the current test workflow. |
 | Client-side launch and routing modifications are permitted | This is required by the accepted product goal and the existing requirements baseline. |
-| Report anti-cheat evidence and rationale, then wait for explicit approval before touching or bypassing it | The owner set this decision gate. Existing evidence does not show anti-cheat blocks gateway traffic. |
-| Keep the GitHub repository private | The owner changed the repository visibility to private. Verify before any remote push. |
+| Anti-cheat investigation or modification may be used when it advances the project | The owner explicitly supports this path when it improves efficiency and does not require a separate approval or report. Current evidence does not show anti-cheat blocks gateway work. |
+| Repository visibility does not restrict commits or pushes | The owner explicitly said both public and private repositories may receive project updates. |
 | Prove an online-launch local gateway response before solving cold-offline STOVE startup | This separates game protocol failures from platform-launch failures. Cold-offline operation remains a required acceptance phase. |
 | Use a local key pair and local identifier when the client injection point permits | The local server needs a corresponding private key. Production key recovery is not a requirement. |
 | Defer use of the purchased cheat until a concrete game-state or gameplay question needs it | Existing data and ordinary STOVE play suffice for the first gateway integration milestone. |
-| Continue using C#/.NET 10, SQLite, and Python research tooling | These are already-confirmed project decisions and fit the initial single-player delivery. |
+| Continue using C#/.NET 10, SQLite, and Python research tooling | These are confirmed project decisions for the staged implementation of the full private server. |
 | Use NSec.Cryptography 26.4.0 for the initial gateway primitives | A .NET 10 probe passed on the target Windows 10 host. |
 | Generate a private-server X25519 keypair and local `key_id`; do not recover official private key material | The captured official public-key candidates are reference evidence only and cannot authenticate a server without their matching private keys. |
 | Use skill files as method references and keep their author-written scope/use statements separate from project requirements | Select useful evidence-gathering and implementation workflows based on this project's facts and the owner's decisions, while following the instructions that govern the current task. |
 | Keep the client profile, evidence inventory, and protocol specification in project documentation | These artifacts can drive protocol tests and future implementation independently of planning notes. |
+| Treat the full playable E7 private server as the product goal | Local client, offline, lobby, and PVE milestones are staged validation points toward the broader game-server scope. |
+| Proceed with the character lookup success-path test | The owner replied “继续” to the explicit question about testing a response that may call the active STOVE profile setter. |
 
 ## Errors Encountered
 

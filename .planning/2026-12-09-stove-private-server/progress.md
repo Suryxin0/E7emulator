@@ -37,7 +37,7 @@
 - Actions taken:
   - Loaded the planning-with-files and grilling workflows.
   - Reviewed the project requirements, active plan, completed plan inventory, recent progress log, protocol findings, source tree, and STOVE launch records.
-  - Confirmed the user selected STOVE only, pinned the first target to build 23, approved one baseline snapshot, set an explicit approval gate for anti-cheat work, and changed GitHub visibility to private.
+  - Recorded the user's STOVE-only target and build-23 baseline and the one-snapshot rule. The initial notes also introduced an anti-cheat approval gate and private-repository condition. The owner later corrected both assumptions in the 2026-12-11 scope update below.
   - Confirmed the active old plan still includes Steam scope, four previous plans are complete, and no TCP 3333 gateway exists in the server source.
   - Confirmed the documented client snapshot is absent from the current worktree, while the installed source client is present at `F:/Software/STOVE/Games/EpicSeven`.
   - Reconstructed the historical 12-file exclusion set from the committed 158-file inventory, then recalculated a current source selection of 146 files and 9,121,062,837 bytes with updated cache/account patterns.
@@ -281,7 +281,7 @@
 - Extended `tools/check_gateway_lengths.py` to read existing CONNECT capture directories alongside PCAPs. It verifies the raw half-streams against the event bytes and reports complete contiguous FRAME-V1 candidates by direction.
 - Checked the latest 12 TCP/3333 connections. The length relation held in the three recurring-prefix groups with size variation (3/3, 6/6, 1/1), and the known native header had zero candidates in all 24 half-streams. The older PCAP reports reproduced their previous results.
 - The nine synthetic GatewayChecks passed. The STOVE wire layout, original client handshake, and first business response are still pending.
-- The GitHub repository API reported visibility `public` during the pre-push check. Keep this checkpoint in the local repository until private visibility is restored and verified.
+- At this historical checkpoint, the previous assistant held a push pending a private-visibility change. The owner later clarified that repository visibility does not constrain commits or pushes. See the owner scope and decision correction at the end of this log.
 
 ### Owner-supplied full capture, 2026-12-10
 
@@ -305,7 +305,7 @@
 
 - The owner ran the Europe test. The local server answered `stove_req_get_character` with 118 bytes. The client displayed the diagnostic message and code `-2`. The temporary route was removed. The screenshot and Mihomo log were retained under the ignored run directory and summarized as E34.
 - The PowerShell CONNECT relay emitted `VoidTaskResult` when the copy finished. Discarded that return value so the transfer status has a clear console output.
-- Added `--stove-preflight`, which returns success-shaped MessagePack data without `world_id` or `add_character`. An independent peer verified the decoded fields using the pinned resource mask. The active 1.0.1053 local-validation path is not verified. Do not send a complete success response until the local guard and subsequent platform callback behavior are observed.
+- At this checkpoint, `--stove-preflight` returned success-shaped MessagePack data without `world_id` or `add_character`, and an independent peer verified the fields using the pinned resource mask. The live 1.0.1053 local guards and platform callback behavior were still unverified then. E35 and E36 later verified both local guards, and the owner subsequently authorized the complete success-path test.
 
 ### Preflight source check and test validation, 2026-12-11
 
@@ -329,4 +329,12 @@
 - The owner ran `--stove-character-preflight`. The 109-byte response included `world_id: world_eu` and omitted `nickname_no`. The App `1.0.1053` screenshot shows `invalid character no`, `Cmd:STOVE_SET_GAME_PROFILE`, code `-1`.
 - Inspected current-session BaseSDK log `BaseSDK_2026_12_10_639325183701230000.log`, covering 00:52:50–00:53:23. It records no `Base_SetGameProfile` call. The matching TUN proxy log records the local TCP/3333 request at 00:52:51.893.
 - Marked both local profile guards verified for client `1.0.1053` / resource build 28 and added E36 to the evidence inventory.
-- The remaining character success response needs a numeric `nickname_no`. The historical handler then invokes `StoveAPI.setGameProfile`, followed by `fetchPushSetting` and `SYNC_TIME`. Wait for the owner's decision before testing a value that may alter the active STOVE profile.
+- The remaining character success response needs a numeric `nickname_no`. The historical handler then invokes `StoveAPI.setGameProfile`, followed by `fetchPushSetting` and `SYNC_TIME`. At this checkpoint a decision was pending. The owner replied “继续。需要我协助或决策告诉我” on 2026-12-11, authorizing the success-path test. See the owner scope and decision correction below.
+
+### Owner scope and decision correction, 2026-12-11
+
+- The owner clarified that the final product goal is a playable E7 private server. Current STOVE compatibility, offline startup, local account/lobby, first PVE loop, and persistence are staged milestones toward the full private-server scope.
+- The owner confirmed commits and pushes are acceptable whether the GitHub repository is public or private. The earlier private-only requirement was an assistant assumption and has been removed from the active requirements and plan.
+- The owner explicitly supports anti-cheat investigation or modification when it improves project efficiency, with no separate approval or report requirement. Current evidence still does not show an anti-cheat blocker in the gateway path.
+- After being asked whether to test a complete `stove_req_get_character` response that may call `Base_SetGameProfile`, the owner replied “继续。需要我协助或决策告诉我”. The success-path test is authorized. The next step is to add and validate the full response shape, then record client behavior and BaseSDK calls.
+- Updated `README.md`, `docs/项目需求基线.md`, the active `task_plan.md` and `findings.md`, and this handover. No implementation code or live client state was changed in this documentation update.
