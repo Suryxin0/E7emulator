@@ -9,8 +9,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$sessionIdleSeconds = 15
-$sessionMaximumSeconds = 120
+$sessionIdleSeconds = 60
+$sessionMaximumSeconds = 180
 if ($StoveSessionProbe) {
     $StoveProbe = $true
 }
