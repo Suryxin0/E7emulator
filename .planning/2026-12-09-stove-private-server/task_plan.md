@@ -6,7 +6,7 @@ Build a playable E7 private server. Develop and validate it in stages, starting 
 
 ## Next Step
 
-E35 and E36 confirm the 1.0.1053 / resource-build-28 client stops locally on missing `world_id` and missing `nickname_no`, before `Base_SetGameProfile`. The `--stove-profile-preflight` response with `world_id: world_eu` and numeric `nickname_no: 1` now passes local MessagePack and CLI loopback checks. The owner authorized the success-path test. Next run the original client through the existing Europe TUN route and record the UI, subsequent 3333 request, and BaseSDK calls. The GatewayCryptoContext caller and transport remain open.
+E38 confirms the 1.0.1053 client consumed the profile-setter preflight and called `Base_SetGameProfile(world_eu, 1)`. The BaseSDK log then reported `stove_error_not_supported_country`. The screenshot shows `login_t1 / no_user`, but the one-shot TUN route captured only the first connection, so that later request is not attributed to the local service. Next use `-StoveSessionProbe` to keep the temporary route through subsequent TCP/3333 connections and record each command/path. The GatewayCryptoContext caller and transport remain open.
 
 ## Current Phase
 
@@ -38,7 +38,8 @@ Phase 2: STOVE gateway and first local business response
 - [x] Implement and decode a success-branch preflight response with no account-add flag or `world_id`.
 - [x] Verify the original client stops at local `world_id` validation without calling the platform profile API.
 - [x] Verify the original client stops at local character-number validation when `world_id` is present and `nickname_no` is absent.
-- [ ] Verify the profile-setter preflight in the original client and observe the next business request.
+- [x] Verify the profile-setter preflight reaches `Base_SetGameProfile` in the original client.
+- [ ] Keep the local route active for follow-up TCP/3333 connections and identify the request behind `login_t1 / no_user`.
 - [ ] Identify the application ServerHello transport and map the encoded nonce and proof fields.
 - [x] Confirm the official captured public-key candidates and production `key_id` are not required for a local server.
 - [x] Recover FRAME-V1 AAD field order, widths, directions, and caller values.

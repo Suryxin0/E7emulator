@@ -1,13 +1,19 @@
-<# Check a second Windows TUN. -GameProbe observes one new game TCP connection. #>
+<# Check a second Windows TUN. -StoveSessionProbe captures follow-up TCP/3333 connections. #>
 [CmdletBinding()]
 param(
     [switch]$CheckConfig,
     [switch]$GameProbe,
     [switch]$StoveProbe,
+    [switch]$StoveSessionProbe,
     [ValidateSet('Asia', 'Europe')][string]$Region = 'Asia'
 )
 
 $ErrorActionPreference = 'Stop'
+$sessionIdleSeconds = 15
+$sessionMaximumSeconds = 120
+if ($StoveSessionProbe) {
+    $StoveProbe = $true
+}
 if ($StoveProbe) {
     $GameProbe = $true
     if (Get-Process -Name EpicSeven -ErrorAction SilentlyContinue) {
@@ -208,6 +214,33 @@ rules:
     if (-not $logged) { throw 'Local accept observed; proxy rule attribution unconfirmed.' }
     if ($GameProbe -and (Get-GameTarget) -ne $target) { throw 'Target mapping changed during observation.' }
     Write-Output "PASS: $image -> $adapter -> local listener. Evidence: $logs"
+    $connectionCount = 1
+
+    if ($StoveSessionProbe) {
+        $sessionDeadline = [DateTime]::UtcNow.AddSeconds($sessionMaximumSeconds)
+        $idleDeadline = [DateTime]::UtcNow.AddSeconds($sessionIdleSeconds)
+        Write-Output "Keeping the temporary route for up to $sessionMaximumSeconds seconds, with a $sessionIdleSeconds-second idle cutoff."
+        while ([DateTime]::UtcNow -lt $sessionDeadline -and [DateTime]::UtcNow -lt $idleDeadline -and -not $process.HasExited) {
+            if (-not $listen.Pending()) {
+                Start-Sleep -Milliseconds 100
+                continue
+            }
+
+            if ($peer) {
+                $peer.Dispose()
+                $peer = $null
+            }
+            $peer = $listen.AcceptTcpClient()
+            Invoke-StoveProbeRelay $peer $target $targetName
+            $peer.Dispose()
+            $peer = $null
+            $connectionCount++
+            $idleDeadline = [DateTime]::UtcNow.AddSeconds($sessionIdleSeconds)
+            Write-Output "Observed local game TCP/3333 connection #$connectionCount."
+            if ((Get-GameTarget) -ne $target) { throw 'VPN mapping changed during the session observation.' }
+        }
+        Write-Output "Session observation ended after $connectionCount local TCP/3333 connection(s)."
+    }
 } finally {
     if ($peer) { $peer.Dispose() }
     if ($client) { $client.Dispose() }

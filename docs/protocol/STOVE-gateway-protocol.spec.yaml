@@ -117,10 +117,19 @@ tcp_request_business:
     local_probe: src/E7.Server/Gateway/StoveProbe.cs
     verification: synthetic TCP loopback in E7.GatewayChecks and independent synthetic MessagePack/LZ4 exchange through the probe and CONNECT relay
     original_client_acceptance:
-      status: verified_character_lookup_diagnostic
+      status: profile_setter_reached; subsequent_login_request_unresolved
       client_app_version: "1.0.1053"
       region: Europe
-      evidence: [E34]
+      evidence: [E34, E38]
+      profile_setter_preflight_result:
+        sdk_call: Base_SetGameProfile
+        test_world_id: world_eu
+        test_character_number: 1
+        subsequent_sdk_error: stove_error_not_supported_country
+        screenshot_error: "login_t1 / no_user"
+        later_login_retry: "second profile setter call observed with a different existing character number"
+        evidence: [E38]
+        caveat: "Only the initial TCP/3333 connection was routed locally in the one-shot TUN test; attribution of login_t1 to local or upstream handling is unresolved."
     success_branch_preflight:
       status: original_client_local_guards_verified
       response: {return_code: 0, id: 1, password: local-preflight}
@@ -134,14 +143,14 @@ tcp_request_business:
         original_client_result: "invalid character no; STOVE_SET_GAME_PROFILE; code -1"
         evidence: [E36]
       profile_setter_preflight:
-        status: implemented_and_local_loopback_verified
+        status: implemented_local_loopback_and_profile_setter_observed
         response: {return_code: 0, id: 1, password: local-preflight, world_id: world_eu, nickname_no: 1, nickname: E7LocalProbe}
         omitted_fields: [add_character]
         purpose: route the observed success response through STOVE_SET_GAME_PROFILE without entering the add-character branch
         implementation: "--stove-profile-preflight"
         expected_platform_call: Base_SetGameProfile
-        original_client_acceptance: pending
-        evidence: [E33, E37]
+        original_client_acceptance: Base_SetGameProfile_observed; follow_up_login_pending
+        evidence: [E33, E37, E38]
       complete_success_response: pending
   character_lookup:
     evidence: [E33, E34]

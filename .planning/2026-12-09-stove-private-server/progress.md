@@ -350,3 +350,12 @@
 - Runtime check found this shell is not elevated and the `Meta` TUN adapter is absent. The owner must run the existing administrator TUN test to observe `Base_SetGameProfile` and any subsequent request.
 - The local test did not launch the game or call the STOVE profile API.
 - A later background-launch attempt saw `STOVE probe listening on 127.0.0.1:3333`, but its readiness check incorrectly required the listener owner PID to equal the `dotnet run` wrapper PID and timed out. Stopped the process session without connecting the game. A follow-up check found no TCP/3333 listener. Use the foreground command below for the owner-run test.
+
+### Original-client profile-setter result and multi-connection capture, 2026-12-11
+
+- The owner ran the Europe profile-setter preflight with App `1.0.1053`. The local probe received `/api/stove_req_get_character` and sent the 144-byte test response. The one-shot TUN run passed and restored the prior route.
+- Sanitized BaseSDK inspection shows a `Base_SetGameProfile` call for `world_eu` and test character number `1`. At 18:44:39, the SDK log records `stove_error_not_supported_country`. After the owner continued/retried, the log records a second initialization and a profile-setter call with a different existing character number.
+- The screenshot shows `login_t1 / no_user`. The SDK log has no literal `302`, so the owner's reported first code cannot be assigned to a specific SDK call from this evidence.
+- The TUN proxy log has only one local TCP/3333 connection. Because the one-shot script removed the route after that connection, the later login error is not yet attributable to the local server.
+- Added `-StoveSessionProbe` to keep the temporary route through follow-up TCP/3333 connections for up to 120 seconds, with a 15-second idle cutoff. Each observed connection is relayed to the local listener. The probe records command/path only, omits parameters and cookies, and closes unsupported requests so they appear in the console without pretending to handle them.
+- PowerShell AST parsing passed. C# gateway checks passed all 10 scenarios, the server Release build passed with 0 warnings/errors, protocol YAML parsing passed, active plan validation passed, and `git diff --check` passed.

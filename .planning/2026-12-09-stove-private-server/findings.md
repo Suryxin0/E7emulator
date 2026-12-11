@@ -208,7 +208,7 @@
 - E36: at about 00:52:51 China Standard Time, App `1.0.1053` / resource build 28 received the 109-byte character preflight through the Europe TCP/3333 route. The owner screenshot shows `invalid character no`, `STOVE_SET_GAME_PROFILE`, code `-1`.
 - The current-session BaseSDK log `BaseSDK_2026_12_10_639325183701230000.log` spans 00:52:50–00:53:23. It records `Base_GetUser` and shutdown, with no `Base_SetGameProfile` call. The matching TUN capture log records the local 3333 connection at 00:52:51.893.
 - This confirms that the 1.0.1053 client checks `nickname_no` locally after accepting `world_id`, and exits before the profile setter when the number is absent or non-numeric.
-- The next response requires a numeric `nickname_no`. The historical Lua success path then calls `StoveAPI.setGameProfile`, followed by `fetchPushSetting` and the game `SYNC_TIME` request. The owner authorized the profile-setter preflight on 2026-12-11. Its original-client result remains pending.
+- The historical Lua handler maps `response.nickname_no` to the `character_no` passed to `StoveAPI.setGameProfile`. When `add_character` is absent, it goes directly to `STOVE_SET_GAME_PROFILE`; a successful callback then requests push settings and enters `SYNC_TIME`.
 
 ### Profile-setter preflight implementation, 2026-12-11
 
@@ -217,3 +217,11 @@
 - Ran the actual CLI against a synthetic TCPRequest loopback. The probe received `/api/stove_req_get_character` and sent a 144-byte response with a 130-byte MessagePack body and 132-byte LZ4 block.
 - E37 records this local implementation check. It does not establish client acceptance or the result of the STOVE profile callback.
 - The current shell is not elevated and the `Meta` adapter is absent, so the existing administrator TUN route cannot be run here. The owner will need to launch the original-client test using the documented command.
+
+### Original-client profile-setter preflight, 2026-12-11
+
+- E38: the owner ran `--stove-profile-preflight` through the Europe one-shot TUN route. The client consumed the 144-byte response. BaseSDK logged `Base_SetGameProfile` with `world_eu` and test character number `1`, confirming that the success-shaped response passed the local field guards and reached the platform profile setter.
+- At 18:44:39, the same SDK log recorded `stove_error_not_supported_country`. The owner reports an initial code 302 and then a screen showing `login_t1 / no_user`. The log contains no literal `302`, so its source remains unidentified.
+- After the user continued/retried, BaseSDK logged another initialization and a second `Base_SetGameProfile` call with a different existing character number. This is a distinct retry event. No account identifiers or access tokens are included in the project record.
+- The TUN proxy log contains only the initial local TCP/3333 flow. `Test-TunControl.ps1 -StoveProbe` intentionally removes the route after that single connection, so E38 cannot attribute the later `login_t1 / no_user` response to the local probe.
+- Added `-StoveSessionProbe` to retain the temporary route for follow-up TCP/3333 connections, with a 120-second maximum and a 15-second idle cutoff. The listener records command/path only and closes unsupported requests. Use the next capture to identify the first post-profile business request before implementing its response.
